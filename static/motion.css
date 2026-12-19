@@ -22,10 +22,10 @@ html.lenis, html.lenis body { height: auto; scroll-behavior: auto !important; }
   #landingPage .cl-feature-card { position: relative; transition: border-color .18s; }
   #landingPage .cl-feature-card::before {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: radial-gradient(260px circle at 12% 0%, rgb(255 85 0 / .085), transparent);
+    background: radial-gradient(260px circle at 12% 0%, var(--cl-home-soft), transparent);
     opacity: 0; transition: opacity .2s ease-out;
   }
-  #landingPage .cl-feature-card:is(:hover,:focus-within) { border-color: #8b4d30; }
+  #landingPage .cl-feature-card:is(:hover,:focus-within) { border-color: var(--cl-home-accent); }
   #landingPage .cl-feature-card:is(:hover,:focus-within)::before { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {

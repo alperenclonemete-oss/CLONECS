@@ -34,5 +34,30 @@
     event.preventDefault();
     select((next + tabs.length) % tabs.length, true);
   });
+  for (const button of document.querySelectorAll('[data-show-preview]')) {
+    button.addEventListener('click', () => {
+      const index=tabs.findIndex(tab => tab.dataset.preview===button.dataset.showPreview);
+      if(index<0)return;
+      select(index);
+      tabs[index].focus({preventScroll:true});
+      preview.scrollIntoView({behavior:'instant',block:'center'});
+    });
+  }
+  // Preserve old #feature-* deep links, including keyboard and back navigation.
+  function reveal(hash){
+    if(!hash.startsWith('#'))return;
+    const el=document.getElementById(hash.slice(1));
+    if(!el?.matches('#landingPage:not([hidden]) details'))return;
+    const parent=el.parentElement.closest('details');
+    if(parent)parent.open=true;
+    el.open=true;
+    el.querySelector('summary').focus({preventScroll:true});
+    el.scrollIntoView({behavior:'instant',block:'start'});
+  }
+  document.querySelectorAll('#landingPage a[href^="#"],.cl-public-nav a').forEach(a=>{
+    a.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)reveal(a.hash)});
+  });
+  window.addEventListener('hashchange',()=>reveal(location.hash));
+  window.addEventListener('pageshow',()=>reveal(location.hash));
   select(0);
 })();

@@ -76,6 +76,14 @@
       });
       if (typeof mountLineupMotion === 'function') mountLineupMotion(signal);
     }, page);
+    // Details expand in normal flow. Recompute starts without pinning any section.
+    let pending;
+    function refresh(){
+      cancelAnimationFrame(pending);
+      pending=requestAnimationFrame(()=>ScrollTrigger.refresh());
+    }
+    page.addEventListener('toggle',refresh,{capture:true,signal});
+    signal.addEventListener('abort',()=>cancelAnimationFrame(pending),{once:true});
     ScrollTrigger.refresh();
   }
 

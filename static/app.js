@@ -672,10 +672,9 @@ function mountLineupMotion(signal){
     const gsap=window.gsap, ScrollTrigger=window.ScrollTrigger;
     const small=window.innerWidth<700;
     smokeArtwork.addEventListener('load',fitSmokeArtwork,{signal});
-    if(!smokeArtwork.src)smokeArtwork.src='/static/lineup/smoke-cloud.png';
     fitSmokeArtwork();
     window.addEventListener('resize',fitSmokeArtwork,{passive:true,signal});
-    const pinned=$('lineupPinned'),section=$('lineupFeature');
+    const section=$('lineupFeature');
     const grenadeArtwork=lineupGrenade.querySelector('img');
     const palm=document.createElement('i');
     Object.assign(palm.style,{position:'absolute',left:'74%',top:'38%',width:'1px',height:'1px'});
@@ -694,7 +693,7 @@ function mountLineupMotion(signal){
       const release={x:.24*w+Math.cos(r)*dx-Math.sin(r)*dy-.05*w,
         y:lineupScene.clientHeight*1.05-h+.88*h+Math.sin(r)*dx+Math.cos(r)*dy-.05*h};
       const x=release.x/lineupScene.clientWidth*1600,y=release.y/lineupScene.clientHeight*900;
-      trajectory.setAttribute('d',`M ${x} ${y} C 420 150 980 40 1590 240 C 1380 230 1110 360 920 610 C 875 660 850 690 840 704`);
+      trajectory.setAttribute('d',`M ${x} ${y} C 420 240 980 184 1580 306 C 1380 310 1110 440 920 630 C 875 676 850 690 840 704`);
       pathLength=trajectory.getTotalLength();geometryKey=key;
     }
     const setX=gsap.quickSetter(lineupGrenade,'x','px'),setY=gsap.quickSetter(lineupGrenade,'y','px');
@@ -719,35 +718,60 @@ function mountLineupMotion(signal){
     gsap.set(lineupGrenade,{left:0,top:0,xPercent:-50,yPercent:-50,x:0,y:0,scale:1,autoAlpha:0,transformOrigin:'50% 50%'});
     gsap.set(smokeCanvas,{visibility:'hidden',opacity:0,scale:.38,transformOrigin:'50% 65%'});
     gsap.set(guideRevealTargets,{autoAlpha:0,y:22,filter:small?'none':'blur(8px)'});
-    const lineupTimeline=gsap.timeline({onUpdate(){
-        syncGrenade();
-        lineupResult.classList.toggle('guide-ready',this.progress()>.87);
-      },
-      scrollTrigger:{
-        trigger:section,pin:pinned,pinSpacing:true,anticipatePin:1,
-        start:'top top',
-        end:()=>'+='+Math.round(window.innerHeight*(window.innerWidth<700?1.3:1.55)),
-        scrub:1.2,invalidateOnRefresh:true,
-        onUpdate:self=>{
-          setProgress(self.progress);
-          const caption=self.progress<.4?'01 — HAND / THROW':self.progress<.8?'02 — FLIGHT / TRAJECTORY':'03 — SMOKE / LINEUP GUIDE';
-          if(lineupStageLabel.textContent!==caption)lineupStageLabel.textContent=caption;
-        }
-      }
+    const controls=section.querySelector('.cl-reel-controls');
+    const skip=$('skipThrow'),play=$('playThrow');
+    const route=section.querySelector('.trajectory');
+    controls.hidden=false;
+    function state(done){
+      const hadFocus=controls.contains(document.activeElement);
+      lineupResult.classList.toggle('guide-ready',done);
+      lineupResult.inert=!done;
+      skip.hidden=done;play.hidden=!done;
+      lineupStageLabel.textContent=done?'Mirage / T':'Smoke';
+      if(hadFocus)(done?play:skip).focus({preventScroll:true});
+    }
+    state(false);
+    const lineupTimeline=gsap.timeline({
+      paused:true,
+      onUpdate(){syncGrenade();setProgress(this.progress())},
+      onComplete(){state(true)}
     });
     lineupTimeline
-      .to(lineupHand,{xPercent:-5,yPercent:-5,rotation:-4,autoAlpha:1,duration:.2,ease:'power1.out'},0)
-      .to(lineupHand,{xPercent:-95,yPercent:45,rotation:24,autoAlpha:.12,duration:.2,ease:'power2.in'},.2)
-      .set(lineupGrenade,{autoAlpha:1},.2)
-      .to(flight,{progress:1,duration:.54,ease:'none'},.2)
-      .to(grenadeArtwork,{rotation:360,duration:.54,ease:'none',transformOrigin:'50% 50%'},.2)
-      .to(lineupGrenade,{scale:.28,autoAlpha:0,duration:.02},.8)
-      .to(smokeCanvas,{visibility:'visible',opacity:.25,scale:1.28,duration:.16,ease:'power2.out'},.8)
-      .to(lineupCopy,{autoAlpha:0,duration:.08},.8)
-      .to(guideRevealTargets,{autoAlpha:1,y:0,filter:small?'none':'blur(0px)',duration:.1,stagger:.015,ease:'power2.out'},.82);
-    smokeArtwork.addEventListener('load',()=>ScrollTrigger.refresh(),{once:true,signal});
+      .fromTo(route,{autoAlpha:0},{autoAlpha:.8,duration:.25},0)
+      .to(lineupHand,{xPercent:-5,yPercent:-5,rotation:-4,autoAlpha:1,duration:.42,ease:'power1.out'},0)
+      .to(lineupHand,{xPercent:-95,yPercent:45,rotation:24,autoAlpha:0,duration:.38,ease:'power2.in'},.42)
+      .set(lineupGrenade,{autoAlpha:1},.42)
+      .to(flight,{progress:1,duration:1.14,ease:'none'},.42)
+      .to(grenadeArtwork,{rotation:360,duration:1.14,ease:'none',transformOrigin:'50% 50%'},.42)
+      .to(lineupGrenade,{scale:.28,autoAlpha:0,duration:.08},1.56)
+      .to(smokeCanvas,{visibility:'visible',opacity:.25,scale:1.2,duration:.54,ease:'power2.out'},1.56)
+      .to(lineupCopy,{autoAlpha:0,duration:.2},.48)
+      .to(route,{autoAlpha:0,duration:.16},1.52)
+      .to(guideRevealTargets,{autoAlpha:1,y:0,filter:small?'none':'blur(0px)',duration:.32,stagger:.05,ease:'power2.out'},1.8);
+    setProgress(0);
+    const finish=()=>lineupTimeline.progress(1).pause();
+    // Keep the multi-megabyte blueprint files out of the initial page load.
+    function loadArt(){
+      for(const img of section.querySelectorAll('img[data-art]')){
+        if(!img.src){img.loading='eager';img.src=img.dataset.art}
+      }
+      if(!smokeArtwork.src)smokeArtwork.src='/static/lineup/smoke-cloud.png';
+    }
+    ScrollTrigger.create({trigger:section,start:'top 108%',once:true,onEnter:loadArt});
+    const start=()=>{
+      loadArt();
+      state(false);lineupTimeline.restart();
+    };
+    ScrollTrigger.create({trigger:section,start:'top 82%',once:true,onEnter:()=>{
+      if(!play.hidden||lineupTimeline.progress()>0)return;
+      if(section.getBoundingClientRect().bottom<0)finish();
+      else start();
+    }});
+    skip.addEventListener('click',finish,{signal});
+    play.addEventListener('click',start,{signal});
     signal.addEventListener('abort',()=>{
-      palm.remove();
+      palm.remove();controls.hidden=true;
+      lineupResult.inert=false;
       lineupResult.classList.remove('guide-ready');
       $('lineupProgress').style.removeProperty('transform');
     },{once:true});

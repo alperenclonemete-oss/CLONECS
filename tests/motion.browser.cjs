@@ -29,9 +29,10 @@ async function open(browser, mode) {
   await page.goto(endpoint);
   await page.waitForTimeout(750);
   assert(await page.locator('#cl-hero-title').isVisible());
-  assert.equal(await page.locator('.cl-feature-card').count(),9);
+  assert.equal(await page.locator('.cl-feature-card').count(),3);
+  assert.equal(await page.locator('#all-tools .cl-tool').count(),9);
   assert.equal(await page.locator('html.lenis').count(),Number(mode==='desktop'));
-  assert.equal(await page.locator('.pin-spacer').count(),Number(['desktop','touch'].includes(mode)));
+  assert.equal(await page.locator('.pin-spacer').count(),0);
   return page;
 }
 
@@ -61,9 +62,13 @@ async function open(browser, mode) {
     await p.keyboard.press('PageDown');
     await p.waitForTimeout(520);
     assert(await p.evaluate(()=>scrollY)>500);
-    await p.evaluate(()=>document.getElementById('feature-config').scrollIntoView({behavior:'instant'}));
+    await p.locator('#all-tools > summary').press('Enter');
+    await p.locator('#feature-config summary').press('Enter');
+    assert(await p.locator('#feature-config ul').isVisible());
+    await p.locator('#all-tools > summary').press('Enter');
+    await p.evaluate(()=>document.getElementById('features').scrollIntoView({behavior:'instant'}));
     await p.waitForTimeout(600);
-    assert.equal(await p.locator('#feature-config').evaluate(e=>getComputedStyle(e).opacity),'1');
+    assert.equal(await p.locator('.cl-feature-card').first().evaluate(e=>getComputedStyle(e).opacity),'1');
     await p.evaluate(()=>{
       const el=document.createElement('div');
       el.id='nested-scroll';
@@ -79,20 +84,57 @@ async function open(browser, mode) {
     assert.equal(await p.evaluate(()=>scrollY),before);
     await p.evaluate(()=>{
       document.querySelector('#nested-scroll').remove();
-      const pin=ScrollTrigger.getAll().find(s=>s.pin);
-      window.scrollTo({top:pin.end-4,behavior:'instant'});
+      document.getElementById('lineupFeature').scrollIntoView({block:'center',behavior:'instant'});
     });
-    await p.waitForTimeout(1540);
-    assert(await p.locator('#lineupGuidePanel .button-cta').isVisible());
+    await p.locator('#playThrow').waitFor();
+    await p.locator('#playThrow').click();
+    await p.waitForTimeout(650);
+    assert(await p.locator('#skipThrow').isVisible());
+    assert(await p.locator('.lineup-grenade img').evaluate(e=>e.naturalWidth>0));
+    await p.locator('#skipThrow').press('Enter');
+    assert(await p.locator('#lineupGuidePanel a').isVisible());
+    assert(await p.locator('#playThrow').evaluate(e=>e===document.activeElement));
     assert.equal(await p.locator('.guide-ready').count(),1);
     console.log('PASS guest tabs, dialogs, wheel, keyboard, nested scrolling, card reveal and smoke guide');
+    await p.locator('#guestWelcome [data-auth-open=register]').click();
+    assert(await p.locator('#registerPanel').isVisible());
+    await p.keyboard.press('Escape');
+    await p.locator('#authModal').waitFor({state:'hidden'});
+    for(const id of ['faceit','lineup','training']){
+      await p.locator('[data-show-preview='+id+']').click();
+      assert(await p.locator('#preview-'+id).isVisible());
+      assert(await p.locator('#preview-tab-'+id).evaluate(el=>el===document.activeElement));
+      assert(await p.locator('.cl-sample').isVisible());
+    }
+    await p.locator('#preview-training a').press('Enter');
+    assert(await p.locator('#newRoutine').isVisible());
+    await p.locator('#newRoutine').press('Enter');
+    assert.equal(await p.locator('#routineIndex').textContent(),'02 / 03');
+    await p.locator('#try-server summary').press('Enter');
+    await p.fill('#serverAddress','invalid-address');
+    await p.locator('#serverConnect').press('Enter');
+    assert(await p.locator('#serverMessage.is-error').isVisible());
+    await p.fill('#serverAddress','example.org:27015');
+    await p.locator('#serverSave').press('Enter');
+    assert.equal(await p.locator('#quickServerAddresses option').first().getAttribute('value'),'example.org:27015');
+    await p.locator('#faq summary').first().press('Enter');
+    assert(await p.locator('#faq details p').first().isVisible());
+    await p.locator('#access [data-auth-open]').press('Enter');
+    assert(await p.locator('#registerPanel').isVisible());
+    await p.keyboard.press('Escape');
+    await p.locator('#authModal').waitFor({state:'hidden'});
+    await p.evaluate(()=>{location.hash='feature-config'});
+    await p.locator('#feature-config ul').waitFor({state:'visible'});
+    await p.locator('#all-tools > summary').press('Enter');
+    await p.evaluate(()=>history.replaceState(null,'','/'));
+    console.log('PASS guest CTAs, previews, FAQ, legacy link, routine and server validation / local storage');
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.locator('html.lenis').waitFor({state:'detached'});
     assert.equal(await hasLenis(),0);
     assert.equal(await p.locator('.pin-spacer').count(),0);
     await p.emulateMedia({reducedMotion:'no-preference'});
     await p.waitForTimeout(220);
-    assert.equal(await p.locator('.pin-spacer').count(),1);
+    assert.equal(await p.locator('.pin-spacer').count(),0);
     await p.evaluate(()=>setAccountState({authenticated:true,account_id:'local-test',username:'Test'}));
     assert.equal(await hasLenis(),0);
     assert.equal(await p.evaluate(()=>ScrollTrigger.getAll().length),0);
@@ -148,15 +190,32 @@ async function open(browser, mode) {
     assert.equal(await play.textContent(),'Oynat');
     await p.evaluate(()=>setAccountState({authenticated:false}));
     assert.equal(await hasLenis(),1);
-    assert.equal(await p.locator('.pin-spacer').count(),1);
+    assert.equal(await p.locator('.pin-spacer').count(),0);
     await p.setViewportSize({width:850,height:800});
     await p.locator('html.lenis').waitFor({state:'detached'});
     await p.setViewportSize({width:1400,height:880});
     await p.locator('html.lenis').waitFor();
-    assert.equal(await p.locator('.pin-spacer').count(),1);
+    assert.equal(await p.locator('.pin-spacer').count(),0);
     console.log('PASS portal cleanup, FACEIT form, number formatting and replacement, playback/pause/step, return to landing');
     for(const mode of ['touch','reduce','fallback']){
       const q=await open(browser,mode);
+      assert.equal(await q.locator('#landingPage [data-count-frame]').count(),0);
+      assert.equal(await q.locator('.pin-spacer').count(),0);
+      if(mode==='touch'){
+        await q.locator('[data-show-preview=lineup]').tap();
+        assert(await q.locator('#preview-lineup').isVisible());
+        await q.locator('#preview-lineup a').tap();
+        await q.locator('#skipThrow').tap();
+        assert(await q.locator('#lineupGuidePanel a').isVisible());
+        await q.locator('#try-routine summary').tap();
+        await q.locator('#newRoutine').tap();
+        assert.equal(await q.locator('#routineIndex').textContent(),'02 / 03');
+        await q.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+      }else{
+        assert(await q.locator('#lineupGuidePanel a').isVisible());
+        assert.equal(await q.locator('#skipThrow').isVisible(),false);
+        assert.equal(await q.locator('#lineupScene img[src]').count(),0);
+      }
       if(mode!=='touch')assert.equal(await q.locator('.guide-panel-foot').evaluate(e=>getComputedStyle(e).opacity),'1');
       if(mode==='touch'){
         await q.locator('#authActions [data-auth-open=login]').tap();

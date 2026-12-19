@@ -1,7 +1,33 @@
 (() => {
   'use strict';
   // Exact UI phrases only: never translate player names, input values or commands.
-  const phrases = `Antrenmanım|My practice|Моя тренировка
+  const phrases = `Araçlar|Tools|Инструменты
+Hesapsız dene|Try without signing up|Без регистрации
+Oyuna hazır gir.|Play prepared.|Будь готов к игре.
+FACEIT ve Steam maçlarını karşılaştır, haritada atışını bul ve maç öncesi ısın.|Compare FACEIT and Steam matches, find your lineup and warm up before the game.|Сравни матчи FACEIT и Steam, найди раскидку и разомнись перед игрой.
+Örnek veriler|Sample data|Пример данных
+Galibiyet|Win|Победа
+Oyuncu araçları|Player tools|Инструменты игрока
+Tüm araçlar|All tools|Все инструменты
+Son maçlarda K/D ve ADR değişimini gör.|See how your K/D and ADR changed in recent matches.|Сравни K/D и ADR за последние матчи.
+Başlangıç noktasını ve hedefi bul.|Find your position and target.|Найди позицию и цель.
+Maçtan önce üç kısa görevle ısın.|Warm up with three short drills.|Разомнись с тремя упражнениями.
+Smoke tanıtımı|Smoke preview|Пример смока
+Animasyonu atla|Skip animation|Пропустить
+Tekrar oynat|Replay|Повторить
+Köşeye yaslan. Kulenin en üst noktasını hedefle ve zıplayarak at.|Stand tight in the corner. Aim at the top of the tower and jump throw.|Встань в угол. Прицелься в верхнюю точку башни и брось в прыжке.
+Kaynak rehber ↗|Source guide ↗|Исходное руководство ↗
+Temsili animasyon. Güncel yamada denenmedi.|Illustrative animation. Untested on the current patch.|Пример анимации. Не проверено на текущем патче.
+Steam ile gir veya kullanıcı adı ve şifre seç.|Sign in with Steam or choose a username and password.|Войди через Steam или выбери имя и пароль.
+Profilini bağla|Connect your profile|Подключи профиль
+Analiz için FACEIT adını gir ya da Steam hesabını bağla.|Enter your FACEIT name or connect Steam for analysis.|Для анализа укажи ник FACEIT или подключи Steam.
+Bir hedef seç|Pick a goal|Выбери цель
+Haritanı seç, süreyi başlat ve çalışmanı kaydet.|Pick a map, start the timer and save your practice.|Выбери карту, запусти таймер и сохрани тренировку.
+Hangi araçlar ücretsiz?|Which tools are free?|Какие инструменты бесплатны?
+Şu anda tüm Clone Lab araçları ücretsiz. Lineup, taktik, Pro Config ve antrenman için yalnızca Clone Lab hesabı yeterli.|All Clone Lab tools are currently free. Lineups, tactics, Pro Config and practice only need a Clone Lab account.|Все инструменты сейчас бесплатны. Для раскидок, тактик, Pro Config и тренировок достаточно аккаунта Clone Lab.
+Otomatik maç takibi için ne gerekiyor?|What does automatic match tracking require?|Что нужно для отслеживания матчей?
+Clone Lab ücretsiz. Kredi kartı gerekmez.|Clone Lab is free. No credit card required.|Clone Lab бесплатен. Карта не нужна.
+Antrenmanım|My practice|Моя тренировка
 Taktikler|Tactics|Тактики
 FACEIT profil URL veya kullanici adini gir. Analiz bu sayfada acilir.|Enter a FACEIT profile URL or username. Analysis opens on this page.|Введите ссылку на профиль FACEIT или имя пользователя. Анализ откроется здесь.
 Hesabın hazır. FACEIT profilini profil menüsünden bağlayabilirsin.|Your account is ready. Connect FACEIT from your profile menu.|Аккаунт готов. Подключите FACEIT через меню профиля.
