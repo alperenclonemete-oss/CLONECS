@@ -9,7 +9,7 @@ async function api(path, options={}) {
   if(!r.ok) throw new Error(data.detail || `İstek başarısız (${r.status})`);
   return data;
 }
-function fmtDate(ts){ if(!ts) return 'Tarih bilinmiyor'; const n=Number(ts); const d=new Date(n < 1e12 ? n*1000 : n); return isNaN(d)?'Tarih bilinmiyor':d.toLocaleDateString('tr-TR'); }
+function fmtDate(ts){const n=PerformanceModel.timestamp(ts);return n?new Date(n).toLocaleDateString('tr-TR'):'Tarih yok';}
 function matchLabel(m){ return m.map || m.match_type || m.game_mode || 'FACEIT maçı'; }
 function renderStatChart(points, label, suffix = '', percentage = false) {
   const data = points.filter(point => Number.isFinite(point.value));
@@ -24,17 +24,16 @@ function renderStatChart(points, label, suffix = '', percentage = false) {
     `<line x1="${left}" x2="${width-right}" y1="${y(value)}" y2="${y(value)}"/><text x="${left-5}" y="${y(value)+4}" text-anchor="end">${format(value)}</text>`).join('');
   const coords = data.map((point, i) => [left + i * (width-left-right) / (data.length-1), y(point.value)]);
   const line = coords.map(([x, yy], i) => `${i ? 'L' : 'M'}${x},${yy}`).join(' ');
-  const dots = coords.map(([x, yy], i) => `<circle cx="${x}" cy="${yy}" r="3"><title>${esc(fmtDate(data[i].finished_at))} · ${format(data[i].value)}</title></circle>`).join('');
-  return `<div class="chart-card"><div class="chart-head"><b>${esc(label)}</b><span>${data.length} maç</span></div><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(label)} · son değer ${format(values.at(-1))}">${grid}<path class="chart-line" d="${line}"/>${dots}</svg><div class="chart-dates"><span>${fmtDate(data[0].finished_at)}</span><span>${fmtDate(data.at(-1).finished_at)}</span></div></div>`;
+  const dots = coords.map(([x, yy], i) => {
+    const p=data[i], tip=[p.map,fmtDate(p.finished_at),p.won===true?'Galibiyet':p.won===false?'Mağlubiyet':'',label+' '+format(p.value)].filter(Boolean).join(' · ');
+    return `<circle cx="${x}" cy="${yy}" r="4" data-tip="${esc(tip)}"><title>${esc(tip)}</title></circle>`;
+  }).join('');
+  return `<div class="chart-card"><div class="chart-head"><b>${esc(label)}</b><span>${data.length} maç</span></div><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(label)} · son değer ${format(values.at(-1))}">${grid}<path class="chart-line" d="${line}"/>${dots}</svg><div class="plot-reader"></div><div class="chart-dates"><span>${fmtDate(data[0].finished_at)}</span><span>${fmtDate(data.at(-1).finished_at)}</span></div></div>`;
 }
-function readStat(row,...keys){
-  const values=new Map(Object.entries(row||{}).map(([k,v])=>[k.toLowerCase().trim(),v]));
-  for(const key of keys){const value=values.get(key.toLowerCase());if(value!==undefined&&value!==null&&value!==''){const n=Number(String(value).replace('%','').replace(',','.'));if(Number.isFinite(n))return n;}}
-  return null;
-}
+function readStat(row,...keys){return PerformanceModel.stats(row,keys)}
 function makeWinTrend(matches){
-  const ordered=(matches||[]).filter(m=>(m.won===true||m.won===false)&&m.finished_at).slice().sort((a,b)=>Number(a.finished_at)-Number(b.finished_at));
-  return ordered.map((m,i)=>{const window=ordered.slice(Math.max(0,i-4),i+1);return {value:Math.round(window.filter(x=>x.won).length/window.length*100),finished_at:m.finished_at};});
+  const ordered=(matches||[]).map(m=>({...m,finished_at:PerformanceModel.timestamp(m.finished_at)})).filter(m=>typeof m.won==='boolean'&&m.finished_at).sort((a,b)=>a.finished_at-b.finished_at);
+  return ordered.map((m,i)=>{const window=ordered.slice(Math.max(0,i-4),i+1);return {map:m.map,won:m.won,value:Math.round(window.filter(x=>x.won).length/window.length*100),finished_at:m.finished_at};});
 }
 function renderMapBreakdown(maps) {
   if (!maps.length) return '';
@@ -70,22 +69,18 @@ function renderMapRadar(maps){
   const labels=maps.map((m,i)=>{const a=angle(i),x=cx+Math.cos(a)*(r+35),y=cy+Math.sin(a)*(r+24);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${Math.cos(a)>.25?'start':Math.cos(a)<-.25?'end':'middle'}"><tspan class="radar-name" x="${x.toFixed(1)}">${esc(m.name.toUpperCase())}</tspan><tspan class="radar-meta" x="${x.toFixed(1)}" dy="15">${m.count} maç · %${m.rate.toFixed(1)}</tspan></text>`;}).join('');
   return `<div class="chart-card radar-card"><div class="chart-head"><b>Harita istatistikleri · son maçlar</b><span>${maps.reduce((a,m)=>a+m.count,0)} eşleşen maç</span></div><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Harita maç sayısı ve galibiyet oranı radar grafiği">${grid}${axes}<polygon class="radar-count" points="${countPoly}"/><polygon class="radar-win" points="${winPoly}"/>${labels}</svg><div class="radar-legend"><span><i class="legend-count"></i>Oynanan maç sayısı (ölçekli)</span><span><i class="legend-win"></i>Galibiyet oranı</span></div></div>`;
 }
-function buildDashboard(p,matches,recentStats){
+function buildDashboard(p,matches,recentStats,alignedRows){
+  const historyMissing=matches===null;
   const recent=(matches||[]).slice(0,30),known=recent.filter(m=>m.won===true||m.won===false),wins=known.filter(m=>m.won===true).length,losses=known.length-wins,rate=known.length?wins/known.length*100:null;
-  const history = new Map(recent.filter(m => m.match_id).map(m => [m.match_id, m]));
-  const entries = (recentStats?.items || []).filter(item => !recent.length || history.has(item.match_id)).slice(0,30);
-  const sourceRows = entries.map(item => item.stats || {});
-  const dated = entries.map(item => {
-    const date = history.get(item.match_id)?.finished_at || item.finished_at;
-    const timestamp = Number(date) || Date.parse(date);
-    return {stats: item.stats, finished_at: timestamp < 1e12 ? timestamp * 1000 : timestamp};
-  }).filter(item => item.finished_at > 0).sort((a,b) => a.finished_at - b.finished_at);
-  const series = getter => dated.map(item => ({finished_at: item.finished_at, value: getter(item.stats)}));
+  const entries = alignedRows??PerformanceModel.aligned(recent,recentStats?.items);
+  const sourceRows=entries.map(item=>item.stats||{});
+  const dated=entries.filter(item=>item.finished_at).sort((a,b)=>a.finished_at-b.finished_at);
+  const series=getter=>dated.map(item=>({...item,value:getter(item.stats||{})}));
   const mean=(...keys)=>{const vals=sourceRows.map(r=>readStat(r,...keys)).filter(v=>v!==null);return vals.length?vals.reduce((a,v)=>a+v,0)/vals.length:null;};
   const avg=(v,d=1)=>v===null?'—':Number(v).toFixed(d);
   const kills=mean('Kills','Total Kills'),deaths=mean('Deaths','Total Deaths'),assists=mean('Assists','Total Assists');
   const kd=mean('K/D Ratio','K/D','KD Ratio'),kr=mean('K/R Ratio','K/R','Kills per Round'),adr=mean('ADR','Average Damage per Round');
-  const headshotRate=row=>{const direct=readStat(row,'Headshots %','Headshot %','HS %','Headshot Percentage');if(direct!==null)return direct;const k=readStat(row,'Kills','Total Kills'),h=readStat(row,'Headshots','Headshot Kills','HS Kills');return k&&h!==null?h/k*100:null;};
+  const headshotRate=PerformanceModel.headshots;
   const hsValues=sourceRows.map(headshotRate).filter(v=>v!==null);
   const hs=hsValues.length?hsValues.reduce((a,v)=>a+v,0)/hsValues.length:null;
   const kda=[kills,deaths,assists].every(v=>v!==null)?`${avg(kills,0)} / ${avg(deaths,0)} / ${avg(assists,0)}`:'—';
@@ -98,7 +93,7 @@ function buildDashboard(p,matches,recentStats){
     renderStatChart(series(row => readStat(row, 'ADR', 'Average Damage per Round')), 'ADR'),
     renderStatChart(series(headshotRate), 'HS %', '%', true)
   ].join('');
-  return `<section class="card dashboard"><div class="season-head"><div><div class="eyebrow">FACEIT · CS2 · SON PERFORMANS</div><div class="season-title">Maç özeti</div></div><div class="season-summary"><div><b>${known.length}</b><span>Sonucu bilinen maç</span></div><div><b class="positive">${wins}G</b><span>Galibiyet</span></div><div><b class="negative">${losses}M</b><span>Mağlubiyet</span></div><div><b>${rate===null?'—':`%${rate.toFixed(1)}`}</b><span>Kazanma oranı</span></div></div></div><div class="performance-head"><b>Son 30 maç performansı</b><span>İstatistik alınan ${sourceRows.length} maç · ${known.length} sonucu eşleşen maç</span></div><div class="dashboard-metrics">${cards.map(x=>`<div class="metric"><label>${esc(x[0])}</label><strong data-metric-value="${esc(x[0])}">${esc(x[1])}</strong></div>`).join('')}</div><div class="faceit-trends">${trend}</div><p class="notice elo-note">Tarihsel ELO değişimi FACEIT Data API yanıtında bulunmadığı için burada güncel ELO ve gerçek maç sonuçlarından hesaplanan hareketli galibiyet oranı gösterilir.</p>${mapData.length >= 3 ? renderMapRadar(mapData) : ''}${renderMapBreakdown(mapData)}</section>`;
+  return `<section class="card dashboard"><div class="season-head"><div><div class="eyebrow">FACEIT · CS2 · SON PERFORMANS</div><div class="season-title">Maç özeti</div></div><div class="season-summary"><div><b>${historyMissing?"—":known.length}</b><span>Sonucu bilinen maç</span></div><div><b class="positive">${historyMissing?"—":wins+"G"}</b><span>Galibiyet</span></div><div><b class="negative">${historyMissing?"—":losses+"M"}</b><span>Mağlubiyet</span></div><div><b>${rate===null?'—':`%${rate.toFixed(1)}`}</b><span>Kazanma oranı</span></div></div></div><div class="performance-head"><b>Son 30 maç performansı</b><span>İstatistik alınan ${sourceRows.length} maç · ${known.length} sonucu eşleşen maç</span></div><div class="dashboard-metrics">${cards.map(x=>`<div class="metric"><label>${esc(x[0])}</label><strong data-metric-value="${esc(x[0])}">${esc(x[1])}</strong></div>`).join('')}</div><div class="faceit-trends">${trend}</div><p class="notice elo-note">Tarihsel ELO değişimi FACEIT Data API yanıtında bulunmadığı için burada güncel ELO ve gerçek maç sonuçlarından hesaplanan hareketli galibiyet oranı gösterilir.</p>${mapData.length >= 3 ? renderMapRadar(mapData) : ''}${renderMapBreakdown(mapData)}</section>`;
 }
 function showProfile(p){
   $('profileWidgetName').textContent=activeAccountData.steam_persona_name||p.nickname||$('profileWidgetName').textContent;
@@ -124,6 +119,7 @@ function renderFaceitMatch(match){
 }
 async function loadProfile(nickname){
   const request=++faceitRequest;
+  window.dispatchEvent(new Event('clone:faceit-reset'));
   if(!nickname)return;
   $('error').textContent=''; $('results').innerHTML='<section class="card loading-card" aria-label="FACEIT verisi yükleniyor"><div class="skeleton skeleton-heading"></div><div class="skeleton-stack"><i class="skeleton skeleton-row"></i><i class="skeleton skeleton-row"></i><i class="skeleton skeleton-row"></i></div></section>'; $('status').textContent='FACEIT profili aranıyor…';
   try {
@@ -138,10 +134,10 @@ async function loadProfile(nickname){
     let recentMatches=[]; let recentStats=null;
     if(recentStatsResult.status==='fulfilled') recentStats=recentStatsResult.value;
     if(matchResult.status==='fulfilled'){
-      const items=matchResult.value.items||[]; $('matchCount').textContent=items.length; $('matchCount').classList.remove('skeleton','skeleton-value');
+      const items=(matchResult.value.items||[]).slice(0,30); $('matchCount').textContent=items.length; $('matchCount').classList.remove('skeleton','skeleton-value');
       recentMatches=items;
       const known=items.filter(m=>m.won===true||m.won===false); const wins=known.filter(m=>m.won===true).length;
-      const summary=known.length ? '<p class="notice">Sonucu bilinen '+known.length+' maç: '+wins+' galibiyet, '+(known.length-wins)+' mağlubiyet (%'+Math.round(wins/known.length*100)+'). Bu oran yalnızca bu listedeki sonuçları kapsar.</p>' : '<p class="notice">FACEIT yanıtında kazanan takım güvenle eşleştirilemedi; galibiyet oranı hesaplanmadı.</p>';
+      const summary=known.length ? '<p class="notice">Sonucu bilinen '+known.length+' maç: '+wins+' galibiyet, '+(known.length-wins)+' mağlubiyet (%'+(wins/known.length*100).toFixed(1)+'). Bu oran yalnızca bu listedeki sonuçları kapsar.</p>' : '<p class="notice">FACEIT yanıtında kazanan takım güvenle eşleştirilemedi; galibiyet oranı hesaplanmadı.</p>';
       $('matches').innerHTML=(items.length?items.map(renderFaceitMatch).join(''):'<p>Maç geçmişi bulunamadı.</p>')+summary;
       const rows=$('matches').querySelectorAll('.match');
       rows.forEach((row,index)=>{row.hidden=index>=2});
@@ -151,8 +147,13 @@ async function loadProfile(nickname){
       $('matchCount').classList.remove('skeleton','skeleton-value');
       $('matches').innerHTML='<p class="error">'+esc(matchResult.reason.message)+'</p>';
     }
-    $('dashboardLoading')?.remove(); const metrics=$('results').querySelector('.metrics'); if(metrics)metrics.insertAdjacentHTML('afterend',buildDashboard(p,recentMatches,recentStats));else $('results').insertAdjacentHTML('afterbegin',buildDashboard(p,recentMatches,recentStats));
-    window.dispatchEvent(new CustomEvent('clone:faceit-analysis',{detail:recentStats||{items:[]}}));
+    const history=matchResult.status==='fulfilled'?recentMatches:null;
+    const entries=history&&history.length===0?[]:PerformanceModel.aligned(recentMatches,recentStats?.items);
+    $('dashboardLoading')?.remove();
+    const metrics=$('results').querySelector('.metrics');
+    (metrics||$('results')).insertAdjacentHTML(metrics?'afterend':'afterbegin',buildDashboard(p,history,recentStats,entries));
+    window.dispatchEvent(new CustomEvent('clone:faceit-analysis',{detail:{items:entries}}));
+    if(recentStatsResult.status==='rejected')$('results').querySelector('.dashboard')?.insertAdjacentHTML('afterbegin','<p class="notice">Maç ölçümleri alınamadı. Eksik değerler hesaplanmadı.</p>');
     if(statsResult.status==='fulfilled'){
       try{
         const report=await api('/api/coach-report',{method:'POST',body:JSON.stringify({stats:statsResult.value,matches:recentMatches,recent_stats:recentStats})});
@@ -168,11 +169,13 @@ async function loadProfile(nickname){
       const fields=Object.entries(lifetime).map(([k,v])=>`<li>${esc(k)}: ${esc(v)}</li>`).join('');
       $('results').insertAdjacentHTML('beforeend',`<details class="card faceit-match-stats"><summary>Yaşam boyu FACEIT istatistikleri</summary><ul>${fields||'<li>Alan bulunamadı.</li>'}</ul></details>`);
     }
-    if(!recentStats){
-      $('coach').insertAdjacentHTML('afterbegin','<p class="error">Son maç istatistikleri FACEIT’ten alınamadı. Yaşam boyu istatistikler ve maç geçmişi ayrı olarak görüntüleniyor.</p>');
+    const partial=settled.some(r=>r.status==='rejected');
+    $('status').textContent=partial?'Bazı veriler alınamadı. Yalnızca ulaşılabilen ölçümler gösteriliyor.':'Analiz tamamlandı. Bu öneriler mevcut API verileriyle sınırlıdır.';
+    if($('analysisState')){
+      $('analysisState').classList.remove('skeleton','skeleton-value');
+      $('analysisState').textContent=partial?'Eksik veri':'Tamamlandı';
     }
-    $('status').textContent='Analiz tamamlandı. Bu öneriler mevcut API verileriyle sınırlıdır.'; if($('analysisState')){$('analysisState').classList.remove('skeleton','skeleton-value');$('analysisState').textContent='Tamamlandı';}
-  } catch(e){ if(request!==faceitRequest)return; $('dashboardLoading')?.remove(); $('error').textContent=e.message; $('status').textContent='Analiz başlatılamadı.'; if($('analysisState')){$('analysisState').classList.remove('skeleton','skeleton-value');$('analysisState').textContent='Hata';} }
+  } catch(e){ if(request!==faceitRequest)return; $('dashboardLoading')?.remove(); $('results').querySelector('.loading-card')?.remove(); $('error').textContent=e.message; $('status').textContent='Analiz başlatılamadı.'; if($('analysisState')){$('analysisState').classList.remove('skeleton','skeleton-value');$('analysisState').textContent='Hata';} }
   finally {}
 }
 
@@ -290,7 +293,19 @@ function configImageSlug(value){return String(value||'').normalize('NFD').replac
 function configTeamImageSlug(value){const key=String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,'');const aliases={'teamspirit':'spirit','teamvitality':'vitality','natusvincere':'navi','fazeclan':'faze','falconsesports':'falcons','teamfalcons':'falcons','ninjasinpyjamas':'nip'};return aliases[key]||configImageSlug(value)}
 function configAvatar(url,alt,initials,team=false,fallbackUrl=''){const fallback=fallbackUrl?`if(!this.dataset.fallback){this.dataset.fallback='1';this.src='${esc(fallbackUrl)}'}else{this.remove()}`:'this.remove()';return `<div class="config-avatar-wrap ${team?'team-avatar':''}"><span aria-hidden="true">${esc(initials)}</span>${url?`<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" onerror="${fallback}">`:''}</div>`}
 function playerPhotoEntry(name,rank){return playerPhotoFiles.find(item=>configKey(item.player)===configKey(name)&&Number(item.rank)===Number(rank))||playerPhotoFiles.find(item=>configKey(item.player)===configKey(name))||null}
-function mergeProConfigItems(apiItems,localItems){const merged=new Map();for(const item of [...(apiItems||[]),...(localItems||[])]){if(!item?.name)continue;const key=configKey(item.name);const current=merged.get(key)||{};for(const [field,value] of Object.entries(item)){if(value!==null&&value!==undefined&&value!=='')current[field]=value;}merged.set(key,current);}return [...merged.values()]}
+function mergeProConfigItems(apiItems,localItems){const merged=new Map();for(const item of [...(apiItems||[]),...(localItems||[])]){if(!item?.name)continue;const key=configKey(item.name);const current=merged.get(key)||{};
+  // Do not pair one source's sensitivity with a different snapshot's DPI.
+  const dpi=Number(String(item.dpi).replace(',','.'));
+  const sensitivity=Number(String(item.sensitivity).replace(',','.'));
+  if(dpi>0&&sensitivity>0&&Number.isFinite(dpi*sensitivity)){
+    current.dpi=item.dpi;
+    current.sensitivity=item.sensitivity;
+    current.edpi=Number((dpi*sensitivity).toFixed(2));
+    current.calculatedEdpi=true;
+  }else if(!current.dpi&&!current.sensitivity){
+    current.dpi=item.dpi;current.sensitivity=item.sensitivity;current.edpi=item.edpi;
+  }
+  for(const [field,value] of Object.entries(item)){if(['dpi','sensitivity','edpi','calculatedEdpi','__proto__','constructor','prototype'].includes(field))continue;if(value!==null&&value!==undefined&&value!=='')current[field]=value;}merged.set(key,current);}return [...merged.values()]}
 function playerPhotoFallbackUrl(name){return `https://csdb.gg/images/players/${configImageSlug(name)}.webp`}
 function playerPhotoUrl(name,rank){const photo=playerPhotoEntry(name,rank);return photo?.file||photo?.remote_url||playerPhotoFallbackUrl(name)}
 function renderConfigPlayer(name,team,displayTeam=team){
@@ -301,7 +316,7 @@ function renderConfigPlayer(name,team,displayTeam=team){
   const visuals=`<div class="config-profile-visuals"><div class="config-avatar-wrap team-avatar"><span aria-hidden="true">${esc(teamInitials)}</span>${teamData?teamLogoImage(teamData,displayTeam+' logosu'):''}</div>${configAvatar(playerPhotoUrl(player.name,rank),`${player.name} profil fotoğrafı`,initials,false,playerPhotoFallbackUrl(player.name))}</div>`;
   const sources=[];if(player.source_url)sources.push(`<a href="${esc(player.source_url)}" target="_blank" rel="noopener noreferrer">${esc(player.source_label||'CFG kaynağı')} ↗</a>`);if(Array.isArray(player.source_urls))for(const source of player.source_urls){if(source?.url)sources.push(`<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.label||'Ayar kaynağı')} ↗</a>`)}if(player.github_source)sources.push(`<a href="${esc(player.github_source)}" target="_blank" rel="noopener noreferrer">Açık ayar veri tabanı ↗</a>`);const portrait=playerPhotoEntry(player.name,rank);if(portrait?.attribution_url)sources.push(`<a href="${esc(portrait.attribution_url)}" target="_blank" rel="noopener noreferrer">${esc(portrait.source||'Oyuncu fotoğrafı kaynağı')} ↗</a>`);const sourceLinks=sources.length?`<div class="config-source-links">${sources.join('')}</div>`:'';const sourceDate=player.source_updated?`Kaynak güncellemesi: ${esc(player.source_updated)}.`:'';
   const makeMetrics=(entries)=>entries.map(([label,value])=>configMetric(label,value)).join('');
-  const aim=makeMetrics([['DPI',player.dpi],['Oyun içi hassasiyet',player.sensitivity],['eDPI',player.edpi],['Zoom hassasiyeti',player.zoom_sensitivity],['Polling rate',player.hz?player.hz+' Hz':null],['Mouse',player.mouse]]);
+  const aim=makeMetrics([['DPI',player.dpi],['Oyun içi hassasiyet',player.sensitivity],[player.calculatedEdpi?'eDPI · DPI × hassasiyet':'eDPI',player.edpi],['Zoom hassasiyeti',player.zoom_sensitivity],['Polling rate',player.hz?player.hz+' Hz':null],['Mouse',player.mouse]]);
   const view=makeMetrics([['Çözünürlük',player.resolution],['En-boy / ölçek',player.aspect_ratio]]);
   const video=makeMetrics([['Yenileme hızı',player.refresh_rate?player.refresh_rate+' Hz':null],['Ölçekleme',player.scaling_mode],['Parlaklık',player.brightness]]);
   const viewmodel=makeMetrics([['FOV',player.viewmodel_fov],['X konumu',player.viewmodel_offset_x],['Y konumu',player.viewmodel_offset_y],['Z konumu',player.viewmodel_offset_z],['Preset',player.viewmodel_presetpos]]);

@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 import httpx
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter()
 PROVIDERS = {
@@ -36,7 +36,9 @@ def address(value):
 
 def number(value):
     try:
-        return max(0, int(value))
+        if isinstance(value, bool) or not str(value).strip().isdecimal():
+            return None
+        return int(value)
     except (ValueError, TypeError):
         return None
 
@@ -51,7 +53,8 @@ def normalize(provider, payload):
             rows.append(dict(address=item.get("ip"), name=" · ".join(item.get("lines", [])),
                 mode=item.get("mode", "DM"), city=item.get("city", ""), country=item.get("code", ""),
                 map=item.get("map", ""), players=live.get("server_current_users"), capacity=live.get("server_total_shown_slots"),
-                bots=live.get("server_current_bots"), stale=live.get("freshness") != "fresh"))
+                bots=live.get("server_current_bots"), proSlots=number(live.get("server_pro_slots")),
+                legendSlots=number(live.get("server_legend_slots")), stale=live.get("freshness") != "fresh"))
     elif provider == "xplay":
         modes = {1:'Deathmatch',2:'HS DM',3:'Pistol DM',4:'AWP DM',5:'BHOP',6:'Arena',7:'Retake',8:'Duels',9:'Pistol Retake',10:'Surf',11:'KZ',13:'AWP',14:'Fast Arena',15:'PUBLIC',16:'Bots',18:'Capture the Flag',25:'CS2',27:'5x5',28:'2x2',33:'Fun Modes'}
         for item in payload['serversList']:
@@ -103,20 +106,35 @@ async def refresh(client, key):
         response = await client.get(PROVIDERS[key][2])
         response.raise_for_status()
         rows = normalize(key, response.json())
-        _cache[key] = {"servers": rows, "updatedAt": time.time(), "stale": False}
-    except (httpx.HTTPError, ValueError, KeyError, TypeError):
-        old = _cache.get(key, {})
-        _cache[key] = {**old, "stale": True}
+        now = time.time()
+        _cache[key] = {"servers": rows, "updatedAt": now, "checkedAt": now, "stale": False}
+        return
+    except httpx.TimeoutException:
+        reason = "Sağlayıcı zamanında yanıt vermedi."
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        reason = {403: "Sağlayıcı erişime izin vermedi (403).",
+                  429: "İstek sınırına ulaşıldı (429)."}.get(status, f"Sağlayıcı yanıtı HTTP {status}.")
+    except httpx.HTTPError:
+        reason = "Sağlayıcıya bağlanılamadı."
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
+        reason = "Geçerli bir sunucu listesi alınamadı."
+    _cache[key] = {**_cache.get(key, {}), "stale": True, "error": reason, "checkedAt": time.time()}
 
 
 @router.get("/api/servers")
-async def server_directory():
+async def server_directory(retry: str = ""):
     global _checked
+    if retry and retry not in PROVIDERS:
+        raise HTTPException(400, "Bilinmeyen sağlayıcı")
     async with _lock:
-        if time.monotonic() - _checked > 90 or not _cache:
+        if not _checked or time.monotonic() - _checked > 90 or not _cache:
             async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
                 await asyncio.gather(*(refresh(client, key) for key, info in PROVIDERS.items() if info[2]))
             _checked = time.monotonic()
+        elif retry and time.time() - _cache.get(retry, {}).get("checkedAt", 0) >= 20:
+            async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+                await refresh(client, retry)
     providers, servers = [], []
     for key, (name, url, endpoint) in PROVIDERS.items():
         cached = _cache.get(key, {})
@@ -124,6 +142,8 @@ async def server_directory():
         usable = age < 30 * 86400
         rows = cached.get("servers", []) if usable else []
         providers.append(dict(id=key, name=name, url=url, count=len(rows), updatedAt=cached.get("updatedAt"),
+            checkedAt=cached.get("checkedAt"), error=cached.get("error"),
+            retryAfter=max(0, 20 - int(time.time() - cached.get("checkedAt", 0))),
             status="directory" if not endpoint else "unavailable" if not rows else "stale" if cached.get("stale") or age >= 86400 else "updated"))
         servers.extend({**row, "map": row.get("map", "") if age < 86400 else "", "stale": row["stale"] or cached.get("stale", True) or age >= 86400} for row in rows)
     return {"providers": providers, "servers": servers}

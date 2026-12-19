@@ -17,6 +17,46 @@ class DirectoryTests(unittest.IsolatedAsyncioTestCase):
         xp=dict(IP='1.1.1.1',Port=27015,CurrentMap='de_mirage',GameModeID=7,Online=2,TotalSlots=10)
         rows=s.normalize('xplay',{'serversList':[xp,xp,dict(xp,IP='127.0.0.1')]})
         self.assertEqual(len(rows),1);self.assertEqual(rows[0]['mode'],'Retake')
+    def test_slots(self):
+        for users, bots in [(25,0), (1,4)]:
+            live = dict(server_current_users=users, server_current_bots=bots, server_total_shown_slots=24,
+                        server_pro_slots=25, server_legend_slots=26, freshness="fresh")
+            row, = s.normalize("warmup", {"ok":True,"cards":[dict(ip="1.1.1.1:27015",live=live)]})
+            self.assertEqual((row["players"],row["capacity"],row["bots"],row["legendSlots"]), (users,24,bots,26))
+        for bad in (False, -1, 1.5, None, "x"):
+            self.assertIsNone(s.number(bad))
+
+    async def test_partial_outage(self):
+        async def respond(req):
+            if req.url.host == "cybershoke.net": return httpx.Response(403)
+            if req.url.host == "xplay.gg": raise httpx.ReadTimeout("timeout")
+            if req.url.host == "warmupserver.net": return httpx.Response(200,json=[])
+            return httpx.Response(200,json=[dict(Game="cs2",Address="1.1.1.1:27015")])
+        with patch.object(s,"_cache",{}), patch.object(s,"_checked",0):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as c:
+                await asyncio.gather(*(s.refresh(c,k) for k in s.PROVIDERS))
+            s._checked=time.monotonic()
+            result=await s.server_directory("xplay")
+            self.assertEqual(len(result["servers"]),1)
+            self.assertIn("403",s._cache["cybershoke"]["error"])
+            self.assertIn("zamanında",s._cache["xplay"]["error"])
+            self.assertTrue(s._cache["warmup"]["stale"])
+            with self.assertRaises(s.HTTPException): await s.server_directory("unknown")
+
+    async def test_targeted_retry(self):
+        called=[]
+        async def respond(request):
+            called.append(request.url.host)
+            return httpx.Response(200,json=[dict(Game="cs2",Address="1.1.1.1:27015")])
+        cache={"pracc":{"stale":True,"error":"timeout","checkedAt":time.time()-21}}
+        client=httpx.AsyncClient(transport=httpx.MockTransport(respond))
+        with patch.object(s,"_cache",cache), patch.object(s,"_checked",time.monotonic()), patch.object(s.httpx,"AsyncClient",return_value=client):
+            result=await s.server_directory("pracc")
+            await s.server_directory("pracc")
+            self.assertEqual(called,["pracc.com"])
+            self.assertEqual(len(result["servers"]),1)
+            self.assertNotIn("error",cache["pracc"])
+
     async def test_failure_retains_then_expires(self):
         s._cache={'warmup':{'servers':[{'stale':False,'address':'1.1.1.1:27015'}],'updatedAt':time.time(),'stale':False}}
         async def fail(request): return httpx.Response(503)

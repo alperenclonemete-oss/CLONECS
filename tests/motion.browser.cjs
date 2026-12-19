@@ -116,10 +116,7 @@ async function open(browser, mode) {
       elements[1].textContent='1,27';
       return frames;
     });
-    assert.match(numbers[0],/^\d+([.]\d{3})?$/);
-    assert.match(numbers[1],/^\d+,\d{2}$/);
-    assert.match(numbers[2],/^\d+\.\d$/);
-    assert.equal(numbers[3],'');
+    assert.deepEqual(numbers, ['', '', '', '']);
     await p.waitForTimeout(700);
     assert.deepEqual(await p.locator('#results strong').allTextContents(),['1.845','1,27','84.7','—']);
     assert.equal(await p.locator('[data-count-frame]').count(),0);

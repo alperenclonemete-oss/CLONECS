@@ -22,6 +22,50 @@
   };
   let accountKey='', map='mirage', routine='warmup', log={}, timer=null;
   let previewRun=0;
+  const M=window.PerformanceModel;
+  let samples={},identity='';
+  const drills={
+    adr:['ADR','DM’de durup 3–5 mermilik seriler at. Her seriden sonra nişanı sıfırla.','20 serinin en az 15’inde ilk mermiyi isabet ettir.'],
+    hs:['HS %','Botlara karşı kafa hizasında tekli atış çalış. Hedef değiştirirken nişanı düşürme.','30 denemede 20 kafa vuruşu say.'],
+    kd:['K/D','DM’de tek açı aç, temas sonrası sipere dön. Aynı anda iki açıya çıkma.','10 karşılaşmanın 8’inde tek açı aç.']
+  };
+  function syncIdentity(){
+    const a=window.activeAccountData||{};
+    const next=JSON.stringify([a.account_id,a.faceit_nickname,a.steam_id]);
+    if(identity!==next){identity=next;samples={};host.querySelector('#dailyPlan')?.replaceChildren()}
+  }
+  window.addEventListener('clone:account-changed',syncIdentity);
+  window.addEventListener('clone:faceit-reset',()=>{delete samples.FACEIT});
+  window.addEventListener('clone:faceit-analysis',e=>{syncIdentity();samples.FACEIT=M.faceit(e.detail.items)});
+  window.addEventListener('clone:steam-analysis',e=>{syncIdentity();samples.Steam=M.steam(e.detail)});
+  function suggest(){
+    const box=host.querySelector('#dailyPlan');
+    const count=Object.entries(samples).map(([name,rows])=>name+' '+rows.length).join(' · ');
+    const choice=Object.entries(samples).map(([name,rows])=>[name,M.practice(rows)]).find(([,p])=>p);
+    if(!choice){
+      box.innerHTML='<p>'+(count?'Yüklü kayıt sayısı · '+esc(count)+'. ':'Bu oturumda analiz kaydı yüklenmedi. ')+'Öneri için FACEIT veya Steam analizini aç. Aynı kaynaktan 10 geçerli ölçüm ve önceki beşe göre düşüş gerekli. Şu anda karşılaştırılabilir bir düşüş bulunamadı. Aşağıdaki manuel planı kullanabilirsin.</p>';
+      return;
+    }
+    const [name,p]=choice,[metric,exercise,goal]=drills[p.key];
+    const prior=Object.entries(log).filter(([k])=>k.endsWith(':'+map+':'+routine)&&k<recordKey()).sort(([a],[b])=>b.localeCompare(a))[0];
+    const history=prior&&Array.isArray(prior[1]?.done)?'Önceki '+esc(plan().name)+' çalışması · '+esc(prior[0].split(':')[0])+' · '+prior[1].done.length+'/'+plan().steps.length+' görev.':'Bu harita ve programda önceki çalışma kaydı yok.';
+    const list=p.sample.map((r,i)=>'<li>'+esc(r.map||'Harita yok')+' · '+esc(r.match_id||'Kayıt '+(i+1))+' · '+r[p.key].toFixed(2)+'</li>').join('');
+    box.innerHTML=`<h3>${name} · ${metric}</h3><p>Önceki 5 kayıt <b>${p.previous.toFixed(2)}</b> → son 5 kayıt <b>${p.recent.toFixed(2)}</b>. Geçerli ortalamalar içinde oransal olarak en çok düşen ölçüm. Nedeni bu veriden belirlenemez.</p>
+      ${name==='Steam'?'<p>Steam kayıtları eklenme sırasındadır. Modlar farklı olabilir.</p>':''}
+      <details><summary>Karşılaştırılan 10 kayıt</summary><ol>${list}</ol></details>
+      <p>${history} Bugünkü ilerleme aşağıdaki programda.</p>
+      <form><label>Görev<textarea name="exercise" rows="2" required maxlength="180">${esc(exercise)}</textarea></label>
+      <label>Hedef<textarea name="goal" rows="2" required maxlength="140">${esc(goal)}</textarea></label>
+      <label>Dakika<input type="number" name="minutes" value="5" min="1" max="45" required></label>
+      <button type="submit">Öneriyi başlat</button></form>`;
+    box.querySelector('form').onsubmit=e=>{
+      e.preventDefault();
+      const f=new FormData(e.currentTarget);
+      stopClock();
+      timer={label:f.get('exercise')+' · '+f.get('goal'),ends:Date.now()+Number(f.get('minutes'))*60000,interval:setInterval(displayClock,250)};
+      displayClock();host.querySelector('[data-clock-stop]').focus();
+    };
+  }
   const dateKey=()=>new Date().toLocaleDateString('sv-SE');
   const plan=()=>routines[routine];
   const newEntry=()=>({done:[],note:''});
@@ -91,6 +135,7 @@
       '<div class="practice-controls"><label>Program<select id="practiceRoutine">'+options(Object.fromEntries(Object.entries(routines).map(([id,r])=>[id,r.name])),routine)+'</select></label>'+
       '<label>Harita<select id="practiceMap">'+options(catalog.maps,map)+'</select></label>'+
       '<div class="practice-meter"><span>'+selected.steps.reduce((sum,step)=>sum+step[2],0)+' dk · <b id="practiceCount"></b></span><progress id="practiceProgress" aria-label="Tamamlanan çalışmalar" max="'+selected.steps.length+'"></progress></div></div>'+
+      '<section class="daily-practice"><button type="button" class="secondary" id="dailySuggest">Bugün ne çalışayım?</button><div id="dailyPlan" aria-live="polite"></div></section>'+
       '<aside id="practiceTimer" class="practice-timer" hidden><span></span><strong role="timer"></strong><button class="secondary" type="button" data-clock-stop>Durdur</button></aside>'+
       '<div class="exercise-grid">'+steps+'</div><section class="practice-supplement"><h2>'+esc(catalog.maps[map])+' atışları</h2><div id="practiceLineupSuggestions" class="practice-suggestions"></div></section>'+
       '<section class="practice-supplement"><label for="practiceNote">Çalışma notu</label><textarea id="practiceNote" rows="3" maxlength="500" placeholder="Bir sonraki maçta neyi tekrar edeceksin?">'+esc(current.note)+'</textarea>'+
@@ -128,6 +173,7 @@
   host.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button)return;
+    if(button.id==='dailySuggest'){suggest();host.querySelector("#dailyPlan summary")?.focus({preventScroll:true});return}
     if(button.dataset.clock){
       const step=plan().steps.find(item=>item[0]===button.dataset.clock);
       if(!step)return;

@@ -1,0 +1,170 @@
+// Run with Playwright installed, optionally setting BROWSER_PATH to a Chromium executable.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {chromium} = require('playwright');
+const root = path.resolve(__dirname, '../static');
+const endpoint = 'http://localhost:8776';
+const errors = [];
+async function open(browser, mode) {
+  const mobile = mode === 'touch';
+  const page = await browser.newPage({
+    viewport: mobile ? {width:390,height:844} : {width:1400,height:880},
+    reducedMotion: mode === 'reduce' ? 'reduce' : 'no-preference',
+    isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block'
+  });
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', error => {errors.push(error.message); console.error(error.message)});
+  // Serve the real static files, with all provider/network calls isolated.
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== endpoint) return route.abort();
+    if (url.pathname.startsWith('/api/')) return route.fulfill({json:{authenticated:false,items:[]}});
+    const name = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/static\//,'');
+    if (mode==='fallback' && name.includes('vendor/')) return route.abort();
+    const file = path.resolve(root,name);
+    if (!file.startsWith(root+path.sep) || !fs.existsSync(file)) return route.fulfill({status:404});
+    return route.fulfill({path:file});
+  });
+  await page.goto(endpoint);
+  await page.waitForTimeout(750);
+  assert(await page.locator('#cl-hero-title').isVisible());
+  assert.equal(await page.locator('.cl-feature-card').count(),9);
+  assert.equal(await page.locator('html.lenis').count(),Number(mode==='desktop'));
+  assert.equal(await page.locator('.pin-spacer').count(),Number(['desktop','touch'].includes(mode)));
+  return page;
+}
+
+
+const rows=Array.from({length:30},(_,i)=>({match_id:'game'+i,map:'de_mirage',won:i<12,finished_at:i===0?null:1700000000-i*1000}));
+const servers=[{address:'1.1.1.1:27015',provider:'warmup',name:'Slot',players:25,capacity:24,bots:0,proSlots:25,legendSlots:26,mode:'DM',city:'Berlin',map:'de_mirage'},
+ {address:'1.1.1.1:27016',provider:'warmup',name:'Bot',players:1,capacity:22,bots:4,mode:'DM',city:'Berlin',map:'de_nuke'}];
+async function run(browser,mode){
+  const p=await open(browser,mode),touch=mode==='touch';
+  const shot=async name=>{
+    const width=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+    assert(width<=1,mode+' overflow '+name+' '+width);
+    if(process.env.CL_CHECKS)await p.screenshot({path:path.join(process.env.CL_CHECKS,name+'-'+mode+'.png')});
+  };
+  const tab=async name=>p.evaluate(t=>selectMainTab(t),name);
+  const act=async sel=>touch?p.locator(sel).first().tap():p.locator(sel).first().click();
+  const text=sel=>p.locator(sel).first().innerText();
+  let retries=0,offline=false;
+  await p.route('**/api/**',async route=>{
+    const u=new URL(route.request().url()),url=u.pathname;
+    const json=data=>route.fulfill({json:data});
+    if(url==='/api/player')return json({nickname:'Test',elo:1845,player_id:'p'});
+    if(url.endsWith('/player/p/matches'))return json({items:rows});
+    if(url.endsWith('/match-stats')){
+      await new Promise(r=>setTimeout(r,450));
+      return json({items:[{match_id:'unrelated',stats:{ADR:'900'}},...rows.map((r,i)=>({match_id:r.match_id,stats:{ADR:i<5?'50':'80','K/D Ratio':'1.25','Headshots %':'40'}}))]});
+    }
+    if(url==='/api/servers'){
+      if(offline)return route.fulfill({status:503});
+      if(u.searchParams.get('retry')==='xplay')retries++;
+      const provider=(id,count)=>({id,name:id,url:'https://example.org',count,status:count?'updated':'unavailable',error:count?'':'Erişim engellendi (403)',checkedAt:1700000000,updatedAt:count?1700000000:null});
+      return json({servers,providers:[provider('warmup',2),provider('xplay',0)]});
+    }
+    if(url.startsWith('/api/esports/'))return json({status:'ok',data:[{id:17,status:'not_started',scheduled_at:'2030-04-05T19:00:00Z',name:'A, B;\r\nATTENDEE:bad',opponents:[{type:'Team',opponent:{id:4,name:'Team A'}},{type:'Team',opponent:{id:5,name:'Team B'}}],results:[{team_id:4,score:12}]}]});
+    return json({items:[],authenticated:false});
+  });
+  await p.evaluate(()=>setAccountState({authenticated:true,account_id:'q',username:'Test'}));
+  const config=await p.evaluate(()=>mergeProConfigItems([{name:'x',dpi:800,sensitivity:'1,25',edpi:500}],[{name:'x',dpi:600}])[0]);
+  assert.equal(config.edpi,1000);assert.equal(config.dpi,800);
+  await tab('training');await act('#dailySuggest');
+  assert.match(await text('#dailyPlan'),/manuel/);
+  await tab('faceit');
+  await p.evaluate(()=>{document.getElementById('faceitEmpty').hidden=true;window.job=loadProfile('Test')});
+  await p.locator('#dashboardLoading').waitFor({state:'attached'});
+  assert.equal(await p.locator('.season-summary').count(),0);
+  await p.evaluate(()=>window.job);
+  assert.deepEqual(await p.locator('.season-summary b').allTextContents(),['30','12G','18M','%40.0']);
+  assert.equal(await p.locator('[data-count-frame]').count(),0);
+  assert.equal(await text('#faceitPerformanceLab .performance-kpis article:nth-child(2) strong'),'75.00');
+  assert.match(await text('#faceitPerformanceLab output'),/Tarih yok.*Galibiyet/);
+  if(touch)await act('#faceitPerformanceLab svg.performance-plot');
+  else await p.locator('#faceitPerformanceLab input[type=range]').press('ArrowLeft');
+  assert.doesNotMatch(await text('#faceitPerformanceLab output'),/Tarih yok/);
+  await p.locator('#faceitPerformanceLab .performance-chart').scrollIntoViewIfNeeded();
+  await p.waitForTimeout(300);
+  assert.equal(await p.locator('#results .dashboard').evaluate(e=>getComputedStyle(e).opacity),'1');
+  await shot('analysis');
+  const timing=await p.evaluate(()=>{
+    const root=document.createElement('section');
+    const rows=Array.from({length:30},(_,i)=>({map:'mirage',adr:80-i,kd:1,hs:50}));
+    const ms=[];
+    for(let i=0;i<25;i++){
+      const start=performance.now();renderPerformanceLab(root,rows,'FACEIT');ms.push(performance.now()-start);
+    }
+    return ms.sort((a,b)=>a-b)[12];
+  });
+  console.log(mode,'30-row detached render median ms',timing);
+  await p.evaluate(()=>{
+    const tmp=document.createElement('section');tmp.id='modeTest';document.getElementById('results').append(tmp);
+    renderPerformanceLab(tmp,PerformanceModel.steam({matches:['premier','casual','premier'].map((mode,i)=>({status:'complete',result:{mode,adr:i}}))}),'Steam');
+  });
+  await p.selectOption('#modeTest [data-mode]','premier');
+  assert.match(await text('#modeTest'),/2 analiz edilmiş kayıt/);
+  assert.match(await text('#modeTest'),/gerçek maç tarihi değildir/);
+  await p.evaluate(()=>document.getElementById('modeTest').remove());
+  await tab('training');await act('#dailySuggest');
+  assert.match(await text('#dailyPlan'),/80.00.*50.00/);
+  await p.fill('#dailyPlan input[name=minutes]','3');
+  await act('#dailyPlan button');assert.match(await text('#practiceTimer'),/03:00|02:59/);
+  await shot('training');
+  await act('[data-clock-stop]');await p.fill('#practiceNote','Test');await act('#practiceSaveNote');
+  await tab('configs');
+  await p.evaluate(()=>{const team=hltvTeams.find(t=>t.players.some(v=>v.toLowerCase()==='donk'));renderConfigPlayer('donk',team.name)});
+  const values=await p.locator('.config-metric b').allTextContents();
+  for(const v of ['800','1.25','1000'])assert(values.includes(v),JSON.stringify(values.slice(0,5)));
+  await tab('tactics');assert.equal(await p.locator('.tactic-roles [data-role]').count(),5);
+  await act('.tactic-roles [data-role="2"]');
+  assert.match(await text('.tactic-roles [aria-pressed=true]'),/✓/);
+  const contrast=await p.locator('.tactic-roles button').evaluateAll(nodes=>nodes.map(el=>{
+    const lum=v=>v.match(/\d+/g).slice(0,3).reduce((s,n,i)=>s+[.2126,.7152,.0722][i]*(n/255<=.04045?n/255/12.92:((n/255+.055)/1.055)**2.4),0);
+    const cs=getComputedStyle(el),a=lum(cs.color),b=lum(cs.backgroundColor);return ((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2);
+  }));
+  console.log(mode,'role contrast',contrast);assert(contrast.every(c=>Number(c)>=4.5));
+  await shot('tactics');
+  await tab('lineups');
+  await p.evaluate(async()=>{await LineupCatalog.ready;window.dispatchEvent(new CustomEvent('clone:nades:open',{detail:{map:'mirage',id:'annotations-53157d39-88f0-4c3e-ab3a-36d6e4225594'}}))});
+  assert.match(await text('#nadeCards'),/Kulenin/);await act('#typeFilters [data-type=he]');
+  assert.equal(await p.locator('#nadeCards .atlas-source-note a').count(),5);
+  await tab('servers');assert.match(await text('#serverProviders'),/403/);
+  await act('#serverProviders [data-retry]');await p.waitForTimeout(150);assert.equal(retries,1);
+  await p.selectOption('#directorySort','open');
+  assert.match(await text('.server-occupancy'),/1 \/ 22.*|1 \/ 22/);
+  assert.match(await text('.server-occupancy'),/Bot sayacı 4/);
+  await act('#serverAvailable');assert.equal(await p.locator('.server-card').count(),1);
+  await act('.server-save');await act('#serverSaved');await shot('servers');
+  offline=true;await act('#serverRefresh');await p.waitForTimeout(150);
+  assert.match(await text('#serverStatus'),/güncellenemedi/);
+  await tab('esports');await act('[data-view=upcoming]');await act('[data-follow="4"]');
+  await act('[data-followed]');await act('[data-hide]');
+  assert.equal(await text('.esports-opponent b'),'••');
+  const download=p.waitForEvent('download');await act('[data-calendar]');
+  const ics=fs.readFileSync(await (await download).path(),'utf8');
+  assert.match(ics,/DTSTART:20300405T190000Z/);assert(!ics.includes('\nATTENDEE:'));
+  await shot('esports');
+  await tab('training');assert.equal(await p.inputValue('#practiceNote'),'Test');
+  await tab('faceit');
+  await p.route('**/match-stats?*',r=>r.fulfill({status:503,json:{detail:'down'}}));
+  await p.evaluate(()=>loadProfile('Test'));
+  assert.equal(await text('#analysisState'),'Eksik veri');
+  assert.equal(await p.locator('.dashboard .notice').filter({hasText:'Maç ölçümleri alınamadı'}).count(),1);
+  assert.equal(await p.locator('.season-summary b').first().innerText(),'30');
+  await p.route('**/matches?*',r=>r.fulfill({status:503,json:{detail:'down'}}));
+  await p.evaluate(()=>loadProfile('Test'));
+  assert.equal(await p.locator('.season-summary b').first().innerText(),'—');
+  await p.route('**/api/player?*',r=>r.fulfill({status:503,json:{detail:'Profil alınamadı'}}));
+  await p.evaluate(()=>loadProfile('Test'));
+  assert.equal(await p.locator('#results .loading-card').count(),0);
+  await p.evaluate(()=>setAccountState({authenticated:false}));
+  await p.close();
+  console.log('PASS',mode,'stats, chart, training, config, roles, HE links, server filters/retry/error, privacy, ICS');
+}
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH});
+ try{for(const mode of ['desktop','touch','reduce'])await run(browser,mode);assert.deepEqual(errors,[])}
+ finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

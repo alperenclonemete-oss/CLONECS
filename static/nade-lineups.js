@@ -19,6 +19,30 @@ function route(r){
  const start=!multiFloor()||r.startFloor===floor,end=!multiFloor()||r.targetFloor===floor;
  return '<svg class="radar-route '+r.type+'" viewBox="0 0 100 100">'+(start&&end?'<path d="M'+r.x+' '+r.y+' L'+r.tx+' '+r.ty+'"/>':'')+(end?'<circle cx="'+r.tx+'" cy="'+r.ty+'" r="2.2"/>':'')+(start?'<circle class="exact-start" cx="'+r.x+'" cy="'+r.y+'" r=".65"/>':'')+'</svg>';
 }
+// Local wording is keyed by source record, never by title. Respect admin overrides.
+const mirageNotes={
+ 'annotations-53157d39-88f0-4c3e-ab3a-36d6e4225594':['Köşeye tamamen yaslan.','Kulenin en üst noktasını hedefle.','Zıplayarak at (jump throw).'],
+ 'annotations-bce4337a-cef1-421e-9a7d-2a7e12bc852e':['CT başlangıcındaki köşeye yaslan.','Duvar kenarını üst derz çizgisiyle hizala.','Zıplayarak at (jump throw).'],
+ 'annotations-3984b4d0-b2fa-4c63-ab60-a986e1da1c36':['Duruş tarifi yok. Başlangıç koordinatı aşağıda.','Görsel nişan referansı paylaşılmamış.','Kaynakta ayrıntılı bırakma tarifi yok.'],
+ 'annotations-51f9368a-bf5c-4834-b63e-851bdef10cbb':['İkinci Kitchen Window konumu. Kaynakta duruş tarifi yok.','Bu konumun nişan açısını antrenman komutunda incele.','Kaynakta ayrıntılı bırakma tarifi yok.']
+};
+function localNote(r){
+ const note=r&&r.map==='mirage'&&r.source==='CS2-Annotations'&&r.worldStart&&mirageNotes[r.id];
+ return note?{...r,from:note[0],aim:note[1],throwType:note[2]}:r;
+}
+function externalHE(){
+ if(map!=='mirage'||(team!=='CT'&&team!=='all')||!['he','all'].includes(type)||savedOnly||photosOnly||query)return '';
+ const links=[
+   ['b-apartments-he-from-van','Van → B Apartments','Koşarken'],
+   ['a-ramp-he-from-jungle','Jungle → A Ramp','Yürüyüp zıplayarak'],
+   ['a-ramp-he-from-a-site','A alanı → A Ramp','Yürürken'],
+   ['a-site-he-from-ct-spawn','CT başlangıcı → A alanı','Koşarken'],
+   ['connector-he-from-a-site','A alanı → Connector','Yürürken']
+ ];
+ return '<details class="atlas-source-note" '+(type==='he'?'open':'')+'><summary>Mirage · CT için 5 harici HE tarifi</summary>'+
+ '<p>GamingTube BD profesyonel maçlardan derledi. Duruş ve nişan görselleri kaynağın sitesinde açılır. Güncel yamada burada denenmedi. Radar sayımına dahil değil.</p>'+
+ links.map(([slug,name,how])=>'<a href="https://gamingtubebd.net/cs2/maps/mirage/nades/#'+slug+'" target="_blank" rel="noopener noreferrer">'+name+' · '+how+' sol tık ↗</a>').join('')+'</details>';
+}
 function details(r){
  const video=typeof r.video==='string'&&/^\/api\/lineup-videos\/[a-f0-9]{32}$/.test(r.video)?'<video class="lineup-video" controls playsinline preload="metadata" src="'+esc(r.video)+'"></video>':'';
  if(video)return (r.from?'<p>'+esc(r.from)+'</p>':'')+video+(r.aim?'<p>'+esc(r.aim)+'</p>':'');
@@ -26,8 +50,10 @@ function details(r){
  const hasPhotos=C.image(r.standImage)&&C.image(r.aimImage);
  const command=r.worldStart&&r.viewAngles?'setpos_exact '+r.worldStart.join(' ')+'; setang '+r.viewAngles.join(' '):'';
  return (multiFloor()?'<div class="floor-route"><button data-floor="'+r.startFloor+'">Başlangıç · '+floorName(r.startFloor)+'</button><button data-floor="'+r.targetFloor+'">Hedef · '+floorName(r.targetFloor)+'</button></div>':'')+
+ '<p class="lineup-media-note">'+esc(C.maps[map])+' · Yama bilinmiyor · Oyun içi doğrulama tarihi yok</p>'+
  (r.from?'<div class="throw-instruction"><small>1 · DURUŞ</small><p>'+esc(r.from)+'</p></div>':'')+
- (!hasPhotos?'<p class="lineup-media-note">Bu kayıtta fotoğraf yok. Konum ve nişan açıları kaynak rehberden alınmıştır.</p>':'')+
+ (r.aim&&r.aim!==r.throwType?'<div class="throw-instruction"><small>2 · NİŞAN</small><p>'+esc(r.aim)+'</p></div>':'')+
+ (!hasPhotos?'<p class="lineup-media-note">Duruş ve nişan görseli eksik.</p>':'')+
  (command?'<details class="lineup-practice"><summary>Antrenmanda konuma git</summary><p>Yerel antrenmanda <code>sv_cheats 1</code> açtıktan sonra konsola yapıştır. Hareketli atışlarda kaynak talimatındaki adımları da uygula.</p><code>'+esc(command)+'</code><button data-command="'+esc(command)+'">Komutu kopyala</button><span id="copyStatus" role="status"></span></details>':'')+
  (r.workshopId&&/^\d+$/.test(r.workshopId)?'<a class="lineup-workshop" href="https://steamcommunity.com/sharedfiles/filedetails/?id='+r.workshopId+'" target="_blank" rel="noopener">Oyun içi rehberi aç ↗</a>':'')+
  '<p class="lineup-media-note">'+(r.coordinateSpace==='world'?'Noktalar oyun koordinatlarından hesaplandı.':'2024 fotoğraf arşivi · Noktalar yaklaşık.')+' Güncel oyunda tekrar test edilmedi.</p>';
@@ -37,7 +63,7 @@ function render(){
 const data=C.read().maps[map],all=data.lineups,rows=C.filterRows(all,{type,team,query,savedOnly,favorites,photosOnly}),groups=C.clusters(rows.filter(r=>!multiFloor()||r.startFloor===floor));
 if(!rows.some(r=>r.id===active))active=null;
 selected=selected.filter(id=>rows.some(r=>r.id===id));
-const chosen=rows.find(r=>r.id===active);
+const chosen=localNote(rows.find(r=>r.id===active));
 $('#teamFilters').innerHTML=[['all','İki taraf'],['T','T · Hücum'],['CT','CT · Savunma']].map(([id,label])=>'<button data-team="'+id+'" aria-pressed="'+(team===id)+'">'+label+' <small>'+C.filterRows(all,{team:id}).length+'</small></button>').join('');
 $('#floorFilters').innerHTML=multiFloor()?['upper','lower'].map(f=>'<button data-floor="'+f+'" aria-pressed="'+(floor===f)+'">'+floorName(f)+'</button>').join(''):'';
 data.radar='/static/radars/de_'+map+(multiFloor()&&floor==='lower'?'_lower':'')+'_radar_psd.png';
@@ -50,7 +76,7 @@ $('#nadeList').hidden=!query.trim();
 $('#nadeList').innerHTML=rows.slice(0,30).map(r=>'<button data-active="'+r.id+'" class="'+r.type+'" aria-pressed="'+(r.id===active)+'">'+C.icon(r.type)+'<span>'+esc(r.title)+'</span></button>').join('');
 const group=rows.filter(r=>selected.includes(r.id));
 $('#nadeCards').classList.toggle('has-selection',Boolean(chosen));
-$('#nadeCards').innerHTML=chosen?'<button class="secondary" data-close-detail>← Haritaya dön</button>'+'<div class="detail-type '+chosen.type+'">'+C.icon(chosen.type)+types[chosen.type]+' · '+esc(chosen.team||'')+'</div><h2>'+esc(chosen.title)+'</h2><button data-favorite="'+chosen.id+'" aria-pressed="'+favorites.includes(chosen.id)+'">'+(favorites.includes(chosen.id)?'Kaydedildi':'Kaydet')+'</button>'+(group.length>1?'<div class="group-choices"><p>Bu bölgede '+group.length+' atış</p>'+group.map(r=>'<button data-active="'+r.id+'" aria-pressed="'+(r.id===active)+'">'+C.icon(r.type)+esc(r.title)+'</button>').join('')+'</div>':'')+details(chosen)+'<div class="lineup-gallery">'+photo(chosen.video?'':chosen.standImage,'1 · Nerede dur')+photo(chosen.video?'':chosen.aimImage,'2 · Nereye nişan al')+'</div><div class="throw-instruction"><small>3 · NASIL ATILIR</small><p>'+esc(chosen.throwType)+'</p></div><div class="lineup-gallery">'+photo(chosen.video?'':chosen.landingImage,'Sonuç · Hedef bölgesi')+'</div><p class="lineup-credit">Kayıt: '+esc(chosen.author)+' · '+sourceLink(chosen)+'</p>':'<div class="atlas-empty"><div class="eyebrow">HARİTADAN KEŞFET</div><h2>'+(rows.length?'Bir atış seç':'Atış bulunamadı')+'</h2><p>'+(C.error?esc(C.error):rows.length?'Haritadaki simgeye dokun. Aynı bölgedeki atışları sayı rozetiyle görebilirsin.':'Bu filtreye uygun kayıt yok. Başka harita veya bomba türü seç.')+'</p></div>';
+$('#nadeCards').innerHTML=chosen?'<button class="secondary" data-close-detail>← Haritaya dön</button>'+'<div class="detail-type '+chosen.type+'">'+C.icon(chosen.type)+types[chosen.type]+' · '+esc(chosen.team||'')+'</div><h2>'+esc(chosen.title)+'</h2><button data-favorite="'+chosen.id+'" aria-pressed="'+favorites.includes(chosen.id)+'">'+(favorites.includes(chosen.id)?'Kaydedildi':'Kaydet')+'</button>'+(group.length>1?'<div class="group-choices"><p>Bu bölgede '+group.length+' atış</p>'+group.map(r=>'<button data-active="'+r.id+'" aria-pressed="'+(r.id===active)+'">'+C.icon(r.type)+esc(r.title)+'</button>').join('')+'</div>':'')+details(chosen)+'<div class="lineup-gallery">'+photo(chosen.video?'':chosen.standImage,'1 · Nerede dur')+photo(chosen.video?'':chosen.aimImage,'2 · Nereye nişan al')+'</div><div class="throw-instruction"><small>3 · NASIL ATILIR</small><p>'+esc(chosen.throwType)+'</p></div><div class="lineup-gallery">'+photo(chosen.video?'':chosen.landingImage,'Sonuç · Hedef bölgesi')+'</div><p class="lineup-credit">Kayıt: '+esc(chosen.author)+' · '+sourceLink(chosen)+'</p>':'<div class="atlas-empty"><div class="eyebrow">HARİTADAN KEŞFET</div><h2>'+(rows.length?'Bir atış seç':'Atış bulunamadı')+'</h2><p>'+(C.error?esc(C.error):rows.length?'Haritadaki simgeye dokun. Aynı bölgedeki atışları sayı rozetiyle görebilirsin.':'Bu filtreye uygun yerel kayıt yok.')+'</p></div>'+externalHE();
 host.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{selected=groups[+b.dataset.group].items.map(r=>r.id);active=selected[0];render();revealDetail()});
 }
 function revealDetail(){if(matchMedia('(max-width:850px)').matches)$('#nadeCards').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})}

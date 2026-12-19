@@ -1,11 +1,54 @@
 /* Shared performance calculations: missing data stays missing, never zero-filled. */
 ((root)=>{
- const num=v=>v===null||v===undefined||v===''?null:Number.isFinite(Number(v))?Number(v):null;
+ function aligned(matches,items){
+   const history=new Map(matches.slice(0,30).filter(m=>m.match_id).map(m=>[String(m.match_id),m]));
+   const seen=new Set(),rows=[];
+   for(const item of items||[]){
+     const id=String(item.match_id||''), match=history.get(id);
+     if((matches.length&&!match)||(id&&seen.has(id)))continue;
+     if(id)seen.add(id);
+     rows.push({...item,map:item.map||match?.map,won:match?.won,
+       finished_at:timestamp(match?.finished_at)||timestamp(item.finished_at)});
+     if(rows.length===30)break;
+   }
+   return rows;
+ }
+ function timestamp(value){
+   if(!value)return null;
+   const n=Number(value);
+   const t=Number.isFinite(n)?(n<1e12?n*1000:n):/^\d{4}-\d\d-\d\d/.test(value)?Date.parse(value):NaN;
+   return t>0&&Number.isFinite(new Date(t).getTime())?t:null;
+ }
+ const num=v=>v===null||v===undefined||typeof v==='boolean'||String(v).trim()===''?null:Number.isFinite(Number(v))?Number(v):null;
  const mean=values=>{const a=values.map(num).filter(v=>v!==null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
- const stats=(row,keys)=>{for(const k of keys){const v=num(String(row[k]??'').replace('%','').replace(',','.'));if(v!==null)return v}return null};
- function steam(data){return (data.matches||[]).filter(m=>m.status==='complete'&&m.result).map(m=>({...m.result,hs:num(m.result.hs_percent),kd:num(m.result.kd),adr:num(m.result.adr)})).reverse();}
- function faceit(items){return (items||[]).slice(0,30).map(m=>{const s=m.stats||{};return {map:m.map||s.Map||'Bilinmiyor',kd:stats(s,['K/D Ratio','K/D','KD Ratio']),hs:stats(s,['Headshots %','Headshot %','HS %']),adr:stats(s,['ADR','Average Damage per Round']),kills:stats(s,['Kills']),deaths:stats(s,['Deaths']),finished_at:m.finished_at};}).reverse();}
+ const stats=(row,keys)=>{
+   const values=new Map(Object.entries(row||{}).map(([k,v])=>[k.trim().toLowerCase(),v]));
+   for(const key of keys){
+     const n=num(String(values.get(key.toLowerCase())??'').replace('%','').replace(',','.'));
+     if(n!==null)return n;
+   }
+   return null;
+ };
+ function headshots(row){
+   const direct=stats(row,['Headshots %','Headshot %','HS %','Headshot Percentage']);
+   const k=stats(row,['Kills','Total Kills']),h=stats(row,['Headshots','Headshot Kills','HS Kills']);
+   return direct??(k&&h!==null?h/k*100:null);
+ }
+ function steam(data){return (data.matches||[]).filter(m=>m.status==='complete'&&m.result).map(m=>({...m.result,mode:m.result.game_mode||m.result.mode||m.game_mode||null,hs:num(m.result.hs_percent),kd:num(m.result.kd),adr:num(m.result.adr)})).reverse();}
+ function faceit(items){return (items||[]).slice(0,30).map(m=>{const s=m.stats||{};return {map:m.map||s.Map||'Bilinmiyor',kd:stats(s,['K/D Ratio','K/D','KD Ratio']),hs:headshots(s),won:m.won,match_id:m.match_id,adr:stats(s,['ADR','Average Damage per Round']),kills:stats(s,['Kills']),deaths:stats(s,['Deaths']),finished_at:m.finished_at};}).reverse();}
  function maps(rows){const buckets=new Map();for(const r of rows){const key=r.map||'Bilinmiyor';if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(r)}return [...buckets].map(([map,rows])=>({map,count:rows.length,kd:mean(rows.map(r=>r.kd)),adr:mean(rows.map(r=>r.adr)),hs:mean(rows.map(r=>r.hs))})).sort((a,b)=>b.count-a.count);}
  function change(rows,key){const a=rows.map(r=>num(r[key])).filter(v=>v!==null);if(a.length<6)return null;const size=Math.min(5,Math.floor(a.length/2));const previous=mean(a.slice(-size*2,-size)),recent=mean(a.slice(-size));return {previous,recent,delta:recent-previous,size};}
- const model={num,mean,steam,faceit,maps,change};if(typeof module!=='undefined')module.exports=model;else root.PerformanceModel=model;
+ function practice(rows){
+   // Compare two equal windows. Do not pool modes or infer an absolute skill level.
+   const sample=rows.slice(-10);
+   if(sample.length<10||new Set(sample.map(r=>r.mode||'')).size>1)return null;
+   const signals=[];
+   for(const key of ['adr','hs','kd']){
+     if(!sample.every(r=>Number.isFinite(r[key])&&r[key]>=0&&(key!=='hs'||r[key]<=100)))continue;
+     const c=change(sample,key);
+     if(c.previous>0&&c.delta<0)signals.push({...c,key,drop:-c.delta/c.previous,sample});
+   }
+   return signals.sort((a,b)=>b.drop-a.drop)[0]||null;
+ }
+ const model={practice,aligned,timestamp,stats,headshots,num,mean,steam,faceit,maps,change};if(typeof module!=='undefined')module.exports=model;else root.PerformanceModel=model;
 })(typeof window==='undefined'?{}:window);

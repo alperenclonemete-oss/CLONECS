@@ -78,7 +78,7 @@
     reading.innerHTML='<div class="tactic-reading-head"><div><p class="workspace-meta">'+esc(catalog.maps[selected.map])+' · '+selected.side+(selected.team?' · '+esc(selected.team):' · Takım provası')+'</p><h2>'+esc(selected.title)+'</h2></div>'+
       (selected.source?'<a class="secondary" href="'+esc(selected.source)+'" target="_blank" rel="noopener noreferrer">Round kaynağı ↗</a>':'')+'</div>'+
       '<p>'+esc(selected.observation)+'</p>'+(selected.match?'<p class="workspace-meta">'+esc(selected.match)+'</p>':'')+
-      '<h3>Prova görevleri</h3><div class="tactic-roles">'+selected.roles.map((name,index)=>'<button type="button" data-role="'+index+'" aria-pressed="'+(role===index)+'">'+esc(name)+'</button>').join('')+'</div>'+
+      '<h3>Prova görevleri</h3><div class="tactic-roles">'+selected.roles.map((name,index)=>'<button type="button" data-role="'+index+'" aria-pressed="'+(role===index)+'">'+(role===index?'<span aria-hidden="true">✓ </span>':'')+esc(name)+'</button>').join('')+'</div>'+
       '<div class="tactic-phase"><p class="workspace-meta">Adım '+(phase+1)+' / '+selected.steps.length+'</p><h3>'+esc(step[0])+'</h3><p>'+esc(step[1])+'</p><p>Senin görevin: <b>'+esc(selected.roles[role])+'</b></p>'+
       '<div class="exercise-actions"><button class="secondary" type="button" data-step="-1" '+(phase===0?'disabled':'')+'>Önceki</button><button type="button" data-step="1" '+(phase===selected.steps.length-1?'disabled':'')+'>Sonraki</button></div></div>'+
       '<div class="exercise-actions"><button type="button" class="secondary" data-tactic-lineups>Bu haritanın lineupları</button><button type="button" class="workspace-text-button" data-tactic-training>Antrenmana dön</button></div>';

@@ -7,3 +7,16 @@ assert.equal(M.faceit([{stats:{'K/D Ratio':'1.2','Headshots %':'50%'}}])[0].hs,5
 assert.equal(M.faceit([{stats:{}}])[0].adr,null);
 assert.equal(M.maps([{map:'de_mirage',kd:null},{map:'de_mirage',kd:2}])[0].kd,2);
 console.log('PASS: missing metrics, zero values, window comparisons, FACEIT parsing, map aggregation');
+
+const history=[{match_id:'x',won:false,map:'de_nuke',finished_at:1700000000}];
+const items=M.aligned(history,[{match_id:'y'},{match_id:'x',stats:{'HEADSHOTS':'2','Kills':4,'Adr':'65,5'}},{match_id:'x'}]);
+assert.equal(items.length,1);
+assert.deepEqual(M.faceit(items).map(r=>[r.map,r.adr,r.hs,r.won,r.finished_at]),[['de_nuke',65.5,50,false,1700000000000]]);
+assert.equal(M.timestamp(''),null);
+assert.equal(M.timestamp('not a date'),null);
+const sample=Array.from({length:10},(_,i)=>({adr:i<5?90:60,hs:40}));
+assert.equal(M.practice(sample).key,'adr');
+assert.equal(M.practice(sample.slice(1)),null);
+assert.equal(M.practice([...sample].reverse()),null);
+assert.equal(M.practice([...sample.slice(1),{adr:null}]),null);
+assert.equal(M.practice([...sample.slice(1),{adr:0,mode:'casual'}]),null);

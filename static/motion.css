@@ -34,9 +34,4 @@ html.lenis, html.lenis body { height: auto; scroll-behavior: auto !important; }
     animation: none !important; transition: none !important;
   }
 }
-/* Animate an overlay only. The true value stays available to assistive tech and copying. */
-[data-count-frame] { position: relative; color: transparent !important; font-variant-numeric: tabular-nums; }
-[data-count-frame]::after {
-  content: attr(data-count-frame); position: absolute; inset: 0;
-  white-space: nowrap; color: var(--count-ink); pointer-events: none;
-}
+.season-summary b, .performance-kpis strong, .config-metric b, [data-metric-value] { font-variant-numeric: tabular-nums; }
