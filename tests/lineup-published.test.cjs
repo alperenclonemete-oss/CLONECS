@@ -1,8 +1,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const ctx={window:{}};vm.createContext(ctx);vm.runInContext(fs.readFileSync('static/i18n-extra.js','utf8'),ctx);
-assert.equal(ctx.window.CloneExtraLanguages.length,7);
-for(const [key,row] of Object.entries(ctx.window.CloneExtraTranslations))for(const lang of ctx.window.CloneExtraLanguages)assert.ok(typeof row[lang]==='string'&&row[lang].length>0,`${key}: ${lang}`);
-console.log('PASS: seven additional languages, all dictionary entries populated');
+const catalog=ctx.window.CloneLocaleText;
+const locales=['en','ru','de','es','fr','pt','zh','hi','ar'];
+assert.ok(Object.keys(catalog).length>=900);
+for(const [key,values] of Object.entries(catalog)){
+  assert.equal(values.length,locales.length,key);
+  locales.forEach((lang,i)=>assert.ok(typeof values[i]==='string'&&values[i].trim(),key+' '+lang));
+}
+console.log('PASS: all nine translation columns populated');
 const seed=JSON.parse(fs.readFileSync('static/lineup-seed.json','utf8'));
 const old=seed[0], hidden=seed[1];
 const replacement={...old,x:12,y:34,tx:56,ty:78,coordinateSpace:'manual',source:'CLONE LAB',video:'/api/lineup-videos/'+'a'.repeat(32)};
