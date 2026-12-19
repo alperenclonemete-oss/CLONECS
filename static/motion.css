@@ -1,0 +1,42 @@
+/* Keep the native scroll container and native hash/keyboard navigation. */
+html.lenis, html.lenis body { height: auto; scroll-behavior: auto !important; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+#landingPage .lineup-scroll-hint span { animation: none; }
+#landingPage .lineup-result.guide-ready { pointer-events: auto; }
+
+/* No GSAP, or reduced motion: keep the guide and its sign-up action accessible. */
+#landingPage:not(.has-motion) :is(.lineup-hand,.lineup-grenade,.trajectory,.lineup-copy,.scene-top,.scene-scroll-progress) {
+  display: none;
+}
+#landingPage:not(.has-motion) :is(.lineup-sticky,.lineup-scene) { height: auto; min-height: 0; }
+#landingPage:not(.has-motion) .lineup-result { position: relative; inset: auto; pointer-events: auto; }
+#landingPage:not(.has-motion) :is(.guide-panel-top,.guide-instructions,.guide-video-card,.guide-panel-foot) {
+  opacity: 1; visibility: visible; transform: none; filter: none;
+}
+@media (max-width: 700px) {
+  #landingPage :is(.guide-panel-top,.guide-instructions,.guide-video-card,.guide-panel-foot) {
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  #landingPage .cl-feature-card { position: relative; transition: border-color .18s; }
+  #landingPage .cl-feature-card::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(260px circle at 12% 0%, rgb(255 85 0 / .085), transparent);
+    opacity: 0; transition: opacity .2s ease-out;
+  }
+  #landingPage .cl-feature-card:is(:hover,:focus-within) { border-color: #8b4d30; }
+  #landingPage .cl-feature-card:is(:hover,:focus-within)::before { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  #landingPage *, #landingPage *::before, #landingPage *::after, .tab-panel, .tab-panel .card {
+    animation: none !important; transition: none !important;
+  }
+}
+/* Animate an overlay only. The true value stays available to assistive tech and copying. */
+[data-count-frame] { position: relative; color: transparent !important; font-variant-numeric: tabular-nums; }
+[data-count-frame]::after {
+  content: attr(data-count-frame); position: absolute; inset: 0;
+  white-space: nowrap; color: var(--count-ink); pointer-events: none;
+}

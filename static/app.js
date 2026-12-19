@@ -98,7 +98,7 @@ function buildDashboard(p,matches,recentStats){
     renderStatChart(series(row => readStat(row, 'ADR', 'Average Damage per Round')), 'ADR'),
     renderStatChart(series(headshotRate), 'HS %', '%', true)
   ].join('');
-  return `<section class="card dashboard"><div class="season-head"><div><div class="eyebrow">FACEIT · CS2 · SON PERFORMANS</div><div class="season-title">Maç özeti</div></div><div class="season-summary"><div><b>${known.length}</b><span>Sonucu bilinen maç</span></div><div><b class="positive">${wins}G</b><span>Galibiyet</span></div><div><b class="negative">${losses}M</b><span>Mağlubiyet</span></div><div><b>${rate===null?'—':`%${rate.toFixed(1)}`}</b><span>Kazanma oranı</span></div></div></div><div class="performance-head"><b>Son 30 maç performansı</b><span>İstatistik alınan ${sourceRows.length} maç · ${known.length} sonucu eşleşen maç</span></div><div class="dashboard-metrics">${cards.map(x=>`<div class="metric"><label>${esc(x[0])}</label><strong>${esc(x[1])}</strong></div>`).join('')}</div><div class="faceit-trends">${trend}</div><p class="notice elo-note">Tarihsel ELO değişimi FACEIT Data API yanıtında bulunmadığı için burada güncel ELO ve gerçek maç sonuçlarından hesaplanan hareketli galibiyet oranı gösterilir.</p>${mapData.length >= 3 ? renderMapRadar(mapData) : ''}${renderMapBreakdown(mapData)}</section>`;
+  return `<section class="card dashboard"><div class="season-head"><div><div class="eyebrow">FACEIT · CS2 · SON PERFORMANS</div><div class="season-title">Maç özeti</div></div><div class="season-summary"><div><b>${known.length}</b><span>Sonucu bilinen maç</span></div><div><b class="positive">${wins}G</b><span>Galibiyet</span></div><div><b class="negative">${losses}M</b><span>Mağlubiyet</span></div><div><b>${rate===null?'—':`%${rate.toFixed(1)}`}</b><span>Kazanma oranı</span></div></div></div><div class="performance-head"><b>Son 30 maç performansı</b><span>İstatistik alınan ${sourceRows.length} maç · ${known.length} sonucu eşleşen maç</span></div><div class="dashboard-metrics">${cards.map(x=>`<div class="metric"><label>${esc(x[0])}</label><strong data-metric-value="${esc(x[0])}">${esc(x[1])}</strong></div>`).join('')}</div><div class="faceit-trends">${trend}</div><p class="notice elo-note">Tarihsel ELO değişimi FACEIT Data API yanıtında bulunmadığı için burada güncel ELO ve gerçek maç sonuçlarından hesaplanan hareketli galibiyet oranı gösterilir.</p>${mapData.length >= 3 ? renderMapRadar(mapData) : ''}${renderMapBreakdown(mapData)}</section>`;
 }
 function showProfile(p){
   $('profileWidgetName').textContent=activeAccountData.steam_persona_name||p.nickname||$('profileWidgetName').textContent;
@@ -106,7 +106,7 @@ function showProfile(p){
   if(activeAccountData.steam_avatar_url)setProfileAvatar(activeAccountData.steam_avatar_url);
   else if(p.avatar){$('profileWidgetAvatar').src=p.avatar;$('profileWidgetAvatar').hidden=false;$('profileWidgetInitials').hidden=true;}else{$('profileWidgetAvatar').hidden=true;$('profileWidgetInitials').hidden=false;}
   $('results').innerHTML = `
-    <section class="card profile"><img class="avatar" src="${esc(p.avatar || '')}" onerror="this.style.visibility='hidden'" alt="${esc(p.nickname)} FACEIT profil fotoğrafı"><div style="flex:1;min-width:0"><div class="name">${esc(p.nickname)}</div><div class="muted" style="font-size:13px;margin-top:5px">${esc(p.country || 'Ülke bilgisi yok')} · FACEIT Level ${esc(p.skill_level ?? '—')}</div></div><div style="text-align:right"><div class="muted" style="font-size:12px">FACEIT ELO</div><strong style="font-size:25px;color:var(--accent)">${esc(p.elo ?? '—')}</strong><div style="margin-top:6px"><a href="${esc(p.faceit_url || '#')}" target="_blank" rel="noreferrer" style="color:var(--accent);font-size:12px">FACEIT profil ↗</a></div></div></section>
+    <section class="card profile"><img class="avatar" src="${esc(p.avatar || '')}" onerror="this.style.visibility='hidden'" alt="${esc(p.nickname)} FACEIT profil fotoğrafı"><div style="flex:1;min-width:0"><div class="name">${esc(p.nickname)}</div><div class="muted" style="font-size:13px;margin-top:5px">${esc(p.country || 'Ülke bilgisi yok')} · FACEIT Level ${esc(p.skill_level ?? '—')}</div></div><div style="text-align:right"><div class="muted" style="font-size:12px">FACEIT ELO</div><strong data-metric-value="elo" style="font-size:25px;color:var(--accent)">${esc(p.elo ?? '—')}</strong><div style="margin-top:6px"><a href="${esc(p.faceit_url || '#')}" target="_blank" rel="noreferrer" style="color:var(--accent);font-size:12px">FACEIT profil ↗</a></div></div></section>
     <section class="metrics"><div class="metric"><label>Son maçlar</label><strong id="matchCount" class="skeleton skeleton-value" aria-label="Yükleniyor"></strong></div><div class="metric"><label>Analiz durumu</label><strong id="analysisState" class="skeleton skeleton-value" style="font-size:17px" aria-label="Yükleniyor"></strong></div></section>
     <section id="dashboardLoading" class="card dashboard loading-card" aria-label="Performans grafikleri yükleniyor"><div class="skeleton skeleton-heading"></div><div class="charts"><i class="skeleton skeleton-row"></i><i class="skeleton skeleton-row"></i></div><i class="skeleton skeleton-row"></i></section>
     <section class="card section faceit-section"><h2>Son maçlar</h2><div id="matches" class="skeleton-stack" aria-label="Maç geçmişi yükleniyor"><i class="skeleton skeleton-row"></i><i class="skeleton skeleton-row"></i><i class="skeleton skeleton-row"></i></div></section>
@@ -645,7 +645,7 @@ const smokeArtwork=new Image();
 const guideRevealTargets=[...document.querySelectorAll('.guide-panel-top,.guide-instructions,.guide-video-card,.guide-panel-foot')];
 function fitSmokeArtwork(){
   if(!smokeCanvas||!smokeContext||!smokeArtwork.complete||!smokeArtwork.naturalWidth)return;
-  const bounds=smokeCanvas.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,2);
+  const bounds={width:smokeCanvas.clientWidth,height:smokeCanvas.clientHeight},ratio=Math.min(window.devicePixelRatio||1,window.innerWidth<700?1:1.5);
   if(!bounds.width||!bounds.height)return;
   smokeCanvas.width=Math.max(1,Math.round(bounds.width*ratio));smokeCanvas.height=Math.max(1,Math.round(bounds.height*ratio));
   smokeContext.setTransform(ratio,0,0,ratio,0,0);smokeContext.clearRect(0,0,bounds.width,bounds.height);
@@ -653,12 +653,13 @@ function fitSmokeArtwork(){
   const width=smokeArtwork.width*scale,height=smokeArtwork.height*scale;
   smokeContext.drawImage(smokeArtwork,(bounds.width-width)/2,(bounds.height-height)/2,width,height);
 }
-smokeArtwork.addEventListener('load',fitSmokeArtwork);
-smokeArtwork.src='/static/lineup/smoke-cloud.png';
-window.addEventListener('resize',fitSmokeArtwork,{passive:true});
-if(lineupScene&&lineupHand&&lineupGrenade&&lineupResult&&smokeCanvas){
-  if(window.gsap&&window.ScrollTrigger&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    gsap.registerPlugin(ScrollTrigger);
+function mountLineupMotion(signal){
+    const gsap=window.gsap, ScrollTrigger=window.ScrollTrigger;
+    const small=window.innerWidth<700;
+    smokeArtwork.addEventListener('load',fitSmokeArtwork,{signal});
+    if(!smokeArtwork.src)smokeArtwork.src='/static/lineup/smoke-cloud.png';
+    fitSmokeArtwork();
+    window.addEventListener('resize',fitSmokeArtwork,{passive:true,signal});
     const pinned=$('lineupPinned'),section=$('lineupFeature');
     const grenadeArtwork=lineupGrenade.querySelector('img');
     const palm=document.createElement('i');
@@ -681,34 +682,41 @@ if(lineupScene&&lineupHand&&lineupGrenade&&lineupResult&&smokeCanvas){
       trajectory.setAttribute('d',`M ${x} ${y} C 420 150 980 40 1590 240 C 1380 230 1110 360 920 610 C 875 660 850 690 840 704`);
       pathLength=trajectory.getTotalLength();geometryKey=key;
     }
+    const setX=gsap.quickSetter(lineupGrenade,'x','px'),setY=gsap.quickSetter(lineupGrenade,'y','px');
+    const setAlpha=gsap.quickSetter(lineupGrenade,'opacity'),setProgress=gsap.quickSetter($('lineupProgress'),'scaleX');
     function syncGrenade(){
       if(!lineupScene.clientWidth||!lineupScene.clientHeight)return;
       updateFlightPath();
-      let point=anchor();
+      let point;
       if(flight.progress>0){
         // The visible SVG and grenade share the exact same path, including on resize/reverse scroll.
         const svgPoint=trajectory.getPointAtLength(pathLength*flight.progress);
         const matrix=trajectory.getScreenCTM();
         if(matrix){const screen=new DOMPoint(svgPoint.x,svgPoint.y).matrixTransform(matrix),bounds=lineupScene.getBoundingClientRect();point={x:screen.x-bounds.left,y:screen.y-bounds.top};}
       }
-      gsap.set(lineupGrenade,{x:point.x,y:point.y});
-      if(flight.progress===0)gsap.set(lineupGrenade,{autoAlpha:gsap.getProperty(lineupHand,'opacity')});
+      point ||= anchor();
+      setX(point.x); setY(point.y);
+      if(flight.progress===0){const alpha=gsap.getProperty(lineupHand,'opacity');setAlpha(alpha);lineupGrenade.style.visibility=alpha?'visible':'hidden';}
     }
-    lineupHand.querySelector('img').addEventListener('load',()=>{geometryKey='';syncGrenade();},{once:true});
-    window.addEventListener('resize',syncGrenade,{passive:true});
+    lineupHand.querySelector('img').addEventListener('load',()=>{geometryKey='';syncGrenade();},{once:true,signal});
+    window.addEventListener('resize',syncGrenade,{passive:true,signal});
     gsap.set(lineupHand,{xPercent:-76,yPercent:34,rotation:-27,autoAlpha:0});
     gsap.set(lineupGrenade,{left:0,top:0,xPercent:-50,yPercent:-50,x:0,y:0,scale:1,autoAlpha:0,transformOrigin:'50% 50%'});
     gsap.set(smokeCanvas,{visibility:'hidden',opacity:0,scale:.38,transformOrigin:'50% 65%'});
-    gsap.set(guideRevealTargets,{autoAlpha:0,y:22,filter:'blur(12px)'});
-    const lineupTimeline=gsap.timeline({onUpdate:syncGrenade,
+    gsap.set(guideRevealTargets,{autoAlpha:0,y:22,filter:small?'none':'blur(8px)'});
+    const lineupTimeline=gsap.timeline({onUpdate(){
+        syncGrenade();
+        lineupResult.classList.toggle('guide-ready',this.progress()>.87);
+      },
       scrollTrigger:{
         trigger:section,pin:pinned,pinSpacing:true,anticipatePin:1,
         start:'top top',
         end:()=>'+='+Math.round(window.innerHeight*(window.innerWidth<700?1.3:1.55)),
         scrub:1.2,invalidateOnRefresh:true,
         onUpdate:self=>{
-          gsap.set($('lineupProgress'),{scaleX:self.progress});
-          lineupStageLabel.textContent=self.progress<.4?'01 — HAND / THROW':self.progress<.8?'02 — FLIGHT / TRAJECTORY':'03 — SMOKE / LINEUP GUIDE';
+          setProgress(self.progress);
+          const caption=self.progress<.4?'01 — HAND / THROW':self.progress<.8?'02 — FLIGHT / TRAJECTORY':'03 — SMOKE / LINEUP GUIDE';
+          if(lineupStageLabel.textContent!==caption)lineupStageLabel.textContent=caption;
         }
       }
     });
@@ -721,15 +729,13 @@ if(lineupScene&&lineupHand&&lineupGrenade&&lineupResult&&smokeCanvas){
       .to(lineupGrenade,{scale:.28,autoAlpha:0,duration:.02},.8)
       .to(smokeCanvas,{visibility:'visible',opacity:.25,scale:1.28,duration:.16,ease:'power2.out'},.8)
       .to(lineupCopy,{autoAlpha:0,duration:.08},.8)
-      .to(guideRevealTargets,{autoAlpha:1,y:0,filter:'blur(0px)',duration:.1,stagger:.015,ease:'power2.out'},.82);
-    smokeArtwork.addEventListener('load',()=>ScrollTrigger.refresh(),{once:true});
-  }else{
-    fitSmokeArtwork();
-    lineupHand.style.opacity=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'0':'1';
-    lineupGrenade.style.opacity='1';lineupGrenade.style.left='54%';lineupGrenade.style.top='78%';
-    smokeCanvas.style.opacity='1';lineupResult.style.opacity='1';lineupResult.style.transform='none';
-    lineupCopy.style.opacity='0';guideRevealTargets.forEach(item=>{item.style.opacity='1';item.style.visibility='visible';item.style.filter='none';item.style.transform='none';});
-  }
+      .to(guideRevealTargets,{autoAlpha:1,y:0,filter:small?'none':'blur(0px)',duration:.1,stagger:.015,ease:'power2.out'},.82);
+    smokeArtwork.addEventListener('load',()=>ScrollTrigger.refresh(),{once:true,signal});
+    signal.addEventListener('abort',()=>{
+      palm.remove();
+      lineupResult.classList.remove('guide-ready');
+      $('lineupProgress').style.removeProperty('transform');
+    },{once:true});
 }
 if('IntersectionObserver' in window){
   const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target);}}),{threshold:.12});
