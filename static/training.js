@@ -145,7 +145,7 @@
       '<div class="practice-controls"><label>Program<select id="practiceRoutine">'+options(Object.fromEntries(Object.entries(routines).map(([id,r])=>[id,r.name])),routine)+'</select></label>'+
       '<label>Harita<select id="practiceMap">'+options(catalog.maps,map)+'</select></label>'+
       '<div class="practice-meter"><span>'+selected.steps.reduce((sum,step)=>sum+step[2],0)+' dk · <b id="practiceCount"></b></span><progress id="practiceProgress" aria-label="Tamamlanan çalışmalar" max="'+selected.steps.length+'"></progress></div></div>'+
-      '<section class="lab-coach"><div class="lab-steps"><h2>Bugünkü çalışma</h2><ol>'+
+      '<section class="lab-coach"><div class="lab-steps"><strong class="eyebrow" data-no-translate>'+esc(catalog.maps[map])+'</strong><h2>Bugünkü çalışma</h2><ol>'+
       (routine==='warmup'?'<li>Steam’de bir DM sunucusu aç. Bağlanmazsa komutu CS2 konsoluna yapıştır.</li><li>AK veya M4 seç. Tam dur, kafa hizasına nişan al ve tek mermi at. İsabetlerini 30 denemede say.</li><li>CS2’de Oyna → Antrenman bölümünden seçtiğin haritayı aç. İki atışı tekrarla ve sonucu not et.</li>':
       routine==='utility'?'<li>CS2’de Oyna → Antrenman bölümünden seçtiğin haritayı aç.</li><li>Atışlara git. Önce duruşu, sonra nişanı ve bırakma şeklini kontrol et.</li><li>Her atışı üç kere tekrarla. Kaçırdığın noktayı not et.</li>':'<li>Takımınla özel antrenmana gir.</li><li>Taktik seç. Rolünü ve ilk temas noktasını ekibinle paylaş.</li><li>Önce boş haritada, sonra rakiple tekrarla.</li>')+
       '</ol><button type="button" id="nextDrill" class="button-cta">Sıradaki görev</button></div>'+
@@ -155,6 +155,7 @@
       '<div class="exercise-grid">'+steps+'</div><section class="practice-supplement"><h2>'+esc(catalog.maps[map])+' atışları</h2><div id="practiceLineupSuggestions" class="practice-suggestions"></div></section>'+
       '<section class="practice-supplement"><label for="practiceNote">Çalışma notu</label><textarea id="practiceNote" rows="3" maxlength="500" placeholder="Bir sonraki maçta neyi tekrar edeceksin?">'+esc(current.note)+'</textarea>'+
       '<div class="exercise-actions"><button type="button" class="secondary" id="practiceSaveNote">Notu kaydet</button><span id="practiceStorageStatus" role="status"></span></div></section></div>';
+    if(/^[a-z0-9]+$/.test(map))host.querySelector('.lab-steps').style.setProperty('--arena','url(/static/map-scenes/de_'+map+'.webp)');
     if(routine==='warmup')window.practiceServers(host.querySelector('#trainingServers'),map);
     syncProgress();displayClock();
     const run=++previewRun;
@@ -179,8 +180,7 @@
     if(control.id==='practiceCity'){window.practiceServers(host.querySelector('#trainingServers'),map);return}
     if(control.id==='practiceNote'){log[recordKey()]={...entry(),note:control.value};save();return}
     if(control.id==='practiceMap'||control.id==='practiceRoutine'){
-      if(control.id==='practiceNote'){log[recordKey()]={...entry(),note:control.value};save();return}
-    if(control.id==='practiceMap'&&catalog.maps[control.value])map=control.value;
+      if(control.id==='practiceMap'&&catalog.maps[control.value])map=control.value;
       if(control.id==='practiceRoutine'&&routines[control.value])routine=control.value;
       stopClock();render();save();host.querySelector('#'+control.id).focus();
     }else if(control.dataset.complete){

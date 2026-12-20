@@ -1,0 +1,332 @@
+/* Vantap GG · shared surface geometry and typography. Local Manrope, SIL OFL. */
+@font-face{font-family:Manrope;src:url(vendor/manrope/latin.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Manrope;src:url(vendor/manrope/latin-ext.woff2) format('woff2');font-weight:200 800;font-display:swap;unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:Manrope;src:url(vendor/manrope/cyrillic.woff2) format('woff2');font-weight:200 800;font-display:swap;unicode-range:U+0400-045F,U+0490-0491}
+:root{
+ --vt-type:Manrope,system-ui,sans-serif;--cl-home-title:var(--vt-type);
+ --vt-radius:24px;--vt-inner:17px;--vt-control:15px;--vt-blue:#91c7ff;
+ --vt-purple:#b4a2eb;--vt-outline:1px solid #ffffff1c;--vt-shine:inset 0 1px #ffffff0a;
+ --cl-home-width:1240px;--cl-home-gutter:clamp(18px,5vw,92px)
+}
+/* Continuous corners have a tighter silhouette than circular arcs at equal radii. */
+@supports (corner-shape:squircle){
+ :root{--vt-radius:42px;--vt-inner:29px;--vt-control:24px}
+}
+body,body :is(button,select,input,textarea,.tab-panel,.site-header,#landingPage){font-family:var(--vt-type)}
+body :is(button:not(.auth-modal-backdrop,.pin,.radar-pin,.atlas-pin,.radar-cluster,.board-point,.auth-close,.mobile-menu-button),.cl-cta,.button-cta,.language-picker,.vt-action,input:not([type=range],[type=checkbox],[type=radio],[type=color]),textarea,select,.secondary){
+ border-radius:var(--vt-control)!important;corner-shape:squircle
+}
+body :is(.cl-preview,.cl-feature-card,.auth-dialog,.cl-try-card,.cl-tool,.card,.esports-card,.config-team-card,.config-player-card,.server-card,.tactic-card,.exercise-card,.lab-coach,.daily-practice,.practice-supplement,.performance-lab,.steam-history-note,.mistake-review,.settings-section,.workspace-empty,.profile-dropdown,.tactic-detail,.map-breakdown,.practice-controls,.config-profile,.server-providers article,.performance-chart){
+ border-radius:var(--vt-radius)!important;corner-shape:squircle
+}
+body :is(.chart-card,.plot-pop,.dashboard-metrics .metric,.season-head,.performance-kpis article,.performance-map-grid article,.life-grid>div,.steam-metrics>div,.server-picks article,.recommendation,.practice-timer,.exercise-actions,.match,.server-card-top){
+ border-radius:var(--vt-inner)!important;corner-shape:squircle
+}
+body button:disabled{opacity:.6;filter:saturate(.25)}
+body [aria-busy=true]{cursor:progress}
+body .site-header .language-picker select{background:transparent;padding:0;border-radius:0!important;color:#e6e8ec}
+body:has(#landingPage:not([hidden])) .site-header{
+ position:sticky;top:0;z-index:50;display:flex;align-items:center;
+ gap:14px;min-height:90px;padding:16px max(var(--cl-home-gutter),calc((100% - var(--cl-home-width))/2));
+ background:#15171bf2;backdrop-filter:blur(20px);border:none;box-shadow:none
+}
+body:has(#landingPage:not([hidden])) .site-header .brand{width:clamp(152px,14.6vw,202px);min-width:0;flex:none;margin:0}
+body:has(#landingPage:not([hidden])) .site-header .brand img.site-logo{display:block;width:100%;object-fit:contain;max-width:none;height:42px}
+body .site-header .cl-public-nav{flex:0 1 auto;margin:auto;gap:3px;background:#24272ccc;padding:5px;border-radius:999px;border:var(--vt-outline)}
+body .cl-public-nav a{color:#c6cbd6;padding:0 clamp(9px,1vw,16px);font:700 14px/1.25 var(--vt-type);min-height:36px;border-radius:40px}
+body .cl-public-nav a[aria-current]{color:#111c29;background:#9acbfa}
+body .cl-public-nav a:not([aria-current]):hover{background:#393e46;color:#fff}
+body .cl-public-nav .vt-start{width:38px;padding:0;flex-shrink:0}
+body .site-header #authActions{gap:10px}
+body .site-header #authActions button{font:800 14px/1.3 var(--vt-type);padding:10px 18px;letter-spacing:0}
+body .site-header #authActions .button-ghost{background:#22262d;border:1px solid #444b57;color:#f2f0e9}
+body .site-header #authActions .button-ghost:hover{background:#313844;border-color:#8bafd4}
+body:has(#landingPage:not([hidden])) .site-header #authActions .button-cta,body #landingPage .cl-cta-primary{
+ background:#91c7ff;color:#101821;box-shadow:0 4px 23px #4ea8ff29,inset 0 1px #ffffff40;border:1px solid #b2d7ff
+}
+body:has(#landingPage:not([hidden])) .site-header #authActions .button-cta:hover,body #landingPage .cl-cta-primary:hover{background:#b0d9ff;box-shadow:0 4px 28px #4ea8ff44}
+body .site-header .language-picker{background:transparent;border:none}
+#landingPage .cl-shell{scroll-margin-top:105px}
+#landingPage .cl-hero{padding-block:clamp(72px,7.4vw,123px) clamp(82px,8vw,132px);gap:clamp(28px,4.4vw,78px);grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border:0}
+#landingPage .cl-hero::before{background:radial-gradient(ellipse 50% 74% at 74% 48%,#414e6861,transparent),linear-gradient(100deg,#15171b 5%,#15171b99 45%,transparent)}
+#landingPage .vt-sky{pointer-events:none;position:absolute;z-index:-1;inset:0 calc(50% - 50vw);overflow:hidden;mask-image:linear-gradient(transparent,#000 24%,#000 73%,transparent)}
+#landingPage .vt-sky:before{content:'';position:absolute;inset:0;background:url('/static/map-scenes/de_mirage.webp') center 45%/cover;filter:grayscale(1) contrast(1.1);mix-blend-mode:luminosity;opacity:.22;mask-image:linear-gradient(90deg,transparent 4%,#0003 30%,#000 81%)}
+#landingPage .vt-sky:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,#78a9d92b,transparent 47%),radial-gradient(ellipse at 68% 82%,#8978cb29,transparent 39%)}
+#landingPage .cl-hero-copy{min-width:0}
+#landingPage .cl-hero .cl-kicker{display:flex;gap:10px;align-items:center;color:#abd3ff;font:800 13px/1.45 var(--vt-type);letter-spacing:.13em;margin-bottom:18px;text-transform:uppercase}
+#landingPage .cl-hero #cl-hero-title{font:800 clamp(42px,4.66vw,65px)/1.09 var(--vt-type);letter-spacing:-.058em;text-transform:none;overflow-wrap:anywhere;text-wrap:initial}
+#landingPage #cl-hero-title span{color:#a5cefb}
+@supports (background-clip:text){
+ #landingPage #cl-hero-title span{background:linear-gradient(102deg,#94caff 10%,#bbb0ec 94%);background-clip:text;color:transparent}
+}
+#landingPage .cl-hero-lead{margin-top:25px;max-width:435px;font:500 clamp(16px,1.32vw,19px)/1.65 var(--vt-type);color:#c8ced8;text-wrap:pretty}
+#landingPage .cl-hero-actions{gap:14px;margin-top:30px}
+#landingPage .cl-cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;font:800 15px/1.4 var(--vt-type);min-height:54px;padding:13px 24px;letter-spacing:-.015em}
+#landingPage .cl-cta-secondary,.vt-action{background:#262b33;color:#f2f0e9;border:1px solid #49505b}
+#landingPage .cl-cta-secondary:hover{background:#303a47;border-color:#739dc7}
+#landingPage #cl-product{background:linear-gradient(145deg,#2c313a,#202329 68%);border:1px solid #ffffff26;padding:12px;box-shadow:0 28px 54px #08091361,0 0 56px #7096cf18,inset 0 1px #ffffff0e;min-width:0;overflow:hidden}
+#landingPage .cl-preview-tabs{gap:4px;padding:4px;background:#181b20;border-radius:var(--vt-inner);corner-shape:squircle;margin-bottom:12px}
+#landingPage .cl-preview-tabs button{border:0;min-height:40px;padding:8px;color:#bbc5d1;font:750 14px/1.3 var(--vt-type);background:transparent;box-shadow:none}
+#landingPage .cl-preview-tabs button[aria-selected=true]{background:#35465b;color:#cfebff;box-shadow:inset 0 0 0 1px #78a9d95c}
+#landingPage .cl-preview-panels{border-radius:var(--vt-inner);corner-shape:squircle;overflow:hidden}
+#landingPage .cl-score{background-image:linear-gradient(90deg,#191d26 0%,#1a2132ba,transparent),url('/static/map-scenes/de_mirage.webp');background-size:cover;background-position:center}
+#landingPage .cl-sample{padding:6px 10px;background:#121720e6;color:#f1f4f8;border-radius:20px}
+#landingPage .cl-preview-metrics{margin:0;padding:19px 0}
+#landingPage .cl-preview-metrics dd{font:800 26px/1.2 var(--vt-type);letter-spacing:-.035em}
+#landingPage .cl-preview-trend{padding:0 16px 4px}
+#landingPage .cl-preview-trend figcaption{color:#d1d9e3}
+#landingPage .cl-shell>h2,#landingPage .cl-row h2,#landingPage .cl-final h2,#landingPage .guide-panel-top h2{
+ font:800 clamp(31px,3.2vw,47px)/1.15 var(--vt-type);letter-spacing:-.045em;text-transform:none;text-align:start
+}
+#landingPage .cl-features,#landingPage .cl-steps,#landingPage .cl-faq,#landingPage .cl-try{padding-block:54px;border:0}
+#landingPage .cl-features{padding-top:24px}
+#landingPage .cl-row{border:0;padding:0;margin:0}
+#landingPage .cl-benefits{gap:22px;margin:32px 0 22px}
+#landingPage .cl-benefits .cl-feature-card{
+ flex-direction:column;align-items:stretch;justify-content:start;gap:18px;isolation:isolate;min-width:0;
+ background:linear-gradient(140deg,#292d34,#202329);box-shadow:var(--vt-shine);border:var(--vt-outline);
+ padding:12px 12px 26px;overflow:hidden;transition:transform .25s,border-color .2s,background-color .2s
+}
+#landingPage .cl-feature-card:hover,#landingPage .cl-feature-card[aria-expanded=true]{border-color:#79ade2}
+@media(hover:hover){#landingPage .cl-feature-card:hover{transform:translateY(-4px)}}
+#landingPage .cl-feature-card:after{top:auto;right:23px;bottom:26px;display:grid;place-items:center;background:#ffffff0b;color:#a6cefa;width:40px;height:40px;border-radius:50%;font-size:20px}
+#landingPage .cl-feature-card>span:last-child{font-size:15px;line-height:1.6;color:#c3cbd7;padding-inline:14px 60px}
+#landingPage .cl-feature-card strong{font:800 23px/1.3 var(--vt-type);letter-spacing:-.03em;margin-bottom:6px}
+#landingPage .cl-feature-card .cl-mini{flex:none;width:100%;height:clamp(144px,12.4vw,184px);max-width:none;overflow:hidden;isolation:isolate;border-radius:var(--vt-inner);corner-shape:squircle;background:#192431;display:grid;place-items:center}
+#landingPage .cl-feature-card .cl-mini::before{content:'';position:absolute;z-index:-1;inset:0;opacity:.26;background:var(--scene) center/cover;filter:grayscale(1);mask-image:linear-gradient(#000,transparent 115%)}
+#landingPage .cl-mini.cl-mini-chart{--scene:url('/static/map-scenes/de_ancient.webp');color:var(--vt-blue)}
+#landingPage .cl-mini.cl-mini-chart svg{width:84%;height:auto;stroke:none}
+#landingPage .cl-mini-chart svg circle{stroke:#222634;stroke-width:2;fill:#e0d8ff}
+#landingPage .cl-feature-card .cl-mini-radar{--scene:url('/static/map-scenes/de_mirage.webp');background:#242239}
+#landingPage .cl-mini-radar img,#landingPage .cl-mini-radar svg{position:absolute;inset:auto;top:0;width:240px;height:240px;max-width:none;object-fit:contain;opacity:1}
+#landingPage .cl-mini-radar img{filter:grayscale(.85) brightness(1.35)}
+#landingPage .cl-mini-radar svg path{stroke:#ddd4ff;stroke-width:1.4}
+#landingPage .cl-mini-radar svg circle{stroke:white;stroke-width:.7;fill:#ad9df3}
+#landingPage .cl-mini-timer{--scene:url('/static/map-scenes/de_dust2.webp')}
+#landingPage .cl-mini-timer svg{width:124px;height:124px;stroke-width:4;stroke:#95cbff}
+#landingPage .cl-mini-timer b{font:800 25px var(--vt-type);color:#f2f0e9;letter-spacing:-.04em}
+#landingPage #all-tools{margin-top:0;border:var(--vt-outline);border-radius:var(--vt-radius);corner-shape:squircle;background:#1d2026;padding:0 24px}
+#landingPage #all-tools>summary{min-height:74px;align-items:center;font-size:17px}
+#landingPage #all-tools .cl-tool{background:#262b33;overflow:hidden}
+#landingPage .cl-tool .button-cta,#landingPage .vt-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;margin:0 14px 18px;font-size:14px;text-decoration:none}
+#landingPage #lineupFeature{background:#15171b}
+#landingPage #lineupScene{background:radial-gradient(ellipse at center,#29354a 0%,#15171b 77%)}
+#landingPage #lineupScene::before{filter:grayscale(1);opacity:.22}
+#landingPage #lineupScene::after{background:linear-gradient(#15171b,transparent 24%,transparent 76%,#15171b)}
+#landingPage #lineupScene .lineup-hand img,#landingPage #lineupScene .lineup-grenade img,#landingPage #smokeCanvas{filter:grayscale(1) sepia(1) saturate(2.8) hue-rotate(175deg) brightness(1.38)}
+#landingPage #lineupScene .trajectory path{stroke:#c4b6fa}
+#landingPage #lineupScene .lineup-copy{font:800 clamp(20px,4vw,60px)/1.15 var(--vt-type);letter-spacing:-.045em;color:#badcff}
+#landingPage #lineupScene .lineup-copy span{color:#b8a5eb}
+#landingPage .cl-steps ol{counter-reset:step;gap:28px;margin-top:32px}
+#landingPage .cl-steps li{counter-increment:step;padding:24px 12px 0 0;border-top:1px solid #465261}
+#landingPage .cl-steps li:before{content:counter(step,decimal-leading-zero);display:block;font:800 16px/1 var(--vt-type);letter-spacing:.04em;color:#b8a8ed;margin-bottom:15px}
+#landingPage .cl-steps h3{font:800 22px/1.35 var(--vt-type);letter-spacing:-.03em}
+#landingPage #try-server{margin:0;max-width:none;background:#21252b;border:var(--vt-outline)}
+#landingPage .cl-try-grid{display:block;max-width:none;margin-top:28px}
+#landingPage .cl-faq details{padding-inline:0;border-color:#3d414a}
+#landingPage #access{padding:clamp(25px,4.7vw,68px);border-radius:var(--vt-radius);corner-shape:squircle;background:radial-gradient(ellipse at 90% 0%,#6556864d,transparent 56%),linear-gradient(130deg,#293c53,#212936);border:var(--vt-outline);gap:30px;margin-block:48px}
+#landingPage #access p{max-width:560px;line-height:1.7}
+#landingPage .cl-footer{align-items:center;border:0}
+
+body .auth-dialog{box-shadow:0 28px 110px #0009;max-width:min(460px,100%);background:#1d2026;padding:36px;border:var(--vt-outline)}
+body #authModal .modal-logo img{width:174px;height:37px;object-fit:contain}
+body #authModal .auth-close{inset:18px 18px auto auto;border-radius:50%;color:transparent;background:#30353d}
+body #authModal .auth-close:hover{background:#424d5a}
+body #authModal .auth-close::before,body #authModal .auth-close::after{background:#f2f0e9;left:50%;top:50%;margin:-1px 0 0 -9px}
+body #authDialogTitle{font:800 30px/1.2 var(--vt-type);text-transform:none;letter-spacing:-.035em}
+body .tab-panel .workspace-heading h1,body .tab-panel :is(.esports-heading,.server-heading,.nade-atlas-head) h1{font:800 clamp(31px,3.2vw,48px)/1.15 var(--vt-type);text-transform:none;letter-spacing:-.045em}
+body .tab-panel :is(h2,h3,.season-title){font-family:var(--vt-type);text-transform:none;letter-spacing:-.025em}
+body #appTabs .sidebar-logo img{width:100%;height:38px;object-fit:contain}
+body #appTabs .workspace-nav-title span{margin:0;letter-spacing:.13em;font:800 12px var(--vt-type);color:#9db2ce}
+body #appTabs.app-tabs .app-tab{border-radius:var(--vt-control)!important;corner-shape:squircle;font:700 14px var(--vt-type)}
+body #appTabs.app-tabs .app-tab[aria-selected=true]{box-shadow:inset 0 0 0 1px #78a9d92e;background:#78a9d925}
+body #results .dashboard{padding:clamp(16px,2.2vw,32px);gap:24px}
+body #results .dashboard .season-head{padding:clamp(18px,2.4vw,32px);background:linear-gradient(112deg,#2c3b4c,#20242a 75%)}
+body #results .season-summary :is(span,b){font-size:13px}
+body #results .season-summary b{font:800 clamp(21px,2vw,31px) var(--vt-type);letter-spacing:-.04em}
+body #results .dashboard .metric strong{font:800 clamp(21px,1.9vw,30px) var(--vt-type)}
+body .tab-panel :is(.plot-controls,.plot-reader){gap:10px}
+body .tab-panel .plot-controls input{cursor:pointer;min-height:38px}
+body .tab-panel .plot-controls button{width:42px;min-height:42px;border-radius:50%!important}
+body .tab-panel .plot-pop{align-items:center;font-size:14px}
+body .tab-panel .plot-pop a{margin-inline-start:auto}
+body .tab-panel .plot-reader output{font-size:15px}
+body .tab-panel .config-team-logo img{object-fit:contain}
+body .tab-panel .config-team-card{min-height:170px;transition:border-color .2s,transform .2s}
+body .tab-panel :is(.config-team-card,.config-player-card,.exercise-card,.tactic-card):hover{border-color:#85b8ea}
+body .tab-panel .practice-controls{padding:18px 22px;background:#20242b;border:var(--vt-outline)}
+body .tab-panel .practice-workspace progress{accent-color:#9fcfff}
+body #trainingTab .lab-coach{padding:12px;gap:10px;align-items:stretch}
+body #trainingTab .lab-coach:has(.lab-steps:only-child){grid-template-columns:1fr}
+body #trainingTab .lab-coach>div:last-child:not(:first-child){padding:14px}
+#trainingTab .lab-steps{position:relative;isolation:isolate;border-radius:var(--vt-inner);corner-shape:squircle;background:#1b2533;overflow:hidden;padding:clamp(16px,2.35vw,36px)}
+#trainingTab .lab-steps:before{position:absolute;content:'';inset:0;z-index:-2;background:var(--arena) center/cover;filter:grayscale(.85);opacity:.44}
+#trainingTab .lab-steps:after{position:absolute;content:'';inset:0;z-index:-1;background:linear-gradient(0deg,#151e2dfa,#151e2de6 50%,#151e2d38)}
+#trainingTab .lab-steps h2{font-size:25px;margin:50px 0 20px}
+#trainingTab .lab-steps li{line-height:1.6;color:#e4ebf6;font-size:15px}
+#trainingTab .lab-steps li::marker{font-weight:800;color:#cdbef4}
+#trainingTab .exercise-card.is-next{border-color:#96caff;background:#273344}
+#trainingTab .practice-timer:not([hidden]){position:sticky;top:95px;z-index:5;border:1px solid #7096c7;box-shadow:0 10px 20px #12151a77}
+#trainingTab .practice-timer strong{font:800 28px var(--vt-type);font-variant-numeric:tabular-nums}
+body :is(.server-picks,.tab-panel) .server-picks article{gap:13px}
+body .server-picks article code{color:#ccd5e4}
+body .server-picks article>div:first-child{flex:1 1 186px}
+body .server-picks article>div:last-child{align-items:center}
+body .server-picks .button-cta{font-weight:800}
+body .tab-panel .esports-tools,body .tab-panel .match-prefs{padding:18px;background:#24272c;border-radius:var(--vt-inner);corner-shape:squircle}
+@media(max-width:1120px){
+ body:has(#landingPage:not([hidden])) .site-header{flex-wrap:wrap;min-height:0;gap:12px;padding-block:10px}
+ body .site-header .cl-public-nav{order:10;width:100%;flex:1 0 100%;padding:2px;width:100%;background:none;border:none;justify-content:center;gap:10px}
+ body .site-header .cl-public-nav a{font-size:14px;padding:7px 16px;min-height:34px}
+ body:has(#landingPage:not([hidden])) .site-header .language-picker{margin-inline-start:auto}
+ body #landingPage [id]{scroll-margin-top:132px}
+ #landingPage .cl-hero-actions .cl-cta{padding:11px 15px;font-size:14px}
+ #landingPage .cl-hero{grid-template-columns:1fr 1fr;gap:24px}
+ #landingPage .cl-preview-tabs button{font-size:13px}
+}
+@media(max-width:880px){
+ #landingPage #guestWelcome{grid-template-columns:1fr;gap:40px;padding:48px 0 56px}
+ #landingPage #cl-product,.cl-hero-copy{width:min(100%,590px);margin-inline:auto}
+ #landingPage .cl-hero #cl-hero-title{font-size:clamp(38px,7.2vw,62px)}
+ #landingPage .cl-benefits{grid-template-columns:1fr;gap:14px}
+ #landingPage .cl-benefits .cl-feature-card{display:grid;grid-template-columns:32% minmax(0,1fr);padding:10px;gap:4px;align-items:center}
+ #landingPage .cl-feature-card .cl-mini{height:126px}
+ #landingPage .cl-mini-timer svg{width:106px;height:106px}
+ #landingPage .cl-mini-radar img,#landingPage .cl-mini-radar svg{width:185px;height:185px}
+ #landingPage .cl-feature-card>span:last-child{padding-inline-end:51px}
+ #landingPage .cl-feature-card:after{top:50%;transform:translateY(-50%);right:14px}
+ #landingPage .cl-steps ol{grid-template-columns:1fr;gap:16px}
+}
+@media(max-width:650px){
+ :root{--vt-radius:21px;--vt-inner:14px;--vt-control:14px;--cl-home-gutter:16px}
+ @supports (corner-shape:squircle){:root{--vt-radius:34px;--vt-inner:24px;--vt-control:21px}}
+ body:has(#landingPage:not([hidden])) .site-header{padding:10px 13px 8px;gap:7px}
+ body:has(#landingPage:not([hidden])) .site-header .brand{width:clamp(90px,29vw,150px);flex:0 1 auto}
+ body #authActions.auth-actions{gap:6px}
+ body .site-header #authActions button{min-height:40px;font-size:12px;padding:8px 10px}
+ body .site-header #authActions button span{display:none}
+ body .site-header .cl-public-nav{margin:0;padding:3px;gap:0;background:#22262d;justify-content:space-around}
+ body .cl-public-nav .vt-start{display:none}
+ body .site-header .cl-public-nav a{padding:7px 10px;min-height:36px;font-size:12px;flex:auto}
+ body .site-header .language-picker{padding:4px}
+ body .site-header .language-picker select{padding:0}
+ #landingPage #guestWelcome{padding-top:38px;gap:28px}
+ #landingPage .cl-kicker{margin-bottom:13px}
+ #landingPage .cl-hero #cl-hero-title{font-size:clamp(33px,9.65vw,54px)}
+ #landingPage .cl-hero-lead{font-size:16px;margin-top:18px}
+ #landingPage .cl-hero-actions{margin-top:22px;gap:9px}
+ #landingPage .cl-hero-actions .cl-cta{min-height:48px;padding:11px 13px;gap:6px;font-size:13px}
+ #landingPage #cl-product{padding:9px}
+ #landingPage .cl-preview-tabs{margin-bottom:9px}
+ #landingPage .cl-preview-tabs button{font-size:12px;padding:6px 2px;overflow-wrap:anywhere}
+ #landingPage .cl-preview-metrics dd{font-size:22px}
+ #landingPage .cl-preview-trend{padding:4px}
+ #landingPage .cl-feature-card strong{font-size:18px}
+ #landingPage .cl-feature-card>span:last-child{font-size:13px;padding-inline:10px 21px}
+ #landingPage .cl-feature-card:after{background:none;top:22px;right:12px;width:20px;font-size:16px}
+ #landingPage .cl-feature-card .cl-mini{height:106px}
+ #landingPage .cl-mini-timer svg{width:80px;height:80px}
+ #landingPage .cl-mini-timer b{font-size:17px}
+ #landingPage .cl-mini-radar img,#landingPage .cl-mini-radar svg{width:136px;height:136px}
+ #landingPage #all-tools{padding:0 16px}
+ #landingPage .cl-steps,#landingPage .cl-faq,#landingPage .cl-try{padding-block:35px}
+ #landingPage #access{padding:24px}
+ body #authModal .auth-dialog{padding:25px 20px}
+ body #authModal .modal-logo img{width:148px}
+ body .app-tabs .sidebar-logo{max-width:145px}
+ #trainingTab .practice-timer:not([hidden]){top:76px}
+ body #trainingTab .lab-coach>div:last-child:not(:first-child){padding:4px}
+ body .server-picks article>div:last-child{gap:8px}
+}
+@media(max-width:370px){
+ body .site-header #authActions button{font-size:11px;padding:7px}
+ body .site-header .cl-public-nav a{font-size:11px;padding:5px}
+ #landingPage .cl-hero-actions .cl-cta{padding:10px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+@media(forced-colors:active){#landingPage #cl-hero-title span{background:none;color:CanvasText}}
+
+body #authModal.auth-modal{inset:0;max-width:none;max-height:none;overflow:hidden}
+body #authModal .auth-modal-backdrop{border-radius:0!important;padding:0}
+body #authModal :is(.modal-intro,small,label,.auth-modal-tab,.muted,.notice,.auth-dialog p){color:#c9d0de}
+body #authModal .auth-modal-tab.is-active{background:#30445e;color:white}
+body #authModal .auth-dialog{max-height:calc(100dvh - 40px);overflow:auto}
+body #authModal .auth-close{border-radius:50%!important;min-height:42px}
+body #authModal button.auth-modal-backdrop:hover{transform:none;box-shadow:none}
+body .site-header #profileMenuButton{background:#24272c;color:var(--text);box-shadow:none;border:1px solid #444e60}
+body .site-header #profileMenuButton:hover{border-color:#78a9d9}
+body .site-header .language-picker select{border:0!important}
+body #profileWidget #profileWidgetName{color:var(--text)}
+#landingPage .cl-hero #cl-hero-title{letter-spacing:-.041em}
+#landingPage .cl-benefits .cl-feature-card .cl-mini-chart svg path:first-of-type{stroke:#9baec5;stroke-width:1}
+#landingPage .cl-hero .cl-hero-lead{font-weight:550;line-height:1.65}
+#landingPage .cl-preview-analysis .cl-colon{color:#d4e1f2}
+#landingPage .cl-preview-analysis .cl-score h2{letter-spacing:-.04em}
+#landingPage #cl-product .cl-preview-tabs button[aria-selected=true]{color:#e4f1ff}
+body .tab-panel .lab-steps:after{background:linear-gradient(0deg,#151e2de6,#151e2dbb 72%,#151e2d80)}
+body .tab-panel .server-picks article{padding:16px}
+body .tab-panel #practiceCity{margin-bottom:0}
+body .tab-panel .server-picks details>summary{padding:12px 0;cursor:pointer;font-weight:700}
+body .tab-panel .server-picks details article+article{margin-top:12px}
+@media(max-width:650px){
+ body:has(#landingPage:not([hidden])) .site-header a.brand{width:clamp(90px,31vw,147px)}
+ body .site-header .language-picker{margin-right:0}
+ body .site-header .cl-public-nav{border-radius:var(--vt-control);corner-shape:squircle}
+ #landingPage .cl-hero #cl-hero-title{font-size:clamp(30px,9.55vw,54px)}
+}
+@media(min-width:1121px){
+ body .site-header .language-picker{border:var(--vt-outline);padding:8px 10px}
+ body .site-header .cl-public-nav{margin-inline:auto}
+}
+
+body #authModal :is(.auth-or-divider span,.modal-security){color:#bec9d8;font-size:13px}
+body #lineupsTab button[data-team] small{color:inherit;opacity:1}
+body #tacticsTab :is([data-step],[data-play],[data-rewind],[data-undo],[data-clear]){color:#121c27;background:#9ccaff;border:1px solid #b2d8ff}
+body #tacticsTab :is([data-step],[data-play],[data-rewind],[data-undo],[data-clear]):hover:not(:disabled){background:#c1dcff}
+body #tacticsTab #tacticReading{padding:clamp(16px,2.25vw,32px);margin-top:24px}
+body #tacticReading .tactic-reading-head{display:flex;flex-wrap:wrap;gap:10px}
+body #tacticReading .tactic-reading-head a{padding:10px 16px;color:#d5eaff;text-decoration:none;align-self:center}
+body #tacticReading .role-call{border-inline-start:3px solid #aa9ad8;padding:14px;background:#252638}
+body #tacticReading .tactic-phase,body #tacticalBoard{border-radius:var(--vt-inner);corner-shape:squircle}
+body #tacticalBoard{padding:16px;margin-top:15px;background:#181d26}
+body .tab-panel .config-shell h1{font:800 clamp(32px,3.5vw,46px)/1.2 var(--vt-type)!important;letter-spacing:-.045em;text-transform:none}
+body #configsTab .config-teams-grid{gap:clamp(12px,1.4vw,20px)}
+body #configTeamsGrid .config-team-card{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;
+ justify-items:center;gap:12px;min-height:190px;padding:20px 10px 17px;text-align:center
+}
+body #configTeamsGrid .config-team-logo{
+ display:grid;place-items:center;align-self:stretch;width:100%;max-width:none;
+ min-height:98px;height:100%;aspect-ratio:auto;padding:0;border:none;overflow:visible
+}
+body #configTeamsGrid .config-team-logo img{
+ position:static;inset:auto;display:block;object-fit:contain;object-position:50% 50%;place-self:center;
+ width:min(90%,100px);height:92px;max-width:100%;padding:0;margin:0;transform:none
+}
+body #configTeamsGrid .config-team-card b{display:block;width:100%;min-height:2.6em;line-height:1.3;align-content:center;text-align:center;font-size:14px}
+body #configTeamsGrid .config-team-card b i{font-variant-numeric:tabular-nums;color:#a8caf1}
+body #configsTab img:is([data-club=spirit],[data-club=vitality],[data-club=b8]){filter:brightness(0) invert(.96)}
+body #configsTab img[data-club=fut]{filter:brightness(6) contrast(1.2) drop-shadow(0 0 1px #eef6ff)}
+body #configsTab .config-avatar-wrap.team-avatar:has(img) span{visibility:hidden}
+body #configsTab .config-avatar-wrap.team-avatar img{object-fit:contain;object-position:center}
+body .config-player-photo img{object-position:center}
+body #configsTab .config-view-title{margin-top:20px}
+body #configsTab .notice{font-size:14px;line-height:1.65}
+body .vt-roster{padding:18px 22px;border:var(--vt-outline);background:#1a2028;border-radius:var(--vt-inner);corner-shape:squircle;margin:14px 0 24px}
+body .vt-roster header{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px}
+body .vt-roster small{color:#c0c9d5}
+body .vt-roster p{margin:8px 0 0;font-size:14px}
+body .vt-roster-list{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+body .vt-roster-list button{display:flex;gap:9px;align-items:center;justify-content:center;font-weight:750;background:#2a3547;color:#e3edff;border:1px solid #475975;padding:6px 14px;min-height:48px}
+body .vt-roster-list img{height:36px;width:36px;object-fit:contain;border-radius:8px}
+body .vt-roster-list button:hover{background:#425876}
+body .vt-alt-guide{margin:14px 0;display:grid;gap:8px;font-size:14px;padding:16px;border-radius:var(--vt-inner);background:#242a35}
+body .vt-alt-guide a{color:#a4ccff}
+@media(max-width:640px){
+ body #configTeamsGrid .config-team-card{min-height:154px;padding:13px 8px;gap:6px}
+ body #configTeamsGrid .config-team-logo{min-height:80px}
+ body #configTeamsGrid .config-team-logo img{width:min(90%,82px);height:76px}
+ body #configTeamsGrid .config-team-card b{font-size:13px}
+ body #tacticsTab #tacticReading{padding:12px}
+ body #tacticalBoard{padding:8px}
+}

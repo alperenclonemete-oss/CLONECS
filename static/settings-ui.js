@@ -14,7 +14,7 @@
     const data=account(), configs=window.getFavoriteConfigs?.()||[], servers=window.getSavedServers?.()||[], nades=savedNades();
     document.getElementById('settingsSteamCopy').textContent=data.steam_id?`Bağlı · ${data.steam_persona_name||data.steam_id}`:'Steam hesabını bağlayarak CS2 verilerini eşleştir.';
     document.getElementById('settingsFaceitCopy').textContent=data.faceit_nickname||'Profil bağlı değil.';
-    overview.innerHTML=`<article class="settings-player-card"><span class="settings-player-initials">${esc((data.username||'CL').slice(0,2).toUpperCase())}</span><div><h2>${esc(data.username||'Oyuncu')}</h2><p>${data.steam_id?'Steam ile bağlı':'Clone Lab hesabı'}</p></div><button data-center="connections" class="secondary">Bağlantıları düzenle</button></article>`;
+    overview.innerHTML=`<article class="settings-player-card"><span class="settings-player-initials">${esc((data.username||'VG').slice(0,2).toUpperCase())}</span><div><h2>${esc(data.username||'Oyuncu')}</h2><p>${data.steam_id?'Steam ile bağlı':'Vantap GG hesabı'}</p></div><button data-center="connections" class="secondary">Bağlantıları düzenle</button></article>`;
     saved.innerHTML=[
       {kind:'lineups',count:nades.length,title:'Lineups',copy:'Kaydettiğin smoke, flash ve molotoflar',action:'saved-nades'},
       {kind:'configs',count:configs.length,title:'Pro configler',copy:'Favori oyuncu ayarların',action:'configs'},

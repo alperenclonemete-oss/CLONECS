@@ -38,7 +38,7 @@
 .faceit-result[data-outcome=loss] { color: #ffa49c; }
 .faceit-score { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .faceit-match-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .65rem; }
-.faceit-match-actions a { font-size: .8rem; color: #ffad7e; }
+.faceit-match-actions a { font-size: .8rem; color: #a6c7f0; }
 .faceit-match .match-detail { grid-column: 1 / -1; margin: 0; }
 .workspace-empty {
   grid-column: 1 / -1;
@@ -111,22 +111,22 @@
 }
 .practice-controls label, .tactics-filters label { flex: 1 1 9rem; max-width: 17rem; }
 .practice-meter { flex: 1 1 10rem; color: #dedce0; }
-.practice-meter progress { width: 100%; accent-color: #ff762e; }
+.practice-meter progress { width: 100%; accent-color: #78a9d9; }
 .practice-timer {
-  background: #1e1916;
-  border: 1px solid #bd673d;
+  background: #15171b;
+  border: 1px solid #78a9d9;
   padding: .7rem 1rem;
   margin-bottom: 1rem;
   border-radius: 8px;
 }
 .practice-timer strong { font-variant-numeric: tabular-nums; font-size: 1.4rem; }
 .exercise-card { display: flex; flex-direction: column; }
-.exercise-title span { color: #f8b493; font-size: .85rem; white-space: nowrap; }
+.exercise-title span { color: #ccdef7; font-size: .85rem; white-space: nowrap; }
 .exercise-card p { flex: 1; }
 .exercise-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
-.workspace-text-button { border: 1px solid transparent; background: transparent; color: #ffad7e; }
+.workspace-text-button { border: 1px solid transparent; background: transparent; color: #a6c7f0; }
 .practice-check { margin-top: .9rem; }
-.practice-check input { accent-color: #ff762e; }
+.practice-check input { accent-color: #78a9d9; }
 .practice-supplement { margin-top: 1rem; }
 .practice-supplement h2 { font-size: 1.1rem; margin: 0 0 .7rem; }
 .practice-supplement textarea { margin: .5rem 0; resize: vertical; }
@@ -145,16 +145,16 @@
 }
 .tactic-card span, .tactic-card small { color: #b9b5bd; font-size: .8rem; }
 .tactic-card[aria-pressed="true"], .tactic-roles [aria-pressed="true"] {
-  color: #fff5ed;
-  background: #342019;
-  border-color: #ff793f;
+  color: #f2f0e9;
+  background: #202732;
+  border-color: #78a9d9;
 }
 .tactics-workspace .tactic-detail { margin-top: 1rem; }
 .tactic-reading-head h2 { margin: .25rem 0 0; }
 .tracking-results { margin-top: 1.5rem; }
 .tracking-results h2 { margin-top: 0; }
 .tab-panel :is(button, a, input, select, textarea):focus-visible {
-  outline: 2px solid #ffac7e;
+  outline: 2px solid #a6c7f0;
   outline-offset: 3px;
 }
 #landingPage .landing-radar-art {
@@ -202,15 +202,15 @@
   background: rgb(255 255 255 / 2%);
 }
 .map-breakdown table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.map-breakdown caption { padding: 14px 12px 10px; color: #f5efe9; font-weight: 700; text-align: left; }
+.map-breakdown caption { padding: 14px 12px 10px; color: #f2f0e9; font-weight: 700; text-align: left; }
 .map-breakdown th, .map-breakdown td { border-bottom: 1px solid rgb(255 255 255 / 8%); padding: 9px 12px; text-align: right; }
-.map-breakdown thead { color: #bdb3a9; font-size: .75rem; }
+.map-breakdown thead { color: #a6c7f0; font-size: .75rem; }
 .map-breakdown tbody tr:last-child > * { border-bottom: 0; }
 .map-breakdown th:first-child { text-align: left; }
 .map-breakdown tbody th { font-weight: 650; text-transform: capitalize; overflow-wrap: anywhere; }
 .map-breakdown-rate { display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
 .map-breakdown-bar { display: inline-block; width: clamp(20px, 7vw, 86px); height: 5px; background: rgb(255 255 255 / 10%); border-radius: 8px; overflow: hidden; }
-.map-breakdown-bar i { display: block; height: 100%; background: #ff934e; border-radius: inherit; }
+.map-breakdown-bar i { display: block; height: 100%; background: #a6c7f0; border-radius: inherit; }
 @media (max-width: 430px) {
   .map-breakdown { margin-inline: 10px; }
   .map-breakdown th, .map-breakdown td { padding-inline: 6px; }
@@ -222,8 +222,8 @@
 #results .faceit-trends svg {display:block;width:100%;height:auto;max-height:none}
 #results .faceit-trends svg text {fill:#b7b7c0;font:11px system-ui}
 #results .faceit-trends svg line {stroke:#39393f}
-#results .faceit-trends .chart-line {stroke:#ff7439;stroke-width:2.4;fill:none}
-#results .faceit-trends circle {fill:#fff0dc;stroke:#64351e;stroke-width:1}
+#results .faceit-trends .chart-line {stroke:#78a9d9;stroke-width:2.4;fill:none}
+#results .faceit-trends circle {fill:#f2f0e9;stroke:#374c64;stroke-width:1}
 #results .chart-dates {display:flex;justify-content:space-between;font-size:11px;color:#bebec6;font-variant-numeric:tabular-nums}
 #results .dashboard-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:8px}
 #results .map-breakdown {grid-column:1/-1;min-width:0}

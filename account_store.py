@@ -199,13 +199,13 @@ def link_steam_account(user_id: str, steam_id: str, persona_name: str | None, av
             cur.execute("SELECT user_id FROM coach_users WHERE steam_id = %s" if DATABASE_URL else "SELECT user_id FROM coach_users WHERE steam_id = ?", (steam_id,))
             owner = cur.fetchone()
             if owner and owner["user_id"] != user_id:
-                raise ValueError("Bu Steam hesabı başka bir Clone Lab hesabına bağlı.")
+                raise ValueError("Bu Steam hesabı başka bir Vantap GG hesabına bağlı.")
             cur.execute("SELECT user_id, username, faceit_nickname, steam_id FROM coach_users WHERE user_id = %s" if DATABASE_URL else "SELECT user_id, username, faceit_nickname, steam_id FROM coach_users WHERE user_id = ?", (user_id,))
             user = cur.fetchone()
             if not user:
-                raise ValueError("Clone Lab hesabı bulunamadı.")
+                raise ValueError("Vantap GG hesabı bulunamadı.")
             if user["steam_id"] and user["steam_id"] != steam_id:
-                raise ValueError("Bu Clone Lab hesabına zaten farklı bir Steam hesabı bağlı.")
+                raise ValueError("Bu Vantap GG hesabına zaten farklı bir Steam hesabı bağlı.")
             cur.execute("UPDATE coach_users SET steam_id=%s, steam_persona_name=%s, steam_avatar_url=%s WHERE user_id=%s" if DATABASE_URL else "UPDATE coach_users SET steam_id=?, steam_persona_name=?, steam_avatar_url=? WHERE user_id=?", (steam_id, persona_name, avatar_url, user_id))
     return {**dict(user), "steam_id": steam_id, "steam_persona_name": persona_name, "steam_avatar_url": avatar_url}
 
@@ -260,7 +260,7 @@ def unlink_steam_account(user_id: str, password: str, new_username: str | None) 
         steam_only = row["username"] == f'steam_{row["steam_id"]}'
         if steam_only:
             if not new_username:
-                raise ValueError("Clone Lab için bir kullanıcı adı ve parola belirle.")
+                raise ValueError("Vantap GG için bir kullanıcı adı ve parola belirle.")
             encoded = hash_password(password)
             cur.execute(
                 f"UPDATE coach_users SET username={marker}, password_hash={marker}, "
@@ -269,7 +269,7 @@ def unlink_steam_account(user_id: str, password: str, new_username: str | None) 
             )
         else:
             if not verify_password(password, row["password_hash"]):
-                raise ValueError("Clone Lab parolan yanlış.")
+                raise ValueError("Vantap GG parolan yanlış.")
             cur.execute(
                 f"UPDATE coach_users SET steam_id=NULL, steam_persona_name=NULL, steam_avatar_url=NULL WHERE user_id={marker}",
                 (user_id,),

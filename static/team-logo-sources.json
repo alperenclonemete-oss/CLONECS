@@ -75,29 +75,29 @@
     "team": "Natus Vincere",
     "logo": "navi",
     "rank": 11,
-    "source": "https://img-cdn.hltv.org/teamlogo/9iMirAi7ArBLNU8p3kqUTZ.svg?ixlib=java-2.1.0&s=4dd8635be16122656093ae9884675d0c",
-    "local": false
+    "source": "https://csbud.gg/team-logos/natus-vincere-6c6f3dbc.png",
+    "local": true
   },
   {
     "team": "PARIVISION",
     "logo": "parivision",
     "rank": 12,
-    "source": "https://img-cdn.hltv.org/teamlogo/MFcDe-M8wfGOUU6x4sRELR.png?ixlib=java-2.1.0&s=8ba06635ce21f995f22f46a33af22636&w=400",
-    "local": false
+    "source": "https://csbud.gg/team-logos/parivision-70477616.png",
+    "local": true
   },
   {
     "team": "MIBR",
     "logo": "mibr",
     "rank": 13,
-    "source": "https://img-cdn.hltv.org/teamlogo/m_JQ624LNFHWiUY-25uuaE.png?ixlib=java-2.1.0&s=1bed2ae307434df426d3fe18f64c9556&w=400",
-    "local": false
+    "source": "https://csbud.gg/team-logos/mibr-5d7d97c7.png",
+    "local": true
   },
   {
     "team": "1win",
     "logo": "1win",
     "rank": 14,
-    "source": "https://liquipedia.net/commons/images/2/24/1win_2024_lightmode.png",
-    "local": false
+    "source": "https://csbud.gg/team-logos/1win-b4821da9.png",
+    "local": true
   },
   {
     "team": "9z",
@@ -117,8 +117,8 @@
     "team": "Astralis",
     "logo": "astralis",
     "rank": 17,
-    "source": "https://img-cdn.hltv.org/teamlogo/9bgXHp-oh1oaXr7F0mTGmd.svg?ixlib=java-2.1.0&s=f567161ab183001be33948b98c4b2067",
-    "local": false
+    "source": "https://csbud.gg/team-logos/astralis-a5d5912e.png",
+    "local": true
   },
   {
     "team": "FaZe",
@@ -138,8 +138,8 @@
     "team": "Nemiga",
     "logo": "nemiga",
     "rank": 21,
-    "source": "https://img-cdn.hltv.org/teamlogo/6ZPCm5r3XyGByXkFGiRnLh.png?ixlib=java-2.1.0&s=59d576bc8e2e90fc1670772444f90216&w=400",
-    "local": false
+    "source": "https://csbud.gg/team-logos/nemiga-gaming-dd403b2e.png",
+    "local": true
   },
   {
     "team": "B8",
@@ -152,8 +152,8 @@
     "team": "Liquid",
     "logo": "liquid",
     "rank": 23,
-    "source": "https://img-cdn.hltv.org/teamlogo/JMeLLbWKCIEJrmfPaqOz4O.svg?ixlib=java-2.1.0&s=c02caf90234d3a3ebac074c84ba1ea62",
-    "local": false
+    "source": "https://csbud.gg/team-logos/team-liquid-251f466b.png",
+    "local": true
   },
   {
     "team": "HEROIC",
@@ -166,42 +166,42 @@
     "team": "magic",
     "logo": "magic",
     "rank": 25,
-    "source": "https://img-cdn.hltv.org/teamlogo/KYi27Dm-DVyEUj0WIG5Bdx.png?ixlib=java-2.1.0&s=d490c0b14e24cbc6ddd70f0534ff3651&w=50",
-    "local": false
+    "source": "https://csbud.gg/team-logos/magic-28250058.png",
+    "local": true
   },
   {
     "team": "Envy",
     "logo": "envy",
     "rank": 26,
-    "source": "https://img-cdn.hltv.org/teamlogo/caSZsIlWR3MQuSWMCJDj8V.svg?ixlib=java-2.1.0&s=52dab8f2955522087be3c5d43013bea8",
-    "local": false
+    "source": "https://csbud.gg/team-logos/team-envy-2c324ada.png",
+    "local": true
   },
   {
     "team": "GamerLegion",
     "logo": "gamerlegion",
     "rank": 27,
-    "source": "Existing local logo asset",
+    "source": "https://www.gamerlegion.gg/cdn/shop/files/Core_Logo_White_Black.svg?v=1697103240&width=50",
     "local": true
   },
   {
     "team": "Luminosity",
     "logo": "luminosity",
     "rank": 28,
-    "source": "https://files.tips.gg/static/image/teams/luminosity-csgo.png",
-    "local": false
+    "source": "https://csbud.gg/team-logos/luminosity-gaming-354406ce.png",
+    "local": true
   },
   {
     "team": "Alliance",
     "logo": "alliance",
     "rank": 29,
-    "source": "https://img-cdn.hltv.org/teamlogo/xsWK0BtR26rN776qdnWFC1.png?ixlib=java-2.1.0&s=c4fe3421a8a2a6a49a9437d03fce005c&w=500",
-    "local": false
+    "source": "https://csbud.gg/team-logos/alliance-f354d699.png",
+    "local": true
   },
   {
     "team": "Eternal Fire",
     "logo": "eternalfire",
     "rank": 30,
-    "source": "https://img-cdn.hltv.org/teamlogo/Tafdq71X3B_-73b73bAixr.png?ixlib=java-2.1.0&s=146b6dcac5efc8b06cf78ca663cfad51&w=500",
-    "local": false
+    "source": "https://csbud.gg/team-logos/eternal-fire-0c4fd307.png",
+    "local": true
   }
 ]

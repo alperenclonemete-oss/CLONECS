@@ -1,4 +1,4 @@
-# CLONE LAB web sürümü
+# Vantap GG web sürümü
 
 ## Yayın ve veri sınırları
 
@@ -10,7 +10,7 @@ Mevcut FastAPI servisi ve statik dosyalar birlikte yayınlanır. Yeni paket, der
 - /api/rankings, kurulumda 26 Ekim 2026 tarihli 29 takımlık yerel arşivi kullanır. HLTV web sayfası taranmaz. [Kullanım koşulları](https://www.hltv.org/terms) gereği yalnızca izinli bir veri dışa aktarımı bağlanmalıdır.
 - CLONE_LICENSED_RANKING_URL isteğe bağlı HTTPS JSON kaynağıdır. Yapı static/hltv-top30.json ile aynıdır. ranking_date ISO günüdür. source_url herkese açık HTTPS kaynak sayfasıdır. teams dizisinde rank 1–30, name ve tam beş benzersiz isimden oluşan players beklenir. İsteğe bağlı logo_urls nesnesinde sıra numarası anahtar, izinli herkese açık HTTPS görsel adresi değerdir. Kaynak özel erişim bilgisini yayımlanan alanlara koymamalıdır.
 - Yetkili URL tanımlanırsa her çalışan web süreci açılışta ve 24 saat arayla denetler. Süreç uyurken kontrol yapılmaz. Hatalarda bellekteki son başarılı yanıt, yeniden başlatma sonrasında yerel arşiv kullanılır. Liste tarihi ile kontrol tarihi ayrıdır. Oyuncu ayarları ve fotoğrafları ayrı kaynaklardandır.
-- [GamerLegion amblemi](https://www.gamerlegion.gg/cdn/shop/files/Core_Logo_White_Black.svg?v=1697103240&width=50) kulübün vektör dosyasıdır. magic için mevcut düşük çözünürlüklü sürüm doğal boyutunda tutulur.
+- [GamerLegion amblemi](https://www.gamerlegion.gg/cdn/shop/files/Core_Logo_White_Black.svg?v=1697103240&width=50) kulübün vektör dosyasıdır. magic için [CSBud](https://csbud.gg/teams) üzerinden 200 × 116 piksellik görsel kullanılır. Yerel amblemlerin kaynakları static/team-logo-sources.json içinde tutulur. Takım sayfasındaki PandaScore kadrosu, arşivdeki sıralamadan bağımsızdır.
 - Mirage CT dış rehberleri [CS2Tricks](https://www.cs2tricks.com/) üzerinde açılır. Duruş şemaları kayıtlı konum ve bakış açısından çizilir. Fotoğraf, oyun içi doğrulama veya yeni bir radar noktası sayılmaz. [CS2Strat](https://www.cs2strat.com/maps/mirage) kaynaklı planlar ile rol provalarının şematik rotaları ayrı tutulur.
 
 ## Kontroller

@@ -28,7 +28,7 @@ STEAM_API_BASE = "https://api.steampowered.com"
 STEAM_OPENID_URL = "https://steamcommunity.com/openid/login"
 STEAM_APP_ID = 730
 
-app = FastAPI(title="CLONE LAB", version="2.5.0")
+app = FastAPI(title="Vantap GG", version="2.5.0")
 from match_routes import router as match_router
 from match_tracking import init_tracking
 app.include_router(match_router)
@@ -254,7 +254,7 @@ async def steam_auth_start(request: Request, intent: str = Query(default="login"
     if intent == "link":
         user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
         if not user:
-            raise HTTPException(status_code=401, detail="Steam’i bağlamak için önce Clone Lab hesabına giriş yap.")
+            raise HTTPException(status_code=401, detail="Steam’i bağlamak için önce Vantap GG hesabına giriş yap.")
         user_id = user["user_id"]
     base = _public_base_url(request)
     state = secrets.token_urlsafe(32)
@@ -331,7 +331,7 @@ async def steam_profile(request: Request):
         raise HTTPException(status_code=401, detail="Önce giriş yap.")
     steam_id = user.get("steam_id")
     if not steam_id:
-        raise HTTPException(status_code=404, detail="Bu Clone Lab hesabına Steam bağlı değil.")
+        raise HTTPException(status_code=404, detail="Bu Vantap GG hesabına Steam bağlı değil.")
     if not STEAM_API_KEY:
         raise HTTPException(status_code=503, detail="Steam API anahtarı sunucuda henüz ayarlanmamış.")
     calls = await asyncio.gather(
@@ -504,11 +504,11 @@ async def disconnect_steam(payload: dict[str, Any], request: Request):
         raise HTTPException(409, "Steam hesabı bağlı değil.")
     password, username = payload.get("password"), payload.get("username")
     if not isinstance(password, str) or not 8 <= len(password) <= 128:
-        raise HTTPException(400, "Clone Lab parolan 8–128 karakter olmalı.")
+        raise HTTPException(400, "Vantap GG parolan 8–128 karakter olmalı.")
     if account_payload(user)["steam_only_login"]:
         username = username.strip() if isinstance(username, str) else ""
         if not valid_local_username(username):
-            raise HTTPException(400, "Clone Lab için geçerli bir kullanıcı adı belirle.")
+            raise HTTPException(400, "Vantap GG için geçerli bir kullanıcı adı belirle.")
     else:
         username = None
     try:
@@ -523,7 +523,7 @@ async def disconnect_steam(payload: dict[str, Any], request: Request):
         raise
     updated = await asyncio.to_thread(get_user_for_session, token)
     if not updated:
-        raise HTTPException(401, "Oturum sona erdi. Clone Lab hesabınla tekrar giriş yap.")
+        raise HTTPException(401, "Oturum sona erdi. Vantap GG hesabınla tekrar giriş yap.")
     return account_payload(updated)
 
 @app.get("/api/account/favorites")

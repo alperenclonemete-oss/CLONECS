@@ -3,30 +3,33 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Clone Lab | CS2 analiz, lineup ve antrenman</title>
+  <title>Vantap GG | CS2 analiz, lineup ve antrenman</title>
   <meta name="description" content="FACEIT ve Steam CS2 istatistiklerini incele. 10 haritada lineuplar, pro oyuncu ayarları, takım taktikleri ve antrenman programları. Ücretsiz hesap oluştur.">
-  <link rel="icon" type="image/svg+xml" href="/static/cl-mark.svg">
-  <link rel="stylesheet" href="/static/style.css?v=6.4">
-<link rel="stylesheet" href="/static/server-browser.css?v=2q1">
-<link rel="stylesheet" href="/static/i18n.css?v=2l1">
-<link rel="manifest" href="/static/manifest.webmanifest"><meta name="theme-color" content="#78a9d9"><link rel="apple-touch-icon" href="/static/pwa-icon-192.png"><link rel="stylesheet" href="/static/esports.css?v=1q1">
-<link rel="stylesheet" href="/static/mobile.css?v=1">
-<link rel="stylesheet" href="/static/landing.css?v=8h2">
-<link rel="stylesheet" href="/static/workspace.css?v=3">
-<link rel="stylesheet" href="/static/landing-sections.css?v=2h2">
-  <link rel="stylesheet" href="/static/motion.css?v=2h2">
-  <link rel="stylesheet" href="/static/quality.css?v=1">
-<link rel="stylesheet" href="/static/lab.css?v=1">
+  <link rel="icon" type="image/svg+xml" href="/static/vantap-mark.svg">
+  <link rel="stylesheet" href="/static/style.css?v=vt1">
+<link rel="stylesheet" href="/static/server-browser.css?v=vt1">
+<link rel="stylesheet" href="/static/i18n.css?v=vt1">
+<link rel="manifest" href="/static/manifest.webmanifest?v=vt1"><meta name="theme-color" content="#78a9d9"><link rel="apple-touch-icon" href="/static/vantap-icon-192.png"><link rel="stylesheet" href="/static/esports.css?v=vt1">
+<link rel="stylesheet" href="/static/mobile.css?v=vt1">
+<link rel="stylesheet" href="/static/landing.css?v=vt1">
+<link rel="stylesheet" href="/static/workspace.css?v=vt1">
+<link rel="stylesheet" href="/static/landing-sections.css?v=vt1">
+  <link rel="stylesheet" href="/static/motion.css?v=vt1">
+  <link rel="stylesheet" href="/static/quality.css?v=vt1">
+<link rel="stylesheet" href="/static/lab.css?v=vt1">
+<link rel="preload" href="/static/vendor/manrope/latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/vendor/manrope/latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/vantap.css?v=vt1">
 </head>
 <body>
 <div class="wrap">
-  <header class="site-header"><button id="mobileMenu" class="mobile-menu-button secondary" type="button" aria-label="Menüyü aç" aria-controls="appTabs" aria-expanded="false">☰ <span>CLONE LAB</span></button>
-    <a class="brand" href="/" aria-label="Clone Lab ana sayfa"><img src="/static/cl-word.svg" alt="Clone Lab" class="site-logo"></a>
-    <nav class="cl-public-nav" aria-label="Ana sayfa menüsü"><a href="#features">Araçlar</a><a href="#how-it-works">Nasıl çalışır?</a><a href="#try">Sunucular</a><a href="#faq">SSS</a></nav>
+  <header class="site-header"><button id="mobileMenu" class="mobile-menu-button secondary" type="button" aria-label="Menüyü aç" aria-controls="appTabs" aria-expanded="false">☰ <img src="/static/vantap-mark.svg" width="25" height="23" alt="Vantap GG"></button>
+    <a class="brand" href="/" aria-label="Vantap GG ana sayfa"><img src="/static/vantap.svg" alt="Vantap GG" class="site-logo"></a>
+    <nav class="cl-public-nav" aria-label="Ana sayfa menüsü"><a href="#guestWelcome" class="vt-start" aria-label="Vantap GG"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg></a><a href="#features">Araçlar</a><a href="#how-it-works">Nasıl çalışır?</a><a href="#try">Sunucular</a><a href="#faq">SSS</a></nav>
     <div class="auth-actions" id="authActions"><button class="button-ghost" type="button" data-auth-open="login">Giriş Yap</button><button class="button-cta" type="button" data-auth-open="register">Kayıt Ol <span aria-hidden="true">↗</span></button></div>
     <div id="profileWidget" class="profile-widget" hidden>
       <button id="profileMenuButton" class="profile-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="profileDropdown">
-        <span class="profile-avatar"><img id="profileWidgetAvatar" alt="FACEIT profil fotoğrafı" onerror="this.hidden=true;document.getElementById('profileWidgetInitials').hidden=false" hidden><span id="profileWidgetInitials">CL</span></span>
+        <span class="profile-avatar"><img id="profileWidgetAvatar" alt="FACEIT profil fotoğrafı" onerror="this.hidden=true;document.getElementById('profileWidgetInitials').hidden=false" hidden><span id="profileWidgetInitials">VG</span></span>
         <span id="profileWidgetName" class="profile-widget-name"></span><span class="profile-menu-chevron" aria-hidden="true">⌄</span>
       </button>
       <div id="profileDropdown" class="profile-dropdown" role="menu" hidden>
@@ -41,8 +44,9 @@
   <main>
     <div id="landingPage">
       <section id="guestWelcome" class="cl-hero cl-shell" aria-labelledby="cl-hero-title">
+        <div class="vt-sky" aria-hidden="true"></div>
         <div class="cl-hero-copy">
-          <p class="cl-kicker"><span class="cl-kicker-mark" aria-hidden="true"></span> Counter-Strike 2</p>
+          <p class="cl-kicker"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none"><circle cx="16" cy="16" r="10"/><path d="M16 2v8M16 22v8M2 16h8M22 16h8"/><circle fill="currentColor" cx="16" cy="16" r="1"/></svg> Counter-Strike 2</p>
           <h1 id="cl-hero-title">Maçını incele.<br><span>Oyuna hazır gir.</span></h1>
           <p class="cl-hero-lead">FACEIT ve Steam maçlarını incele. Lineup seç, ısın ve maça gir.</p>
           <div class="cl-hero-actions">
@@ -51,7 +55,7 @@
           </div>
         </div>
 
-        <section class="cl-preview" id="cl-product" aria-label="Clone Lab arayüz önizlemesi">
+        <section class="cl-preview" id="cl-product" aria-label="Vantap GG arayüz önizlemesi">
           <div class="cl-preview-tabs" aria-label="Arayüz örnekleri">
             <button type="button" id="preview-tab-faceit" data-preview="faceit">Maç analizi</button>
             <button type="button" id="preview-tab-lineup" data-preview="lineup">Lineup’lar</button>
@@ -73,7 +77,7 @@
                   <path d="M1 16H419M1 43H419M1 70H419M1 95H419" fill="none" stroke="#3d3c43" stroke-dasharray="3 5"/>
                   <path d="M1 70 L54 61 106 67 158 44 210 56 262 32 315 39 367 20 419 25 V96 H1Z" fill="url(#cl-preview-fill)"/>
                   <path d="M1 70 L54 61 106 67 158 44 210 56 262 32 315 39 367 20 419 25" fill="none" stroke="#78a9d9" stroke-width="2" vector-effect="non-scaling-stroke"/>
-                  <g fill="#ede6de"><circle cx="106" cy="67" r="3"/><circle cx="210" cy="56" r="3"/><circle cx="315" cy="39" r="3"/><circle cx="417" cy="25" r="3"/></g>
+                  <g fill="#ccdef7"><circle cx="106" cy="67" r="3"/><circle cx="210" cy="56" r="3"/><circle cx="315" cy="39" r="3"/><circle cx="417" cy="25" r="3"/></g>
                 </svg>
               </figure>
             </section>
@@ -100,11 +104,11 @@
         <header class="cl-row"><h2 id="cl-features-title">Oyuncu araçları</h2></header>
         <div class="cl-benefits">
           <button type="button" class="cl-feature-card" aria-controls="feature-faceit" data-explore="faceit">
-            <span class="cl-mini cl-mini-chart" aria-hidden="true"><svg viewBox="0 0 140 78"><path class="chart-base" d="M6 62H136M6 38H136M6 14H136"/><path d="M7 59L30 45 50 48 72 26 97 35 131 12"/><circle cx="131" cy="12" r="4"/></svg></span>
+            <span class="cl-mini cl-mini-chart" aria-hidden="true"><svg viewBox="0 0 300 114" fill="none"><defs><linearGradient id="vtFill" x2="0" y2="1"><stop stop-color="#80beff" stop-opacity=".55"/><stop offset="1" stop-color="#80beff" stop-opacity="0"/></linearGradient></defs><path d="M8 22H292 M8 56H292 M8 90H292" stroke="#aecbee" stroke-opacity=".28" stroke-dasharray="3 5"/><path d="M8 92 54 73 93 80 137 50 175 58 220 24 255 32 292 12V112H8Z" fill="url(#vtFill)"/><path d="M8 92 54 73 93 80 137 50 175 58 220 24 255 32 292 12" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><g fill="#e1d5ff"><circle cx="93" cy="80" r="5"/><circle cx="175" cy="58" r="5"/><circle cx="220" cy="24" r="5"/><circle cx="292" cy="12" r="5"/></g></svg></span>
             <span><strong>Maç analizi</strong>Son maçlarda K/D ve ADR değişimini gör.</span>
           </button>
           <button type="button" class="cl-feature-card" aria-controls="feature-lineups" data-explore="lineup">
-            <span class="cl-mini cl-mini-radar" aria-hidden="true"><img src="/static/radars/de_mirage_radar_psd.png" alt="" width="112" height="112" decoding="async"><svg viewBox="0 0 100 100"><path d="M59.96 16.114L25.647 39.178"/><circle cx="59.96" cy="16.114" r="3"/><circle cx="25.647" cy="39.178" r="3"/></svg></span>
+            <span class="cl-mini cl-mini-radar" aria-hidden="true"><img src="/static/radars/de_mirage_radar_psd.png" alt="" width="220" height="220" decoding="async"><svg viewBox="0 0 100 100"><path d="M59.96 16.114L25.647 39.178"/><circle cx="59.96" cy="16.114" r="3"/><circle cx="25.647" cy="39.178" r="3"/></svg></span>
             <span><strong>Lineup’lar</strong>Başlangıç noktasını ve hedefi bul.</span>
           </button>
           <button type="button" class="cl-feature-card" aria-controls="feature-training" data-explore="training">
@@ -115,10 +119,10 @@
         <details id="all-tools">
           <summary>Tüm araçlar <span>09</span></summary>
           <div class="cl-tool-list">
-          <details class="cl-tool" id="feature-faceit"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M6 15v-4m6 4V5m6 10V8"/></svg>FACEIT Analiz</summary><ul><li>Son maçlar, skorlar ve maç detayları</li><li>Harita bazında sonuçlar ve galibiyet grafiği</li><li>Mevcut istatistiklere göre çalışma önerileri</li></ul></details>
+          <details class="cl-tool" id="feature-faceit"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M6 15v-4m6 4V5m6 10V8"/></svg>FACEIT Analiz</summary><ul><li>Son maçlar, skorlar ve maç detayları</li><li>Harita bazında sonuçlar ve galibiyet grafiği</li><li>Mevcut istatistiklere göre çalışma önerileri</li></ul><button class="button-cta" type="button" data-auth-open="login">Giriş Yap</button></details>
           <details class="cl-tool" id="feature-steam"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a3 3 0 1 0 5 2m0-3 5-5m-4 8 7-5M20 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>Steam / CS2</summary><ul><li>Maç bazında K/D/A, ADR ve kafa vuruşu oranı</li><li>Desteklenen demolarda takaslar ve flash etkisi</li></ul></details>
-          <details class="cl-tool" id="feature-lineups"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h8l2 4v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7l2-4zm1 0V4h6m0 0v4m-7 7h8"/></svg>Nade Lineups</summary><ul><li>T/CT, başlangıç noktası ve hedef</li><li>Mevcut fotoğraflar, videolar ve atış notları</li><li>Favorileri kaydedip antrenmanda tekrar açma</li></ul></details>
-          <details class="cl-tool" id="feature-training"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-8-4v4l3 2"/></svg>Antrenman</summary><ul><li>Haritana uygun atış önerileri</li><li>Süre tutma ve görev işaretleme</li><li>Bir sonraki maç için kişisel çalışma notu</li></ul></details>
+          <details class="cl-tool" id="feature-lineups"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h8l2 4v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7l2-4zm1 0V4h6m0 0v4m-7 7h8"/></svg>Nade Lineups</summary><ul><li>T/CT, başlangıç noktası ve hedef</li><li>Mevcut fotoğraflar, videolar ve atış notları</li><li>Favorileri kaydedip antrenmanda tekrar açma</li></ul><a class="vt-action" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3397848956" target="_blank" rel="noopener noreferrer">Kaynak rehber ↗</a></details>
+          <details class="cl-tool" id="feature-training"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-8-4v4l3 2"/></svg>Antrenman</summary><ul><li>Haritana uygun atış önerileri</li><li>Süre tutma ve görev işaretleme</li><li>Bir sonraki maç için kişisel çalışma notu</li></ul><a class="vt-action" href="#try">Sunucu seç</a></details>
           <details class="cl-tool" id="feature-tactics"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17l8-10m-5 0h5v5M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm10-12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Takım taktikleri</summary><ul><li>Harita ve taraf filtreleri</li><li>Her plan için beş oyuncu rolü</li><li>2D tahtada rota çizme ve hareketleri oynatma</li></ul></details>
           <details class="cl-tool" id="feature-config"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg>Pro Config</summary><ul><li>Crosshair kodunu kopyalama</li><li>Mevcut CFG dosyalarını indirme</li><li>Favori oyuncu ayarlarını hesabında saklama</li></ul></details>
           <details class="cl-tool" id="feature-servers"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v5H4zm0 9h16v5H4zm3-7v1m0 8v1m8-9h2m-2 8h2"/></svg>Sunucular</summary><ul><li>Mod ve sunucu adına göre arama</li><li>Favori sunucular ve Steam bağlantısı</li></ul></details>
@@ -177,24 +181,24 @@
       <section class="cl-shell cl-faq" id="faq" aria-labelledby="cl-faq-title">
         <h2 id="cl-faq-title">Sık sorulan sorular</h2>
         <div class="cl-faq-list">
-          <details><summary>Hangi araçlar ücretsiz?</summary><p>Şu anda tüm Clone Lab araçları ücretsiz. Lineup, taktik, Pro Config ve antrenman için yalnızca Clone Lab hesabı yeterli.</p></details>
+          <details><summary>Hangi araçlar ücretsiz?</summary><p>Şu anda tüm Vantap GG araçları ücretsiz. Lineup, taktik, Pro Config ve antrenman için yalnızca Vantap GG hesabı yeterli.</p></details>
           <details><summary>Otomatik maç takibi için ne gerekiyor?</summary><p>Steam hesabı, görünür oyun verileri ve otomatik takip için Steam’in maç erişim ile paylaşım kodları.</p></details>
           <details><summary>FACEIT ve Steam hesaplarımı birlikte bağlamalı mıyım?</summary><p>Hayır. Yalnızca istatistiklerini görmek istediğin platformu Profilim’den bağla. İki platformun verileri kendi sekmelerinde gösterilir.</p></details>
           <details><summary>Geçmişteki tüm CS2 maçlarım gelir mi?</summary><p>Steam Web API tüm maç arşivini sağlamaz. Otomatik takip, verdiğin başlangıç maçından itibaren erişilebilen demoları işler. Demo erişimi ve işlem durumu kapsamı etkiler.</p></details>
           <details><summary>FACEIT ELO geçmişimi görebilir miyim?</summary><p>Güncel ELO puanın ve son maçlardan hesaplanan galibiyet grafiği gösterilir. Tarihsel ELO değerleri bu veriden çıkarılmaz.</p></details>
           <details><summary>Lineupları nasıl çalışırım?</summary><p>Harita ve tarafı seç. Radar üzerinde başlangıç ve hedefi bul. Varsa fotoğrafı veya videoyu aç, atışı güncel oyun sürümünde dene.</p></details>
           <details><summary>Kaydettiklerim başka cihazda görünür mü?</summary><p>Favori Pro CFG’ler hesabına bağlıdır. Lineup ve sunucu favorileri, antrenman notları ve taktik çizimleri kullandığın tarayıcıda saklanır.</p></details>
-          <details><summary>Steam parolamı Clone Lab’e girmem gerekiyor mu?</summary><p>Hayır. Steam girişi Steam’in kendi sayfasında gerçekleşir. Otomatik maç takibi için gereken kodlar Steam parolandan ayrıdır.</p></details>
-          <details><summary>Clone Lab’i telefonda kullanabilir miyim?</summary><p>Ana sayfa ve oyuncu alanı mobil tarayıcıda açılır. Desteklenen tarayıcılarda Ayarlar’dan ana ekrana ekleyebilirsin. Analiz ve güncel veriler internet bağlantısı gerektirir.</p></details>
+          <details><summary>Steam parolamı Vantap GG’ye girmem gerekiyor mu?</summary><p>Hayır. Steam girişi Steam’in kendi sayfasında gerçekleşir. Otomatik maç takibi için gereken kodlar Steam parolandan ayrıdır.</p></details>
+          <details><summary>Vantap GG’yi telefonda kullanabilir miyim?</summary><p>Ana sayfa ve oyuncu alanı mobil tarayıcıda açılır. Desteklenen tarayıcılarda Ayarlar’dan ana ekrana ekleyebilirsin. Analiz ve güncel veriler internet bağlantısı gerektirir.</p></details>
         </div>
       </section>
 
       <section class="cl-shell cl-final" id="access" aria-labelledby="cl-final-title">
-        <div><h2 id="cl-final-title">Son maçından bir hedef seç.</h2><p>Maçlarını incele, çalışacağın açıyı seç ve bir sonraki maça hazırlan. Clone Lab ücretsiz.</p></div>
+        <div><h2 id="cl-final-title">Son maçından bir hedef seç.</h2><p>Maçlarını incele, çalışacağın açıyı seç ve bir sonraki maça hazırlan. Vantap GG ücretsiz.</p></div>
         <button type="button" class="cl-cta cl-cta-primary" data-auth-open="register">Ücretsiz hesap oluştur <span aria-hidden="true">↗</span></button>
       </section>
-      <footer class="cl-shell cl-footer"><a href="#guestWelcome">CLONE LAB ↑</a><span>Bağımsız CS2 analiz ve antrenman aracı.</span></footer>
-    </div>    <nav id="appTabs" class="app-tabs" aria-label="Uygulama sekmeleri" hidden><a class="sidebar-logo" href="/" aria-label="CLONE LAB ana sayfa"><img src="/static/cl-word.svg" alt="CLONE LAB"></a><button id="sidebarToggle" class="sidebar-toggle" type="button" aria-label="Menüyü daralt" aria-expanded="true" aria-controls="appTabs">☰</button><div class="workspace-nav-title">CLONE LAB<span>OYUNCU ALANI</span></div>
+      <footer class="cl-shell cl-footer"><a href="#guestWelcome"><img width="158" height="28" src="/static/vantap.svg" alt="Vantap GG"></a><span>Bağımsız CS2 analiz ve antrenman aracı.</span></footer>
+    </div>    <nav id="appTabs" class="app-tabs" aria-label="Uygulama sekmeleri" hidden><a class="sidebar-logo" href="/" aria-label="Vantap GG ana sayfa"><img src="/static/vantap.svg" alt="Vantap GG"></a><button id="sidebarToggle" class="sidebar-toggle" type="button" aria-label="Menüyü daralt" aria-expanded="true" aria-controls="appTabs">☰</button><div class="workspace-nav-title"><span>OYUNCU ALANI</span></div>
       <button type="button" class="app-tab" data-tab="faceit" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 18V10m8 8V4m8 14v-6"/></svg>FACEIT Analiz</button>
       <button type="button" class="app-tab" data-tab="steam" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="16" cy="8" r="4"/><path d="m13 11-5 6-5-2m6 4 7-7"/></svg>Steam / CS2</button><button type="button" class="app-tab" data-tab="lineups" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M10 7V3h5m0 0 3 3M8 14v8"/></svg>Nade Lineups</button><button type="button" class="app-tab" data-tab="servers" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M6 6.5h2m-2 11h2m7-11h3m-3 11h3"/></svg>Sunucular</button><button type="button" class="app-tab" data-tab="configs" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg>Pro Config</button><button type="button" class="app-tab" data-tab="training" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Antrenman</button><button type="button" class="app-tab" data-tab="tactics" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="5" r="2"/><path d="M5 16V7h8m-3-3 3 3-3 3M10 18h9v-7"/></svg>Taktikler</button><button type="button" class="app-tab" data-tab="esports" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 7h10M7 12h3m4 0h3m-10 5h3m4 0h3"/></svg>E-spor</button><button type="button" class="app-tab" data-tab="settings" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3m10-10h-3M5 12H2m17.1-7.1-2.1 2.1M7 17l-2.1 2.1m14.2 0L17 17M7 7 4.9 4.9"/></svg>Ayarlar</button>
     </nav>
@@ -225,8 +229,8 @@
               </div>
               <form id="steamDisconnectForm" class="connection-form" hidden>
                 <p id="steamDisconnectCopy"></p>
-                <label id="steamReplacementLabel" hidden>Yeni Clone Lab kullanıcı adı<input name="username" autocomplete="username" minlength="3" maxlength="32"></label>
-                <label><span id="steamPasswordLabel">Clone Lab parolan</span><input name="password" type="password" minlength="8" maxlength="128" required></label>
+                <label id="steamReplacementLabel" hidden>Yeni Vantap GG kullanıcı adı<input name="username" autocomplete="username" minlength="3" maxlength="32"></label>
+                <label><span id="steamPasswordLabel">Vantap GG parolan</span><input name="password" type="password" minlength="8" maxlength="128" required></label>
                 <button type="submit" class="disconnect-button">Steam bağlantısını kaldır</button>
               </form>
             </article>
@@ -252,34 +256,35 @@
         <label class="config-search-label">Takım ara<input id="configSearch" type="search" placeholder="Takım adı yaz…" autocomplete="off"></label>
         <div id="configStatus" class="config-loading" aria-label="Açık oyuncu verileri yükleniyor"><div class="skeleton-stack"><i class="skeleton skeleton-row"></i></div></div>
         <div id="configTeamsView"><div id="configTeamsGrid" class="config-teams-grid"></div></div>
-        <div id="configPlayersView" hidden><button type="button" id="configBackTeams" class="secondary config-back">← Takımlara dön</button><h2 id="configSelectedTeam" class="config-view-title"></h2><div id="configPlayersGrid" class="config-players-grid"></div></div>
+        <div id="configPlayersView" hidden><button type="button" id="configBackTeams" class="secondary config-back">← Takımlara dön</button><h2 id="configSelectedTeam" class="config-view-title"></h2><section id="vtSquad" class="vt-roster" aria-live="polite" hidden></section><h3>HLTV · <span id="vtArchiveDate" data-no-translate></span></h3><div id="configPlayersGrid" class="config-players-grid"></div></div>
         <div id="configProfileView" hidden><button type="button" id="configBackPlayers" class="secondary config-back">← Oyunculara dön</button><div id="configProfile"></div></div>
         <div id="configFavoritesView" hidden><button type="button" id="configBackFavorites" class="secondary config-back">← Takımlara dön</button><h2 class="config-view-title">Favori CFG’lerim</h2><div id="configFavoritesGrid" class="config-players-grid"></div><p id="configFavoritesEmpty" class="notice" hidden>Henüz favori oyuncu kaydetmedin.</p></div>
-        <div class="config-directory"><div><b>Daha geniş profesyonel oyuncu katalogları</b><p>CSDB.gg, 26 Ekim 2026 tarihli dizininde 1.011 oyuncu ve 208 takım; CS Tools ise 35 takımda yaklaşık 182 pro kaydı bildiriyor. Tam kadro, güncel crosshair ve detaylı CFG için kaynak profillerini aç. Dış kataloglar Clone Lab'e aktarılmış gibi gösterilmez.</p></div><div class="config-directory-links"><a href="https://csdb.gg/pro-players/" target="_blank" rel="noopener noreferrer">CSDB.gg · 1.011 oyuncu ↗</a><a href="https://cstools.io/pros" target="_blank" rel="noopener noreferrer">CS Tools · 35 takım ↗</a></div></div>
+        <div class="config-directory"><div><b>Daha geniş profesyonel oyuncu katalogları</b><p>CSDB.gg, 26 Ekim 2026 tarihli dizininde 1.011 oyuncu ve 208 takım; CS Tools ise 35 takımda yaklaşık 182 pro kaydı bildiriyor. Tam kadro, güncel crosshair ve detaylı CFG için kaynak profillerini aç. Dış kataloglar Vantap GG'ye aktarılmış gibi gösterilmez.</p></div><div class="config-directory-links"><a href="https://csdb.gg/pro-players/" target="_blank" rel="noopener noreferrer">CSDB.gg · 1.011 oyuncu ↗</a><a href="https://cstools.io/pros" target="_blank" rel="noopener noreferrer">CS Tools · 35 takım ↗</a></div></div>
         <p class="config-source">Oyuncu ayarları yerel pro_players.json anlık görüntüsünden gelir: bazı alanlar MIT lisanslı GitHub veri tabanından, diğerleri oyuncu başına bağlantısı verilen yayımlanmış CFG kaynaklarından alınır. Fotoğraf kaynağı ve lisansı, Liquipedia API görsel bağlantısında tutulur. Bulunmayan değerler uydurulmaz. <a href="https://github.com/Guewenn/cs2-pro-sensitivity-database" target="_blank" rel="noopener noreferrer">GitHub veri kaynağı ↗</a> · <a href="https://liquipedia.net/api-terms-of-use" target="_blank" rel="noopener noreferrer">Liquipedia API kullanım koşulları ↗</a>.</p>
       </div>
     </section>  </main>
-  <div class="auth-modal" id="authModal" hidden><button class="auth-modal-backdrop" type="button" data-auth-close aria-label="Kapat"></button><section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authDialogTitle"><button class="auth-close" type="button" data-auth-close aria-label="Kapat">×</button><a class="modal-logo" href="#" aria-label="Clone Lab"><img src="/static/cl-word.svg" alt="Clone Lab"></a><div class="eyebrow">PLAYER ACCOUNT <span>// PRIVATE WORKSPACE</span></div><h2 id="authDialogTitle">Oyuna devam et.</h2><p class="modal-intro">FACEIT profilini bağla, kendi analiz alanını aç.</p><div class="auth-modal-tabs" role="tablist" aria-label="Giriş veya kayıt"><button id="authLoginTab" class="auth-modal-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="loginPanel" data-auth-mode="login">Giriş Yap</button><button id="authRegisterTab" class="auth-modal-tab" type="button" role="tab" aria-selected="false" aria-controls="registerPanel" data-auth-mode="register">Kayıt Ol</button></div><a href="/api/auth/steam" class="steam-login-btn"><svg class="steam-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.03 4.524 4.524s-2.03 4.524-4.524 4.524h-.105l-4.076 2.911c-.002.046-.006.09-.006.136 0 1.838-1.49 3.328-3.328 3.328-1.575 0-2.903-1.096-3.242-2.574L.272 15.151C1.564 20.26 6.162 24 11.979 24c6.627 0 12-5.373 12-12s-5.373-12-12-12z"/></svg><span>Steam ile Giriş Yap</span></a><div class="auth-or-divider"><span>veya kullanıcı adıyla devam et</span></div><div id="authLoggedOut"><div id="loginPanel" role="tabpanel" aria-labelledby="authLoginTab"><form id="loginForm" class="auth-form"><label for="loginUsername">Kullanıcı adı</label><input id="loginUsername" name="username" placeholder="Kullanıcı adın" minlength="3" maxlength="32" autocomplete="username" required><label for="loginPassword">Parola</label><input id="loginPassword" name="password" type="password" placeholder="Parolan" minlength="8" maxlength="128" autocomplete="current-password" required><button class="button-cta auth-submit" type="submit">Giriş Yap ↗</button></form></div><div id="registerPanel" role="tabpanel" aria-labelledby="authRegisterTab" hidden><form id="registerForm" class="auth-form"><label for="registerUsername">Kullanıcı adı</label><input id="registerUsername" name="username" placeholder="3–32 karakter" minlength="3" maxlength="32" autocomplete="username" required><label for="registerPassword">Parola</label><input id="registerPassword" name="password" type="password" placeholder="En az 8 karakter" minlength="8" maxlength="128" autocomplete="new-password" required><button class="button-cta auth-submit" type="submit">Hesap oluştur ↗</button></form><p class="auth-legal">Hesabınla kendi FACEIT profilini ve kaydettiğin tercihlerini görürsün.</p></div></div><div id="authMessage" class="account-message" role="status" aria-live="polite"></div><div class="modal-security">Güvenli oturum · parola sunucu tarafında korunur</div></section></div>
-  <footer class="app-footer">CLONE LAB kişisel analiz aracıdır; FACEIT ile bağlantılı resmî bir ürün değildir. Öneriler istatistik temelli başlangıç noktalarıdır. Maç demosu incelenmeden kesin nişan, pozisyon veya karar hatası iddia edilmez. API anahtarı yalnızca sunucu tarafında tutulmalıdır.</footer>
+  <div class="auth-modal" id="authModal" hidden><button class="auth-modal-backdrop" type="button" data-auth-close aria-label="Kapat"></button><section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authDialogTitle"><button class="auth-close" type="button" data-auth-close aria-label="Kapat">×</button><a class="modal-logo" href="#" aria-label="Vantap GG"><img src="/static/vantap.svg" alt="Vantap GG"></a><h2 id="authDialogTitle">Oyuna devam et.</h2><p class="modal-intro">FACEIT profilini bağla, kendi analiz alanını aç.</p><div class="auth-modal-tabs" role="tablist" aria-label="Giriş veya kayıt"><button id="authLoginTab" class="auth-modal-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="loginPanel" data-auth-mode="login">Giriş Yap</button><button id="authRegisterTab" class="auth-modal-tab" type="button" role="tab" aria-selected="false" aria-controls="registerPanel" data-auth-mode="register">Kayıt Ol</button></div><a href="/api/auth/steam" class="steam-login-btn"><svg class="steam-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.03 4.524 4.524s-2.03 4.524-4.524 4.524h-.105l-4.076 2.911c-.002.046-.006.09-.006.136 0 1.838-1.49 3.328-3.328 3.328-1.575 0-2.903-1.096-3.242-2.574L.272 15.151C1.564 20.26 6.162 24 11.979 24c6.627 0 12-5.373 12-12s-5.373-12-12-12z"/></svg><span>Steam ile Giriş Yap</span></a><div class="auth-or-divider"><span>veya kullanıcı adıyla devam et</span></div><div id="authLoggedOut"><div id="loginPanel" role="tabpanel" aria-labelledby="authLoginTab"><form id="loginForm" class="auth-form"><label for="loginUsername">Kullanıcı adı</label><input id="loginUsername" name="username" placeholder="Kullanıcı adın" minlength="3" maxlength="32" autocomplete="username" required><label for="loginPassword">Parola</label><input id="loginPassword" name="password" type="password" placeholder="Parolan" minlength="8" maxlength="128" autocomplete="current-password" required><button class="button-cta auth-submit" type="submit">Giriş Yap ↗</button></form></div><div id="registerPanel" role="tabpanel" aria-labelledby="authRegisterTab" hidden><form id="registerForm" class="auth-form"><label for="registerUsername">Kullanıcı adı</label><input id="registerUsername" name="username" placeholder="3–32 karakter" minlength="3" maxlength="32" autocomplete="username" required><label for="registerPassword">Parola</label><input id="registerPassword" name="password" type="password" placeholder="En az 8 karakter" minlength="8" maxlength="128" autocomplete="new-password" required><button class="button-cta auth-submit" type="submit">Hesap oluştur ↗</button></form><p class="auth-legal">Hesabınla kendi FACEIT profilini ve kaydettiğin tercihlerini görürsün.</p></div></div><div id="authMessage" class="account-message" role="status" aria-live="polite"></div><div class="modal-security">Güvenli oturum · parola sunucu tarafında korunur</div></section></div>
+  <footer class="app-footer">Vantap GG kişisel analiz aracıdır; FACEIT ile bağlantılı resmî bir ürün değildir. Öneriler istatistik temelli başlangıç noktalarıdır. Maç demosu incelenmeden kesin nişan, pozisyon veya karar hatası iddia edilmez. API anahtarı yalnızca sunucu tarafında tutulmalıdır.</footer>
 </div>
 
-<script src="/static/landing-preview.js?v=1h2r1" defer></script>
+<script src="/static/vantap.js?v=vt1" defer></script>
+<script src="/static/landing-preview.js?v=vt1" defer></script>
 <script src="/static/vendor/gsap-3.13.0/gsap.min.js" defer></script>
 <script src="/static/vendor/gsap-3.13.0/ScrollTrigger.min.js" defer></script>
 <script src="/static/vendor/lenis-1.3.32/lenis.min.js" defer></script>
-<script src="/static/lineup-catalog.js?v=4r1" defer></script>
+<script src="/static/lineup-catalog.js?v=vt1" defer></script>
 
-<script src="/static/practice-servers.js?v=1r1" defer></script>
-<script src="/static/app.js?v=lab-r2" defer></script>
-  <script src="/static/landing-motion.js?v=1h2r1" defer></script>
-<script src="/static/ui-motion.js?v=5q1r1" defer></script>
-<script src="/static/performance-model.js?v=1q1r1" defer></script><script src="/static/performance-lab.js?v=2q1r1" defer></script><script src="/static/tracking-ui.js?v=8r1" defer></script>
-<script src="/static/nade-lineups.js?v=m18q1r1" defer></script>
-<script src="/static/server-browser.js?v=3q1r1" defer></script>
-<script src="/static/training.js?v=8q1r1" defer></script><script src="/static/tactics.js?v=8q1r1" defer></script>
-<script src="/static/settings-ui.js?v=8r1" defer></script>
-<script src="/static/i18n-extra.js?v=2l1r1" defer></script>
-<script src="/static/i18n.js?v=5l1r1" defer></script>
-<script src="/static/admin-link.js?v=1r1" defer></script>
-<script src="/static/esports.js?v=1q1r1" defer></script><script src="/static/tactical-board.js?v=3r1" defer></script><script src="/static/pwa.js?v=1r1" defer></script><script src="/static/mobile.js?v=1r1" defer></script></body>
+<script src="/static/practice-servers.js?v=vt1" defer></script>
+<script src="/static/app.js?v=vt1" defer></script>
+  <script src="/static/landing-motion.js?v=vt1" defer></script>
+<script src="/static/ui-motion.js?v=vt1" defer></script>
+<script src="/static/performance-model.js?v=vt1" defer></script><script src="/static/performance-lab.js?v=vt1" defer></script><script src="/static/tracking-ui.js?v=vt1" defer></script>
+<script src="/static/nade-lineups.js?v=vt1" defer></script>
+<script src="/static/server-browser.js?v=vt1" defer></script>
+<script src="/static/training.js?v=vt1" defer></script><script src="/static/tactics.js?v=vt1" defer></script>
+<script src="/static/settings-ui.js?v=vt1" defer></script>
+<script src="/static/i18n-extra.js?v=vt1" defer></script>
+<script src="/static/i18n.js?v=vt1" defer></script>
+<script src="/static/admin-link.js?v=vt1" defer></script>
+<script src="/static/esports.js?v=vt1" defer></script><script src="/static/tactical-board.js?v=vt1" defer></script><script src="/static/pwa.js?v=vt1" defer></script><script src="/static/mobile.js?v=vt1" defer></script></body>
 </html>

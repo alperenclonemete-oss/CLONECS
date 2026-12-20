@@ -61,9 +61,9 @@
     context = gsap.context(() => {
       const distance = desktop.matches ? 18 : 10;
       if (!introduced && scrollY < 60 && !location.hash) {
-        gsap.timeline({defaults: {duration: .48, ease: 'power2.out', clearProps: 'opacity,transform'}})
+        gsap.timeline({defaults: {duration: .36, ease: 'power2.out', clearProps: 'opacity,transform'}})
           .from('#cl-hero-title', {opacity: 0, y: distance})
-          .from('.cl-preview', {opacity: 0, y: distance, duration: .55}, .09);
+          .from('.cl-preview', {opacity: 0, y: distance, duration: .43}, .09);
       }
       introduced = true;
       page.querySelectorAll('.cl-feature-card').forEach(card => {

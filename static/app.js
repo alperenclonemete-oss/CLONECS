@@ -286,17 +286,56 @@ function configSection(title,content){return content?`<h3 class="config-section-
 function configKey(value){return configImageSlug(value)}
 function teamLogoImage(teamData,alt){
   const slug=teamData.logo||configTeamImageSlug(teamData.name);
-  const remote=hltvRankingMeta.logo_urls?.[teamData.rank];
-  const nativeSize=slug==='magic'&&remote?.includes('w=50')?' style="max-width:50px;max-height:50px"':'';
-  const source=slug==='gamerlegion'?'/static/team-logos/gamerlegion.svg':slug==='aurora'?'/static/team-logos/aurora-current.svg':remote||('/static/team-logos/'+slug+'.png');
-  return '<img'+nativeSize+' src="'+esc(source)+'" alt="'+esc(alt)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
+  const local=new Set(["spirit","vitality","furia","mouz","aurora","falcons","fut","legacy","betboom","g2","navi","parivision","mibr","1win","9z","mongolz","astralis","faze","nip","nemiga","b8","liquid","heroic","magic","envy","gamerlegion","luminosity","alliance","eternalfire"]);
+  const source=slug==='gamerlegion'?'/static/team-logos/gamerlegion.svg'
+    :slug==='aurora'?'/static/team-logos/aurora-current.svg'
+    :local.has(slug)?'/static/team-logos/'+slug+'.png':hltvRankingMeta.logo_urls?.[teamData.rank];
+  if(!source)return '';
+  return '<img src="'+esc(source)+'" data-club="'+esc(slug)+'" alt="'+esc(alt)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
 }
 function renderConfigTeams(){
   const query=$('configSearch').value.trim().toLocaleLowerCase('tr'); const teams=hltvTeams.filter(team=>!query||team.name.toLocaleLowerCase('tr').includes(query)||team.players.some(name=>name.toLocaleLowerCase('tr').includes(query)));
   const teamCards=teams.map(team=>`<button type="button" class="config-team-card" data-config-team="${esc(team.name)}"><span class="config-team-logo">${teamLogoImage(team,team.name+' takım logosu')}</span><b><i>#${team.rank}</i> ${esc(team.name)}</b></button>`).join('');
   $('configTeamsGrid').innerHTML=teamCards||'<div class="config-missing">Bu aramayla eşleşen takım yok.</div>';
-}function openConfigTeam(team){
+}// Match by provider team id, never by position in the historical ranking.
+const squadIds=Object.freeze({"Spirit": 124523, "Vitality": 3455, "FURIA": 124530, "MOUZ": 3240, "Aurora": 131505, "Falcons": 130564, "FUT": 136955, "Legacy": 133708, "BetBoom": 133458, "G2": 3210, "Natus Vincere": 3216, "PARIVISION": 133719, "MIBR": 3250, "1win": 126944, "9z": 126709, "The MongolZ": 3272, "Astralis": 3209, "FaZe": 3212, "Ninjas in Pyjamas": 3218, "Nemiga": 124522, "B8": 129381, "Liquid": 3213, "HEROIC": 3246, "magic": 137739, "Envy": 3222, "GamerLegion": 125847, "Luminosity": 3228, "Alliance": 133725, "Eternal Fire": 129413});
+let squadRequest;
+async function showSquad(team){
+ const box=$('vtSquad'),id=squadIds[team.name];
+ squadRequest?.abort();
+ box.hidden=!Number.isInteger(id);
+ if(box.hidden)return;
+ const request=squadRequest=new AbortController();
+ box.innerHTML='<div class="skeleton skeleton-row" role="status" aria-label="Kadro yükleniyor…"></div>';
+ try{
+   const response=await api('/api/esports/team/'+id,{signal:AbortSignal.any([request.signal,AbortSignal.timeout(13000)])});
+   if(request.signal.aborted)return;
+   const club=response?.data;
+   if(club?.id!==id||club.current_videogame?.slug!=='cs-go'||!Array.isArray(club.players))throw Error();
+   const players=club.players.filter(p=>p.active===true&&typeof p.name==='string'&&p.name.trim());
+   if(!players.length)throw Error();
+   const stamp=response.updated_at?new Date(response.updated_at*1000).toLocaleString(document.documentElement.lang):'';
+   const chips=players.map(p=>{
+     const picture=typeof p.image_url==='string'&&/^https:\/\/cdn-api\.pandascore\.co\//i.test(p.image_url)?p.image_url:'';
+     const name=p.name.trim();
+     const photo=picture||playerPhotoEntry(name,team.rank)?.file;
+     return '<button type="button" data-no-translate data-squad-player="'+esc(name)+'">'+(photo?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(photo)+'" alt="" onerror="this.remove()">':'')+esc(name)+'</button>';
+   }).join('');
+   box.innerHTML='<header><b data-no-translate>PandaScore · '+esc(club.name)+'</b><small data-no-translate>'+esc(stamp)+'</small></header>'+
+     (response.stale||response.status!=='ok'?'<p>Güncelleme başarısız</p>':'')+
+     '<div class="vt-roster-list">'+chips+'</div><p>Aktif işaretlenen oyuncular. Maçın ilk beşi değişebilir.</p>';
+   box.onclick=e=>{
+     const card=e.target.closest('[data-squad-player]');
+     if(card)renderTop30Player(card.dataset.squadPlayer,team.name);
+   };
+ }catch{
+   if(!request.signal.aborted)box.innerHTML='<b>PandaScore</b><p>Kadro alınamadı.</p>';
+ }
+}
+function openConfigTeam(team){
   const teamData=hltvTeams.find(item=>item.name===team);if(!teamData)return;const players=teamData.players;
+  showSquad(teamData);
+  $('vtArchiveDate').textContent=hltvRankingMeta.ranking_date||'';
   $('configSelectedTeam').textContent=`#${teamData.rank} ${team}`; $('configPlayersGrid').innerHTML=players.map(name=>{const initials=String(name||'?').slice(0,2).toUpperCase();const photo=playerPhotoUrl(name,teamData.rank);return `<button type="button" class="config-player-card" data-config-player="${esc(name)}"><span class="config-player-photo"><span>${esc(initials)}</span><img src="${esc(photo)}" alt="${esc(name)} profil fotoğrafı" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='${esc(playerPhotoFallbackUrl(name))}'}else{this.remove()}"></span><b>${esc(name)}</b><small>${esc(proConfigItems.find(item=>configKey(item.name)===configKey(name))?.role||'Oyuncu')}</small></button>`}).join('');
   $('configTeamsView').hidden=true;$('configProfileView').hidden=true;$('configPlayersView').hidden=false;
 }
@@ -473,7 +512,7 @@ async function setAccountState(data,openSavedProfile=false){
   $('profileMenuSteam').textContent=data.steam_id?`Steam · ${data.steam_persona_name||data.steam_id}`:'';
   $('profileMenuFaceit').textContent=data.faceit_nickname?`FACEIT · ${data.faceit_nickname}`:'';
   $('profileWidgetName').textContent=data.steam_persona_name||data.faceit_nickname||data.username||'';
-  $('profileWidgetInitials').textContent=String(data.username||'CL').slice(0,2).toUpperCase();
+  $('profileWidgetInitials').textContent=String(data.username||'VG').slice(0,2).toUpperCase();
   if(newSession||prior.steam_id!==data.steam_id||prior.faceit_nickname!==data.faceit_nickname)setProfileAvatar(data.steam_avatar_url);
   $('savedFaceitNickname').value=data.faceit_nickname||'';
   $('faceitEmpty').hidden=Boolean(data.faceit_nickname);
@@ -488,8 +527,8 @@ async function setAccountState(data,openSavedProfile=false){
   steamForm.elements.username.required=Boolean(data.steam_only_login);
   steamForm.elements.username.disabled=!data.steam_only_login;
   steamForm.elements.password.autocomplete=data.steam_only_login?'new-password':'current-password';
-  $('steamPasswordLabel').textContent=data.steam_only_login?'Yeni Clone Lab parolan':'Clone Lab parolan';
-  $('steamDisconnectCopy').textContent=data.steam_only_login?'Önce Clone Lab giriş bilgilerini belirle. Böylece Steam bağlantısını kaldırdıktan sonra hesabına erişebilirsin.':'Parolanı doğrula. Steam maç takibi de durdurulacak.';
+  $('steamPasswordLabel').textContent=data.steam_only_login?'Yeni Vantap GG parolan':'Vantap GG parolan';
+  $('steamDisconnectCopy').textContent=data.steam_only_login?'Önce Vantap GG giriş bilgilerini belirle. Böylece Steam bağlantısını kaldırdıktan sonra hesabına erişebilirsin.':'Parolanı doğrula. Steam maç takibi de durdurulacak.';
   const persistenceNote=$('accountPersistenceNote');
   persistenceNote.hidden=Boolean(data.persistent_storage);
   persistenceNote.textContent=data.persistent_storage?'':'Sunucuda kalıcı depolama etkin değil. Hesap değişiklikleri yeniden başlatmada kaybolabilir.';
@@ -511,7 +550,7 @@ async function restoreAccount(){
       if(steamResult==='linked'){await selectMainTab('settings');accountMessage('Steam hesabı bağlandı.','success');}
       history.replaceState({},'',location.pathname+location.hash);
     }else if(steamResult==='error'){
-      const messages={state:'Steam giriş doğrulaması başarısız oldu. Lütfen tekrar dene.',expired:'Steam giriş isteğinin süresi doldu. Tekrar dene.',cancelled:'Steam girişi iptal edildi.',setup:'Steam girişi için sunucu adresi yapılandırılmamış.',return:'Steam dönüş adresi doğrulanamadı.',identity:'Steam hesabı doğrulanamadı.',verify:'Steam doğrulama sunucusuna erişilemedi.',already_linked:'Bu Steam hesabı başka bir Clone Lab hesabına bağlı.'};
+      const messages={state:'Steam giriş doğrulaması başarısız oldu. Lütfen tekrar dene.',expired:'Steam giriş isteğinin süresi doldu. Tekrar dene.',cancelled:'Steam girişi iptal edildi.',setup:'Steam girişi için sunucu adresi yapılandırılmamış.',return:'Steam dönüş adresi doğrulanamadı.',identity:'Steam hesabı doğrulanamadı.',verify:'Steam doğrulama sunucusuna erişilemedi.',already_linked:'Bu Steam hesabı başka bir Vantap GG hesabına bağlı.'};
       if(data.authenticated)await selectMainTab('settings');else openAuthModal('login');accountMessage(messages[reason]||'Steam ile giriş tamamlanamadı. Tekrar dene.','error');history.replaceState({},'',location.pathname+location.hash);
     }
   }catch(e){accountMessage('Hesap bilgisi alınamadı: '+e.message,'error');}

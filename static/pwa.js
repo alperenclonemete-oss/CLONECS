@@ -4,6 +4,6 @@
  document.getElementById('settingsContent').append(button,hint);
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e});
  button.onclick=async()=>{if(pending){await pending.prompt();await pending.userChoice;pending=null}else{hint.hidden=false;hint.textContent='iPhone/iPad: Safari → Paylaş → Ana Ekrana Ekle. Android/masaüstü: tarayıcı menüsündeki Uygulamayı yükle veya Ana ekrana ekle seçeneğini kullan. Seçenek görünmüyorsa desteklenen tarayıcıda HTTPS üzerinden aç.'}};
- window.addEventListener('appinstalled',()=>{button.hidden=true;hint.hidden=false;hint.textContent='CLONE LAB yüklendi.'});
+ window.addEventListener('appinstalled',()=>{button.hidden=true;hint.hidden=false;hint.textContent='Vantap GG yüklendi.'});
  if(matchMedia('(display-mode: standalone)').matches)button.hidden=true;
 })();

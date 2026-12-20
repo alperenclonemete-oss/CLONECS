@@ -104,7 +104,7 @@ async def save_draft(item_id: str, item: Edit, request: Request):
         if not videos:
             raise HTTPException(400, 'Video bulunamadı.')
     data = item.model_dump(by_alias=True)
-    data.update(author='CLONE LAB', source='CLONE LAB', coordinateSpace='manual')
+    data.update(author='Vantap GG', source='Vantap GG', coordinateSpace='manual')
     await asyncio.to_thread(query, 'INSERT INTO lineup_edits(id,draft) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET draft=excluded.draft', (item_id,json.dumps(data)))
     return {'saved': True}
 

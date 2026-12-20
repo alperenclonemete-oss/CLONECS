@@ -92,7 +92,7 @@
   function render(reset=false){
     const visible=plans.filter(plan=>(filter==='all'||plan.map===filter)&&(side==='all'||plan.side===side));
     if(!visible.includes(selected)&&visible.length){selected=visible[0];reset=true}
-    cards.innerHTML=visible.map(plan=>'<button type="button" class="tactic-card" data-plan="'+plan.id+'" aria-pressed="'+(plan===selected)+'"><span>'+esc(catalog.maps[plan.map])+' · '+plan.side+'</span><b>'+esc(plan.title)+'</b><small>'+esc(plan.team||'Clone Lab provası')+'</small></button>').join('')||
+    cards.innerHTML=visible.map(plan=>'<button type="button" class="tactic-card" data-plan="'+plan.id+'" aria-pressed="'+(plan===selected)+'"><span>'+esc(catalog.maps[plan.map])+' · '+plan.side+'</span><b>'+esc(plan.title)+'</b><small>'+esc(plan.team||'Vantap GG provası')+'</small></button>').join('')||
       '<p class="workspace-empty">Bu seçimde taktik bulunamadı. Başka bir harita veya taraf seç.</p>';
     reading.hidden=!visible.length;
     if(!visible.length)return;

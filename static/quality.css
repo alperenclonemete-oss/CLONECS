@@ -1,10 +1,10 @@
 /* Dashboard controls use the existing CS palette. */
 :root {
-  --cl-ink: #f6f3ef;
-  --cl-sub: #c9c3be;
+  --cl-ink: #f2f0e9;
+  --cl-sub: #ccdef7;
   --cl-rule: #46423e;
   --cl-surface: #19191b;
-  --cl-action: #ff792e;
+  --cl-action: #78a9d9;
   --cl-black: #14110f;
 }
 :is(.server-heading,.performance-heading,.workspace-heading,.esports-heading) :is(h1,h2){text-wrap:balance}

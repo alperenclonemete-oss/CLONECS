@@ -23,11 +23,11 @@
   };
   const open=s=>Number.isInteger(s.players)&&s.players>=0&&s.players<s.capacity;
   const link=a=>'<a class="button-cta" href="steam://connect/'+esc(a)+'">Steam’de aç</a><button type="button" class="secondary" data-connect-copy="'+esc(a)+'">Komutu kopyala</button>';
-  const cityLabel=c=>/^[a-z]+-[a-z]+$/.test(c)?c.toUpperCase()+' · PRACC':c;
+  const cityLabel=c=>/^[a-z]+-[a-z]+$/.test(c)?c.toUpperCase() :c;
   const timers=new WeakMap();
   const eu=s=>s.city?.startsWith('eu-')||['DE','GB','NL','FR','SE','FI','PL','TR','ES'].includes(s.country);
   function row(s){
-    return '<article><div><strong data-no-translate>'+esc(cityLabel(s.city)||s.country||'—')+' · '+esc(s.mode.replace(/_/g," ").replace(/^dm\b/i,"DM"))+'</strong><small data-no-translate>'+esc(s.provider)+' / '+esc(s.map?.replace(/^de_/,'').replace(/^./,c=>c.toUpperCase())||'—')+' · '+(s.players??'—')+' / '+(s.capacity??'—')+'</small><code>'+esc(s.address)+'</code></div><div>'+link(s.address)+'</div></article>';
+    return '<article><div><strong data-no-translate>'+esc(cityLabel(s.city)||s.country||'—')+' · '+esc(s.mode.replace(/^dm\b/i,'DM').replace('single_all_weapons','All Weapons').replace('multi_pmr','Multi PMR').replace(/_/g,' '))+'</strong><small data-no-translate>'+esc(s.provider)+' / '+esc(s.map?.replace(/^de_/,'').replace(/^./,c=>c.toUpperCase())||'—')+' · '+(s.players??'—')+' / '+(s.capacity??'—')+'</small><code>'+esc(s.address)+'</code></div><div>'+link(s.address)+'</div></article>';
   }
   async function picks(box,mode,map,city,refresh=false){
     clearTimeout(timers.get(box));
@@ -46,13 +46,16 @@
       const choices=pool.filter(s=>!city?.value||city.value===s.city);
       const same=map?choices.filter(s=>String(s.map).toLowerCase().replace(/^de_/,'')===map):[];
       const mine=data.cloneWarmup;
-      const dedicated=map&&valid(mine?.address)?'<div class="own-server"><b>CLONE LAB / Warmup</b> '+('<code>'+esc(mine.address)+'</code><small>Güncelliği doğrulanamadı</small>'+link(mine.address))+'</div>':'';
+      const dedicated=map&&valid(mine?.address)?'<div class="own-server"><b>Vantap GG / Warmup</b> '+('<code>'+esc(mine.address)+'</code><small>Güncelliği doğrulanamadı</small>'+link(mine.address))+'</div>':'';
       const matches=same.length?same:choices;
       const favorEU=!city?.value&&Intl.DateTimeFormat().resolvedOptions().timeZone?.startsWith('Europe/');
       const options=matches.sort((a,b)=>(favorEU?Number(eu(b))-Number(eu(a)):0)||b.players-a.players);
       const message=mode==='Xplay'&&!options.length?'<a href="https://xplay.gg/servers" target="_blank" rel="noopener noreferrer">XPLAY.GG · Resmî liste ↗</a>':'';
+      const visible=map&&options.length>1
+        ? row(options[0])+'<details><summary>Sunucular <span data-no-translate>+ '+Math.min(2,options.length-1)+'</span></summary>'+options.slice(1,3).map(row).join('')+'</details>'
+        : options.slice(0,3).map(row).join('');
       box.innerHTML=dedicated+(map&&options.length?'<p>DM · '+(same.length?'Seçilen harita':'Bu haritada boş DM bulunamadı. Diğer haritalar')+'</p>':'')+
-        (options.length?options.slice(0,3).map(row).join(''):'<p>Güncel ve boş yeri olan sunucu bulunamadı.</p>'+message)+
+        (options.length?visible:'<p>Güncel ve boş yeri olan sunucu bulunamadı.</p>'+message)+
         '<small>Bağlanmak için Steam’in kurulu olması gerekir.</small>';
       timers.set(box,setTimeout(()=>{
         if(box.isConnected&&box.dataset.run===run)box.innerHTML='<button class="secondary" data-reload-picks>Listeyi yenile</button>';

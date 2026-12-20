@@ -29,7 +29,7 @@
   function calendar(matchId,date,name){
     const utc=d=>d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
     const clean=name.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/([\\,;])/g,'\\$1');
-    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Clone Lab//CS2//TR','BEGIN:VEVENT',
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Vantap GG//CS2//TR','BEGIN:VEVENT',
       'UID:match-'+matchId+'@clone-lab','DTSTAMP:'+utc(new Date()),'DTSTART:'+utc(date),
       'SUMMARY:CS2 '+clean,'END:VEVENT','END:VCALENDAR'];
     const enc=new TextEncoder();
@@ -44,7 +44,7 @@
     }).join('\r\n')+'\r\n';
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
-    a.download='clone-lab-'+matchId+'.ics';a.click();
+    a.download='vantap-gg-'+matchId+'.ics';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   }
   host.innerHTML=`<section class="esports-shell"><header class="esports-heading"><div><div class="eyebrow">COUNTER-STRIKE / MATCH CENTER</div><h1>E-spor <span class="accent">merkezi</span></h1><p>Maçları takip et. Takımları tanı. Turnuvanın yolunu gör.</p></div><button data-refresh class="secondary">Yenile</button></header><nav class="esports-nav" aria-label="E-spor bölümleri">${[['running','Devam eden'],['upcoming','Takvim'],['past','Sonuçlar'],['tournaments','Turnuvalar']].map(([k,n])=>`<button data-view="${k}" aria-pressed="${k===view}">${n}</button>`).join('')}</nav><div class="esports-tools"><label>Bu sayfada ara<input data-search type="search" placeholder="Takım veya turnuva"></label><label data-phase-label hidden>Turnuva dönemi<select data-phase><option value="running">Devam eden</option><option value="upcoming">Yaklaşan</option><option value="past">Tamamlanan</option></select></label><label>Saat dilimi<select data-zone><option value="" data-no-translate>${E(Intl.DateTimeFormat().resolvedOptions().timeZone||'Local')}</option><option value="UTC">UTC</option></select></label></div><div class="match-prefs"><label><input type="checkbox" data-hide> Skorları gizle</label><label><input type="checkbox" data-followed> Bu sayfadaki favori takımlarım</label><button data-clear-filters class="secondary">Filtreleri temizle</button></div><p data-status role="status" aria-live="polite"></p><div data-content></div><nav data-pages class="esports-pages" aria-label="E-spor sayfaları"><button data-prev class="secondary">Önceki</button><span data-page></span><button data-next class="secondary">Sonraki</button></nav><p class="esports-footnote">Veri kaynağı: <a href="https://www.pandascore.co/" target="_blank" rel="noopener">PandaScore</a>. Devam eden maç listesi anlık round yayını değildir. Kapsam ve güncellenme sıklığı sağlayıcı planına bağlıdır. HLTV ile bağlantılı bir ürün değildir.</p></section>`;

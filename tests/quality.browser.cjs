@@ -132,6 +132,15 @@ async function run(browser,mode){
   await act('[data-pause]');await shot('training');
   await act('[data-clock-stop]');await p.fill('#practiceNote','Test');await act('#practiceSaveNote');
   await tab('configs');
+  const badges=await p.locator('#configTeamsGrid .config-team-logo img').evaluateAll(async imgs=>{
+    await Promise.all(imgs.map(i=>{i.loading='eager';return i.decode()}));
+    return imgs.map(i=>{
+      const card=i.closest('button').getBoundingClientRect(),box=i.parentElement.getBoundingClientRect(),r=i.getBoundingClientRect();
+      return [Math.abs(card.x+card.width/2-r.x-r.width/2),Math.abs(box.y+box.height/2-r.y-r.height/2)];
+    });
+  });
+  assert.equal(badges.length,await p.locator('#configTeamsGrid [data-config-team]').count());
+  assert(badges.length>0&&badges.flat().every(v=>v<1),'Pro Settings team badges must be centered');
   await p.evaluate(()=>{const team=hltvTeams.find(t=>t.players.some(v=>v.toLowerCase()==='donk'));renderConfigPlayer('donk',team.name)});
   const values=await p.locator('.config-metric b').allTextContents();
   for(const v of ['800','1.25','1000'])assert(values.includes(v),JSON.stringify(values.slice(0,5)));

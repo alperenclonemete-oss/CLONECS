@@ -12,12 +12,12 @@
   --cl-home-ink:#f8f6f3;
   --cl-home-muted:#bebdc0;
   --cl-home-sub:#a7a8ae;
-  --cl-home-accent:#ff702c;
+  --cl-home-accent:#78a9d9;
   --cl-home-line:#303135;
   --cl-home-black:#0b0c0e;
   --cl-home-surface:#121316;
   --cl-home-hi:#1b1d21;
-  --cl-home-focus:#ffc191;
+  --cl-home-focus:#ccdef7;
   --cl-home-title:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
   --cl-home-width:1280px;
   --cl-home-gutter:clamp(20px,5.5vw,92px);
@@ -30,7 +30,7 @@
   --cl-home-score-mask:linear-gradient(90deg,var(--cl-home-surface),rgba(18,19,22,.78) 32%,rgba(18,19,22,.09) 78%);
   --cl-home-smoke-mask:linear-gradient(90deg,rgba(10,11,14,.92),rgba(10,11,14,.8) 60%,rgba(10,11,14,.64));
   --cl-home-panel:rgba(16,17,20,.97);
-  --cl-home-soft:rgba(255,112,44,.06);
+  --cl-home-soft:rgba(120,169,217,.06);
 }
 body:has(#landingPage:not([hidden])) {
   overflow-x:clip;

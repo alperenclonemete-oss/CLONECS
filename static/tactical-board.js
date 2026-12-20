@@ -74,7 +74,7 @@
    overlay.innerHTML=entities.map((name,i)=>{
      const pts=visiblePaths()[name];
      if(!pts?.length)return '';
-     const color=i<5?'#9fcfff':i===5?'#b9c4d0':i===6?'#ffe072':'#ff5e55';
+     const color=i<5?'#9fcfff':i===5?'#b9c4d0':i===6?'#a6c7f0':'#ff5e55';
      return `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="7" stroke-linejoin="round" stroke-dasharray="${i<5?'0':'12 9'}"/> ${sample()?pts.map((p,j)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(j===pts.length-1?16:9)+'" stroke="#12161e" stroke-width="4" fill="#bba9f1"/>').join(''):''}<g data-marker="${name}"><circle r="23" fill="#111" stroke="${color}" stroke-width="4"/><text text-anchor="middle" dy="7" fill="${color}" font-size="19" font-weight="bold">${i<5?name:i===5?'S':i===6?'F':'M'}</text></g>`;
    }).join('');
    markers=[...overlay.querySelectorAll('[data-marker]')];

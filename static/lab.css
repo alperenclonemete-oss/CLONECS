@@ -61,7 +61,7 @@ body .auth-dialog .auth-close::before,body .auth-dialog .auth-close::after{posit
 body .auth-dialog .auth-close::after{transform:rotate(-45deg)}
 body .auth-dialog .auth-close:hover{border-color:var(--accent);background:#3a4554;transform:none}
 body .modal-logo img{width:160px;mix-blend-mode:normal}
-body #portalWatermark{background-image:url('/static/cl-mark.svg');opacity:.035}
+body #portalWatermark{background-image:url('/static/vantap-mark.svg');opacity:.035}
 body :is(.card,.exercise-card,.tactic-card,.server-card,.config-team-card,.config-player-card,.settings-section,.performance-lab,.esports-card,.exercise-card,.practice-supplement,.tactic-detail,.steam-history-note,.server-providers article,.cl-tool,.lab-coach){background:var(--panel);border:1px solid var(--line);border-radius:20px;min-width:0}
 body .tab-panel{color:var(--text)}
 body .tab-panel :is(h1,h2,h3,h4,summary){color:var(--text);letter-spacing:-.015em}
