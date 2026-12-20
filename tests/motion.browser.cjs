@@ -213,6 +213,16 @@ async function open(browser, mode) {
         await q.locator('#preview-tab-lineup').tap();
         await q.locator('#window-guide summary').tap();
         assert(await q.locator('#window-guide p').first().isVisible());
+        await q.locator('[data-explore=training]').tap();
+        await q.waitForTimeout(750);
+        await q.evaluate(()=>document.getElementById('lineupFeature').scrollIntoView({block:'center',behavior:'instant'}));
+        await q.waitForTimeout(260);
+        const midway=await q.evaluate(()=>Number(gsap.getProperty('#lineupProgress','scaleX')));
+        assert(midway>.05&&midway<.94,'touch after expanding tools '+midway);
+        await q.locator('#skipThrow').tap();
+        await q.locator('#playThrow').tap();
+        await q.waitForTimeout(340);
+        assert(Math.abs(await q.evaluate(()=>document.getElementById('lineupFeature').getBoundingClientRect().top-innerHeight*.20))<5);
         await q.locator('#skipThrow').tap();
         assert(await q.locator('#lineupGuidePanel a').isVisible());
         assert.equal(await q.locator('#try-routine').count(),0);

@@ -781,23 +781,41 @@ function mountLineupMotion(signal){
     const lazyArt=ScrollTrigger.create({trigger:section,start:'top 148%',once:true,onEnter:loadArt});
     section.classList.add('scrub-ready');
     let held=false, last=false;
-    const track=ScrollTrigger.create({trigger:section,start:'top 20%',end:'bottom 84%',invalidateOnRefresh:true,
-      onUpdate(self){
-        if(held&&self.progress>0.02)return;
-        held=false;
-        const progress=Math.min(1,self.progress/0.94);
-        if(progress>0)loadArt();
-        lineupTimeline.progress(progress).pause();
-        if(last!== (progress===1)){last=progress===1;state(last)}
-      }});
+    // Native disclosures and font swaps move the scene during touch scrolling.
+    // Sample its real viewport position once per frame, including reverse scroll.
+    let resizeFrame=0, upstream;
+    function scrub(){
+      resizeFrame=0;
+      const rect=section.getBoundingClientRect();
+      const travel=Math.max(1,rect.height-innerHeight*.64);
+      const progress=Math.max(0,Math.min(1,(innerHeight*.20-rect.top)/(travel*.94)));
+      if(held&&progress>.02)return;
+      held=false;
+      if(progress>0)loadArt();
+      if(lineupTimeline.progress()!==progress)lineupTimeline.progress(progress).pause();
+      if(last!==(progress===1)){last=progress===1;state(last)}
+    }
+    const remeasure=()=>{
+      if(!resizeFrame)resizeFrame=requestAnimationFrame(scrub);
+    };
+    window.addEventListener('scroll',remeasure,{signal,passive:true});
+    window.addEventListener('resize',remeasure,{signal,passive:true});
+    remeasure();
+    if('ResizeObserver' in window){
+      upstream=new ResizeObserver(remeasure);
+      upstream.observe($('guestWelcome'));
+      upstream.observe($('features'));
+    }
     skip.addEventListener('click',()=>{held=true;last=true;finish()},{signal});
     play.addEventListener('click',()=>{
       held=false;last=false;
-      window.scrollTo({top:Math.ceil(track.start),behavior:'instant'});
+      const start=scrollY+section.getBoundingClientRect().top-innerHeight*.20;
+      window.scrollTo({top:Math.floor(start),behavior:'instant'});
       lineupTimeline.pause(0);setProgress(0);state(false);syncGrenade();
     },{signal});
     signal.addEventListener('abort',()=>{
-      section.classList.remove('scrub-ready');track.kill();lazyArt.kill();palm.remove();controls.hidden=true;
+      upstream?.disconnect();cancelAnimationFrame(resizeFrame);
+      section.classList.remove('scrub-ready');lazyArt.kill();palm.remove();controls.hidden=true;
       lineupResult.inert=false;
       lineupResult.classList.remove('guide-ready');
       $('lineupProgress').style.removeProperty('transform');
