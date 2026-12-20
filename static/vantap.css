@@ -343,3 +343,144 @@ body .vt-alt-guide a{color:#a4ccff}
   body .tab-panel .performance-kpis article small{font-size:13px;font-weight:700;color:#f2f0e9}
   body .tab-panel .performance-kpis article span{grid-column:1;line-height:1.4}
 }
+
+/* Public showcase: artwork and demo share the fold. */
+#landingPage #guestWelcome{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(40px,6vh,76px);padding-block:clamp(60px,9vh,136px) 44px}
+#landingPage #guestWelcome::before{content:none}
+#landingPage #guestWelcome .vt-sky{inset:0 calc(50% - 50vw);mask-image:none;display:block;background:radial-gradient(ellipse 56% 90% at 70% 3%,#263758,#15171b)}
+#landingPage #guestWelcome .vt-sky:before{content:none}
+#landingPage #guestWelcome .vt-sky img{position:absolute;top:0;right:0;width:max(74vw,940px);height:clamp(660px,85vh,810px);object-fit:cover;object-position:50% 34%;mask-image:linear-gradient(90deg,transparent,#000 46%),linear-gradient(#000 56%,transparent 98%);mask-composite:intersect}
+#landingPage #guestWelcome .vt-sky:after{background:linear-gradient(to top,#15171b 2%,#15171bcb 19%,transparent 65%),linear-gradient(90deg,#15171b 0%,#15171b6b 40%,transparent 68%);opacity:1}
+#landingPage #guestWelcome .cl-hero-copy{width:60%;margin:0}
+#landingPage #guestWelcome h1{font:800 clamp(52px,5.5vw,86px)/1.03 var(--vt-type);letter-spacing:-.055em}
+#landingPage #guestWelcome .cl-hero-lead{max-width:460px;color:#e0e6f0;line-height:1.55}
+#landingPage #guestWelcome .cl-kicker{color:#aed7ff;font-weight:800;letter-spacing:.19em}
+#landingPage #cl-product{position:relative;width:100%;max-width:none;padding:18px 22px;background:linear-gradient(118deg,#252b36ed,#181d28e8);border:1px solid #acc9fb38;box-shadow:0 24px 60px -22px #03061388,inset 0 1px #ffffff14;backdrop-filter:blur(18px)}
+#landingPage #cl-product .cl-preview-tabs{width:fit-content;max-width:78%;padding:0;background:none;margin:0 0 16px;gap:6px}
+#landingPage #cl-product .cl-preview-tabs button{flex:0 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 18px;font-size:15px;min-height:42px;transition:background .2s ease,color .2s ease}
+#landingPage #cl-product .cl-preview-tabs button:hover{background:#ffffff0e;color:#fff}
+#landingPage #cl-product .cl-preview-tabs button[aria-selected=true]{background:#a1d0ff20;color:#b9deff;box-shadow:inset 0 0 0 1px #9acbff48}
+#landingPage #cl-product .cl-sample{top:25px;right:28px;color:#d1c7f7;border-color:#c6aff84a;background:#a88cf21a;font-size:12px;font-weight:700}
+#landingPage #cl-product .cl-preview-panel[hidden]{display:none!important}
+#landingPage #cl-product .cl-preview-panels{overflow:visible}
+#landingPage #cl-product .cl-preview-panel{min-height:146px;align-items:center;gap:20px}
+#landingPage #cl-product #preview-faceit{display:grid;grid-template-columns:26% 1fr 35%}
+#landingPage #cl-product .cl-score{border-radius:var(--vt-inner);corner-shape:squircle;width:100%;padding:17px 22px;min-height:140px;background-image:linear-gradient(90deg,#0b1221ef,#0c1525a3 48%,#15171b14),url('/static/map-scenes/de_mirage.webp')}
+#landingPage #cl-product .cl-score h2{font-size:46px;direction:ltr}
+#landingPage #cl-product .cl-preview-metrics div{display:flex;flex-direction:column;justify-content:center;gap:7px}
+#landingPage #cl-product .cl-preview-metrics dt{color:#c4cfde;font-size:14px}
+#landingPage #cl-product .cl-preview-metrics dd{font-size:clamp(24px,2.45vw,38px);margin:0}
+#landingPage #cl-product .cl-preview-trend{padding:8px 16px 4px;min-width:0;margin:0}
+#landingPage #cl-product .cl-preview-trend figcaption{display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:14px;font-weight:700;color:#d4dfec;margin-bottom:12px}
+#landingPage #cl-product .cl-preview-trend figcaption span{display:inline}
+#landingPage #cl-product output{color:#b9dfff;font:800 17px var(--vt-type);font-variant-numeric:tabular-nums}
+.vt-trace{position:relative;isolation:isolate}
+.vt-trace i{position:absolute;background:#dacfff;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%}
+.vt-trace i.selected{background:#fff;box-shadow:0 0 0 5px #9acbff44,0 0 18px #429aff;width:10px;height:10px}
+.vt-trace .vt-guide{position:absolute;inset:0 auto 0 var(--at);border-left:1px dashed #a4caff99}
+#landingPage #cl-product #vt-trend{position:absolute;inset:0 -9px;z-index:1;width:calc(100% + 18px);height:100%;cursor:crosshair;opacity:0;margin:0;padding:0;touch-action:pan-y}
+.vt-trace:focus-within{outline:2px solid #a8cfff;outline-offset:8px;border-radius:5px}
+#landingPage #cl-product #preview-lineup,#landingPage #cl-product #preview-training{display:grid;grid-template-columns:26% 1fr 35%}
+#landingPage #cl-product .cl-preview-heading{padding:14px}
+#landingPage #cl-product .cl-preview-map{width:min(100%,225px);margin:auto}
+#landingPage #cl-product .quick-guide{width:100%;min-width:0}
+#landingPage #cl-product .cl-preview-exercises li{padding:12px 0}
+#landingPage #cl-product #preview-training .cl-inline-link{justify-self:center}
+#landingPage #lineupScene .vt-mirage{position:absolute;inset:0;pointer-events:none;opacity:.52;mix-blend-mode:screen;background:url('/static/radars/de_mirage_radar_psd.png') center 36%/clamp(650px,76vw,1480px) auto no-repeat,linear-gradient(#c9dfff13 1px,transparent 1px) center/48px 48px,linear-gradient(90deg,#c9dfff13 1px,transparent 1px) center/48px 48px;mask-image:radial-gradient(ellipse 65% 58% at center,#0009 12%,#000b 54%,transparent)}
+#landingPage #lineupScene{isolation:isolate}
+#landingPage #lineupScene .trajectory path{stroke:#c9b8ff;stroke-width:2.5;opacity:1}
+#landingPage #lineupScene .lineup-grenade{width:clamp(54px,6.6vw,94px);mix-blend-mode:screen}
+#landingPage .cl-final{isolation:isolate;position:relative;overflow:hidden}
+#landingPage .cl-final:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#192334 20%,#202a3b99 75%),url('/static/map-scenes/de_mirage.webp') center 56%/cover;filter:grayscale(.68);mix-blend-mode:luminosity;opacity:.56}
+@media(max-width:1050px){
+ #landingPage #cl-product .cl-preview-panel{gap:10px}
+ #landingPage #cl-product .cl-preview-trend figcaption{font-size:12px}
+ #landingPage #guestWelcome h1{font-size:clamp(42px,5.85vw,61px)}
+ #landingPage #guestWelcome .vt-sky img{right:-11%;width:91%}
+ #landingPage #guestWelcome .cl-hero-lead{max-width:350px}
+ #landingPage #guestWelcome .cl-hero-actions .cl-cta{padding-inline:16px}
+}
+@media(max-width:820px){
+ #landingPage #guestWelcome{padding-block:60px 28px;gap:36px}
+ #landingPage #guestWelcome .cl-hero-copy{width:85%}
+ #landingPage #guestWelcome .cl-hero-lead{max-width:300px}
+ #landingPage #guestWelcome .vt-sky img{height:520px;width:100%;right:-16%;mask-image:linear-gradient(90deg,transparent,#000 46%);object-position:50% 20%}
+ #landingPage #guestWelcome .vt-sky:after{background:linear-gradient(0deg,#15171b calc(100% - 520px),transparent calc(100% - 110px)),linear-gradient(90deg,#15171b 0%,#15171b99 34%,transparent 72%)}
+ #landingPage #cl-product{padding:14px}
+ #landingPage #cl-product .cl-preview-tabs button{font-size:13px;padding:8px}
+ #landingPage #cl-product .cl-sample{top:21px;right:16px}
+ #landingPage #cl-product #preview-faceit{grid-template-columns:35% 1fr}
+ #landingPage #cl-product .cl-preview-trend{grid-column:1/-1}
+ #landingPage #cl-product #preview-lineup,#landingPage #cl-product #preview-training{grid-template-columns:1fr 1fr}
+ #landingPage #cl-product .cl-preview-heading{grid-column:1/-1}
+}
+@media(max-width:600px){
+ #landingPage #guestWelcome{padding-block:148px 20px;gap:28px}
+ #landingPage #guestWelcome .vt-sky img{width:125%;right:-11%;max-width:none;height:365px;mask-image:none;object-position:45% 30%}
+ #landingPage #guestWelcome .vt-sky:after{background:linear-gradient(#15171b05 84px,#15171b9c 184px,#15171bf2 318px,#15171b 360px),linear-gradient(90deg,#15171bc9,transparent 60%)}
+ #landingPage #guestWelcome .cl-hero-copy{width:100%}
+ #landingPage #guestWelcome .cl-kicker{font-size:11px;margin-bottom:12px}
+ #landingPage #guestWelcome h1{font-size:clamp(31px,10.5vw,54px);letter-spacing:-.045em}
+ #landingPage #guestWelcome .cl-hero-lead{margin-top:16px;max-width:390px;font-size:15px}
+ #landingPage #guestWelcome .cl-hero-actions{margin-top:20px}
+ #landingPage #guestWelcome .cl-hero-actions .cl-cta{padding-inline:7px}
+ #landingPage #cl-product{padding:10px}
+ #landingPage #cl-product .cl-preview-tabs{max-width:none;width:100%;margin-bottom:10px;gap:3px}
+ #landingPage #cl-product .cl-preview-tabs button{flex:1;min-height:44px;font-size:12px;padding:6px 2px}
+ #landingPage #cl-product .cl-preview-tabs svg{display:none}
+ #landingPage #cl-product .cl-sample{top:78px;right:22px;font-size:10px;background:#141826e8;color:#e2d9ff}
+ #landingPage #cl-product .cl-preview-panels .cl-preview-panel:not([hidden]){grid-template-columns:minmax(0,1fr)!important;gap:4px}
+ #landingPage #cl-product .cl-preview-heading{padding:14px 104px 14px 8px}
+ #landingPage #cl-product .cl-preview-heading h2{font-size:18px}
+ #landingPage #cl-product .cl-preview-metrics{padding-block:14px}
+ #landingPage #cl-product .cl-preview-metrics dt{font-size:12px}
+ #landingPage #cl-product .cl-preview-trend{padding:4px 12px 8px}
+ #landingPage #cl-product .cl-score{min-height:118px;padding:12px 14px}
+ #landingPage #cl-product .cl-score h2{font-size:40px}
+ #landingPage #cl-product .cl-preview-trend svg{height:56px}
+}
+
+#landingPage #lineupStageLabel{font:800 clamp(12px,1.25vw,19px)/1.3 var(--vt-type);color:#dceaff}
+#landingPage #how-it-works ol{gap:0}
+#landingPage #how-it-works li{border:0;position:relative;grid-template-columns:1fr;gap:10px;padding:0 32px 0 0}
+#landingPage #how-it-works li:before{grid-row:auto;display:grid;place-items:center;border-radius:50%;width:50px;height:50px;background:#253041;color:#b6dafa;border:1px solid #84bffd75;margin-bottom:12px}
+#landingPage #how-it-works li:not(:last-child):after{content:'';position:absolute;inset-inline:66px 16px;top:25px;height:1px;background:repeating-linear-gradient(to right,#7585af 0 5px,transparent 5px 10px);opacity:.68}
+#landingPage #how-it-works li:last-child:before{background:#312b43;color:#d3c6ff;border-color:#c7b6ff70}
+#landingPage #how-it-works h3{font-size:clamp(20px,1.65vw,26px)}
+#landingPage #how-it-works li p{font-size:16px;line-height:1.55}
+#landingPage #try-server{background:linear-gradient(138deg,#252b34,#1b1e25);padding:clamp(14px,2vw,28px)}
+#landingPage #guestServers article{padding:16px;background:#161a21}
+#landingPage #guestServers article>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;flex-basis:250px}
+.vt-server-art{display:none}
+#guestServers .vt-server-art{display:grid;grid-row:1/4;align-self:center;position:relative;place-items:center;overflow:hidden;border-radius:13px;background:#283243;color:#9ecbf3;width:clamp(72px,6.5vw,106px);height:72px}
+#guestServers .vt-server-art img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;filter:saturate(.58)}
+#guestServers .vt-server-art meter{appearance:none;position:absolute;bottom:0;width:100%;height:4px;border:0;background:#455162}
+#guestServers .vt-server-art meter::-webkit-meter-bar{border:none;background:#455162;border-radius:0}
+#guestServers .vt-server-art meter::-webkit-meter-optimum-value{background:#9acbff}
+#guestServers .vt-server-art meter::-moz-meter-bar{background:#9acbff}
+#landingPage #guestServers article strong{font-weight:800;line-height:1.4}
+@media(max-width:760px){
+ #landingPage #how-it-works ol{grid-template-columns:1fr;gap:24px}
+ #landingPage #how-it-works li{grid-template-columns:44px minmax(0,1fr);gap:6px 14px;padding:0}
+ #landingPage #how-it-works li:before{grid-row:1/3;width:44px;height:44px}
+ #landingPage #how-it-works li:not(:last-child):after{height:auto;inset-block:53px -14px;inset-inline:22px auto;width:1px;background:repeating-linear-gradient(#7585af 0 5px,transparent 5px 10px)}
+ #landingPage #guestServers article{padding:12px}
+ #landingPage #guestServers article>div:first-child{column-gap:10px}
+ #landingPage #guestServers article>div:last-child{width:100%}
+ #landingPage #guestServers article button,#landingPage #guestServers article a{flex:1 1 94px;text-align:center;padding-inline:6px}
+}
+@media(max-width:360px){
+ #landingPage #guestServers .vt-server-art{width:46px;height:54px}
+}
+@media(min-width:601px) and (max-width:1050px){
+ #landingPage .cl-public-nav .vt-start{padding:0!important}
+ #landingPage .cl-public-nav .vt-start svg{width:20px;height:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ #landingPage #cl-product .cl-preview-tabs button{transition:none}
+}
+
+#landingPage .vt-stage{display:grid;gap:3px;min-width:0}
+#landingPage .vt-stage small{font:600 12px/1.4 var(--vt-type);color:#c8cfdb}
+#landingPage .cl-reel-controls:has(#skipThrow[hidden]) .vt-stage small{display:none}
+#landingPage .cl-reel-controls button{flex-shrink:0;max-width:46%}

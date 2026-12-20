@@ -43,6 +43,15 @@ async function open(browser, mode) {
     const hasLenis=()=>p.locator('html.lenis').count();
     assert.equal(await p.locator('.steam-login-btn').getAttribute('href'),'/api/auth/steam');
     assert.equal(await p.locator('#cl-hero-title').evaluate(el=>getComputedStyle(el).opacity),'1');
+    assert(await p.locator('.vt-sky img').evaluate(async img=>{await img.decode();return img.naturalWidth>1000}));
+    const demo=p.locator('#vt-trend');
+    await demo.press('Home');
+    assert.equal(await p.locator('.cl-preview-trend output').textContent(),'30%');
+    await demo.press('ArrowRight');
+    assert.equal(await p.locator('.cl-preview-trend output').textContent(),'39%');
+    await demo.press('End');
+    assert.equal(await p.locator('.cl-preview-trend output').textContent(),'74%');
+    assert.equal(await p.locator('.vt-trace .selected').count(),1);
     await p.locator('#preview-tab-faceit').press('ArrowRight');
     assert(await p.locator('#preview-lineup').isVisible());
     for(const action of ['login','register']){

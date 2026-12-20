@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="/static/lab.css?v=vt1">
 <link rel="preload" href="/static/vendor/manrope/latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/vendor/manrope/latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/vantap.css?v=vt2">
+<link rel="stylesheet" href="/static/vantap.css?v=vt3">
 </head>
 <body>
 <div class="wrap">
@@ -44,7 +44,7 @@
   <main>
     <div id="landingPage">
       <section id="guestWelcome" class="cl-hero cl-shell" aria-labelledby="cl-hero-title">
-        <div class="vt-sky" aria-hidden="true"></div>
+        <div class="vt-sky" aria-hidden="true"><img src="/static/vantap-operator.webp" width="1536" height="1024" alt="" fetchpriority="high"></div>
         <div class="cl-hero-copy">
           <p class="cl-kicker"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none"><circle cx="16" cy="16" r="10"/><path d="M16 2v8M16 22v8M2 16h8M22 16h8"/><circle fill="currentColor" cx="16" cy="16" r="1"/></svg> Counter-Strike 2</p>
           <h1 id="cl-hero-title">Maçını incele.<br><span>Oyuna hazır gir.</span></h1>
@@ -56,13 +56,14 @@
         </div>
 
         <section class="cl-preview" id="cl-product" aria-label="Vantap GG arayüz önizlemesi">
+          <span class="cl-sample">Örnek veriler</span>
           <div class="cl-preview-tabs" aria-label="Arayüz örnekleri">
-            <button type="button" id="preview-tab-faceit" data-preview="faceit">Maç analizi</button>
-            <button type="button" id="preview-tab-lineup" data-preview="lineup">Lineup’lar</button>
-            <button type="button" id="preview-tab-training" data-preview="training">Antrenman</button>
+            <button type="button" id="preview-tab-faceit" data-preview="faceit"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9m8 10V4m8 15v-6"/></svg>Maç analizi</button>
+            <button type="button" id="preview-tab-lineup" data-preview="lineup"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l9-9"/></svg>Lineup’lar</button>
+            <button type="button" id="preview-tab-training" data-preview="training"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14a8 8 0 1 0 16 0 8 8 0 0 0-16 0ZM12 14l3-4M10 2h4m-2 0v4m6 2 2-2"/></svg>Antrenman</button>
           </div>
           <div class="cl-preview-panels">
-            <span class="cl-sample">Örnek veriler</span>
+
             <section class="cl-preview-panel cl-preview-analysis" id="preview-faceit" aria-labelledby="preview-tab-faceit">
               <div class="cl-score">
                 <span class="cl-match-source">FACEIT / MIRAGE</span>
@@ -71,14 +72,17 @@
               </div>
               <dl class="cl-preview-metrics"><div><dt>Güncel ELO</dt><dd>1.845</dd></div><div><dt>K/D</dt><dd>1,14</dd></div><div><dt>ADR</dt><dd>82,6</dd></div></dl>
               <figure class="cl-preview-trend">
-                <figcaption>Hareketli galibiyet oranı <span>Örnek maç dizisi</span></figcaption>
-                <svg viewBox="0 0 420 96" preserveAspectRatio="none" focusable="false" aria-hidden="true">
-                  <defs><linearGradient id="cl-preview-fill" x2="0" y2="1"><stop stop-color="#78a9d9" stop-opacity=".32"/><stop offset="1" stop-color="#78a9d9" stop-opacity="0"/></linearGradient></defs>
-                  <path d="M1 16H419M1 43H419M1 70H419M1 95H419" fill="none" stroke="#3d3c43" stroke-dasharray="3 5"/>
-                  <path d="M1 70 L54 61 106 67 158 44 210 56 262 32 315 39 367 20 419 25 V96 H1Z" fill="url(#cl-preview-fill)"/>
-                  <path d="M1 70 L54 61 106 67 158 44 210 56 262 32 315 39 367 20 419 25" fill="none" stroke="#78a9d9" stroke-width="2" vector-effect="non-scaling-stroke"/>
-                  <g fill="#ccdef7"><circle cx="106" cy="67" r="3"/><circle cx="210" cy="56" r="3"/><circle cx="315" cy="39" r="3"/><circle cx="417" cy="25" r="3"/></g>
-                </svg>
+                <figcaption><span id="vt-trend-name">Hareketli galibiyet oranı</span><output for="vt-trend">74%</output></figcaption>
+                <div class="vt-trace" dir="ltr">
+                  <svg viewBox="0 0 420 100" preserveAspectRatio="none" aria-hidden="true">
+                    <defs><linearGradient id="cl-preview-fill" x2="0" y2="1"><stop stop-color="#91c7ff" stop-opacity=".44"/><stop offset="1" stop-color="#78a9d9" stop-opacity="0"/></linearGradient></defs>
+                    <path d="M0 24H420M0 55H420M0 85H420" stroke="#ffffff25" stroke-dasharray="3 5"/>
+                    <path d="M0 70 52.5 61 105 67 157.5 44 210 56 262.5 32 315 39 367.5 20 420 26 V100H0Z" fill="url(#cl-preview-fill)"/>
+                    <path d="M0 70 52.5 61 105 67 157.5 44 210 56 262.5 32 315 39 367.5 20 420 26" fill="none" stroke="#94caff" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+                  </svg>
+                  <span class="vt-guide" aria-hidden="true"></span>
+                  <input id="vt-trend" type="range" min="1" max="9" value="9" step="1" aria-labelledby="vt-trend-name">
+                </div>
               </figure>
             </section>
             <section class="cl-preview-panel cl-preview-lineup" id="preview-lineup" aria-labelledby="preview-tab-lineup" hidden>
@@ -134,8 +138,9 @@
 
       <section id="lineupFeature" class="lineup-scroll-section" aria-label="Smoke tanıtımı">
           <div class="lineup-sticky" id="lineupPinned">
-            <div class="lineup-scene" id="lineupScene" >
-              <div class="cl-reel-controls" hidden><span id="lineupStageLabel"></span><button type="button" id="skipThrow">Animasyonu atla</button><button type="button" id="playThrow" hidden>Tekrar oynat</button></div>
+            <div class="lineup-scene" id="lineupScene">
+              <div class="vt-mirage" aria-hidden="true"></div>
+              <div class="cl-reel-controls" hidden><div class="vt-stage"><span id="lineupStageLabel"></span><small>Temsili atış · Kaydırarak izle</small></div><button type="button" id="skipThrow">Animasyonu atla</button><button type="button" id="playThrow" hidden>Tekrar oynat</button></div>
               <svg class="trajectory" viewBox="0 0 1600 900" preserveAspectRatio="none" shape-rendering="geometricPrecision" aria-hidden="true"><path id="smoke-trajectory" d="M 120 756 C 420 240 980 184 1580 306 C 1380 310 1110 440 920 630 C 875 676 850 690 840 704" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"/></svg>
               <div class="lineup-copy" id="lineupCopy" aria-hidden="true">Mirage <span>/</span> Smoke</div>
               <div class="lineup-hand" aria-hidden="true"><img data-art="/static/lineup/hand.png" alt="" width="1536" height="1024" draggable="false" loading="lazy" decoding="async"></div>
@@ -267,15 +272,15 @@
   <footer class="app-footer">Vantap GG kişisel analiz aracıdır; FACEIT ile bağlantılı resmî bir ürün değildir. Öneriler istatistik temelli başlangıç noktalarıdır. Maç demosu incelenmeden kesin nişan, pozisyon veya karar hatası iddia edilmez. API anahtarı yalnızca sunucu tarafında tutulmalıdır.</footer>
 </div>
 
-<script src="/static/vantap.js?v=vt1" defer></script>
+<script src="/static/vantap.js?v=vt3" defer></script>
 <script src="/static/landing-preview.js?v=vt1" defer></script>
 <script src="/static/vendor/gsap-3.13.0/gsap.min.js" defer></script>
 <script src="/static/vendor/gsap-3.13.0/ScrollTrigger.min.js" defer></script>
 <script src="/static/vendor/lenis-1.3.32/lenis.min.js" defer></script>
 <script src="/static/lineup-catalog.js?v=vt1" defer></script>
 
-<script src="/static/practice-servers.js?v=vt1" defer></script>
-<script src="/static/app.js?v=vt2" defer></script>
+<script src="/static/practice-servers.js?v=vt3" defer></script>
+<script src="/static/app.js?v=vt3" defer></script>
   <script src="/static/landing-motion.js?v=vt1" defer></script>
 <script src="/static/ui-motion.js?v=vt1" defer></script>
 <script src="/static/performance-model.js?v=vt2" defer></script><script src="/static/performance-lab.js?v=vt2" defer></script><script src="/static/tracking-ui.js?v=vt1" defer></script>
@@ -283,7 +288,7 @@
 <script src="/static/server-browser.js?v=vt1" defer></script>
 <script src="/static/training.js?v=vt1" defer></script><script src="/static/tactics.js?v=vt1" defer></script>
 <script src="/static/settings-ui.js?v=vt1" defer></script>
-<script src="/static/i18n-extra.js?v=vt1" defer></script>
+<script src="/static/i18n-extra.js?v=vt3" defer></script>
 <script src="/static/i18n.js?v=vt1" defer></script>
 <script src="/static/admin-link.js?v=vt1" defer></script>
 <script src="/static/esports.js?v=vt1" defer></script><script src="/static/tactical-board.js?v=vt1" defer></script><script src="/static/pwa.js?v=vt1" defer></script><script src="/static/mobile.js?v=vt1" defer></script></body>

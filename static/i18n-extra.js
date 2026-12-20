@@ -1,5 +1,6 @@
 // Turkish UI source -> en, ru, de, es, fr, pt, zh, hi, ar. Keep the order in sync with i18n.js.
 window.CloneLocaleText = {
+  "Temsili atış · Kaydırarak izle": ["Illustrative throw · Scroll to play", "Пример броска · Прокрути для просмотра", "Beispielwurf · Zum Abspielen scrollen", "Lanzamiento de ejemplo · Desplázate para verlo", "Lancer illustratif · Fais défiler pour voir", "Lançamento ilustrativo · Role para assistir", "投掷示意 · 滚动播放", "उदाहरण थ्रो · देखने के लिए स्क्रॉल करें", "رمية توضيحية · مرّر للمشاهدة"],
   "Aktif işaretlenen oyuncular. Maçın ilk beşi değişebilir.": ["Players listed as active. The starting five may vary.", "Активные игроки. Стартовая пятёрка может меняться.", "Als aktiv gelistet. Die Startaufstellung kann abweichen.", "Jugadores activos. El quinteto puede variar.", "Joueurs actifs. Le cinq de départ peut varier.", "Jogadores ativos. O quinteto pode variar.", "标为活跃的选手，首发阵容可能不同。", "सक्रिय खिलाड़ी। शुरुआती पाँच बदल सकते हैं।", "اللاعبون المسجلون كنشطين. قد يختلف الخماسي الأساسي."],
   "Görsel tarifler kaynakta açılır. Bu atışları oyunda test etmedik. Radar sayısına dahil değiller.": [
     "Illustrated guides open at the source. Untested in game and excluded from radar totals.",

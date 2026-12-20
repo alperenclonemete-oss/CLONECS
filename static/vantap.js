@@ -45,3 +45,36 @@
  },{threshold:.05});
  page.querySelectorAll('.cl-steps,.cl-try,.cl-faq,.cl-final').forEach(el=>seen.observe(el));
 })();
+
+// The nine positions read the existing sample SVG, never the signed-in player's data.
+(() => {
+ const input=document.getElementById('vt-trend');
+ if(!input)return;
+ const trace=input.parentElement, label=trace.previousElementSibling.querySelector('output');
+ const line=trace.querySelector('svg>path:last-of-type');
+ const positions=line.getAttribute('d').match(/[\d.]+/g).map(Number);
+ const count=positions.length/2;
+ const points=Array.from({length:count},(_,i)=>{
+   const dot=document.createElement('i');
+   dot.style.left=positions[i*2]/420*100+'%';
+   dot.style.top=positions[i*2+1]+'%';
+   trace.append(dot);
+   return dot;
+ });
+ function show(){
+   const index=input.valueAsNumber-1;
+   const ratio=100-positions[index*2+1];
+   points.forEach((dot,i)=>dot.classList.toggle('selected',index===i));
+   trace.style.setProperty('--at',points[index].style.left);
+   label.value=ratio+'%';
+   input.setAttribute('aria-valuetext',input.value+' / '+count+', '+label.value);
+ }
+ input.addEventListener('input',show);
+ input.addEventListener('pointermove',e=>{
+   if(e.pointerType!=='mouse'||e.buttons)return;
+   const r=trace.getBoundingClientRect();
+   const next=1+Math.round((e.clientX-r.left)/r.width*(count-1));
+   if(input.valueAsNumber!==next){input.value=next;show()}
+ });
+ show();
+})();

@@ -26,8 +26,12 @@
   const cityLabel=c=>/^[a-z]+-[a-z]+$/.test(c)?c.toUpperCase() :c;
   const timers=new WeakMap();
   const eu=s=>s.city?.startsWith('eu-')||['DE','GB','NL','FR','SE','FI','PL','TR','ES'].includes(s.country);
+  const knownScenes=new Set(['ancient','anubis','cache','dust2','inferno','mirage','nuke','overpass','train','vertigo']);
   function row(s){
-    return '<article><div><strong data-no-translate>'+esc(cityLabel(s.city)||s.country||'—')+' · '+esc(s.mode.replace(/^dm\b/i,'DM').replace('single_all_weapons','All Weapons').replace('multi_pmr','Multi PMR').replace(/_/g,' '))+'</strong><small data-no-translate>'+esc(s.provider)+' / '+esc(s.map?.replace(/^de_/,'').replace(/^./,c=>c.toUpperCase())||'—')+' · '+(s.players??'—')+' / '+(s.capacity??'—')+'</small><code>'+esc(s.address)+'</code></div><div>'+link(s.address)+'</div></article>';
+    const slug=String(s.map||'').toLowerCase().replace(/^de_/,'');
+    const scene=knownScenes.has(slug)?'<img src="/static/map-scenes/de_'+slug+'.webp" loading="lazy" alt="">':'<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></svg>';
+    const fill=s.capacity>0&&Number.isFinite(s.players)?'<meter min="0" max="'+Number(s.capacity)+'" value="'+s.players+'"></meter>':'';
+    return '<article><div><span class="vt-server-art" aria-hidden="true">'+scene+fill+'</span><strong data-no-translate>'+esc(cityLabel(s.city)||s.country||'—')+' · '+esc(s.mode.replace(/^dm\b/i,'DM').replace('single_all_weapons','All Weapons').replace('multi_pmr','Multi PMR').replace(/_/g,' '))+'</strong><small data-no-translate>'+esc(s.provider)+' / '+esc(s.map?.replace(/^de_/,'').replace(/^./,c=>c.toUpperCase())||'—')+' · '+(s.players??'—')+' / '+(s.capacity??'—')+'</small><code>'+esc(s.address)+'</code></div><div>'+link(s.address)+'</div></article>';
   }
   async function picks(box,mode,map,city,refresh=false){
     clearTimeout(timers.get(box));

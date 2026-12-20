@@ -784,7 +784,7 @@ function mountLineupMotion(signal){
       lineupResult.classList.toggle('guide-ready',done);
       lineupResult.inert=!done;
       skip.hidden=done;play.hidden=!done;
-      lineupStageLabel.textContent=done?'Mirage / T':'Smoke';
+      lineupStageLabel.textContent=done?'Mirage / T':'Mirage  /  Kitchen Window';
       if(hadFocus)(done?play:skip).focus({preventScroll:true});
     }
     state(false);
