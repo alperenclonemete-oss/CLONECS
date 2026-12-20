@@ -81,8 +81,7 @@
  window.addEventListener('clone:faceit-analysis',e=>{document.getElementById('faceitPerformanceLab')?.remove();const host=document.createElement('section');host.id='faceitPerformanceLab';host.className='performance-lab';const dashboard=document.querySelector('#results .dashboard');
  const history=new Map((e.detail.history||[]).filter(m=>m.match_id).map(m=>[String(m.match_id),m]));
  const extra=m=>{
-   const score=Object.values(m?.results?.score||{});
-   return {score:score.length===2&&score.every(v=>Number.isInteger(v)&&v>=0)?score.join(' : '):null,
+   return {score:M.playerScore(m,e.detail.playerId),
      room:/^https:\/\/(?:www\.)?faceit\.com\//i.test(m?.faceit_url||'')?m.faceit_url:null};
  };
  const all=M.faceit(e.detail.items).map(row=>({...row,...extra(history.get(String(row.match_id)))}));

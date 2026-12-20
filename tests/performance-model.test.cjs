@@ -20,3 +20,14 @@ assert.equal(M.practice(sample.slice(1)),null);
 assert.equal(M.practice([...sample].reverse()),null);
 assert.equal(M.practice([...sample.slice(1),{adr:null}]),null);
 assert.equal(M.practice([...sample.slice(1),{adr:0,mode:'casual'}]),null);
+
+const teams={faction1:{team_id:'A',players:[{player_id:'a'}]},faction2:{team_id:'B',players:[{player_id:'b'}]}};
+for(const score of [{faction1:12,faction2:16},{faction2:16,faction1:12},{B:16,A:12}]){
+ const results={winner:'B',score};
+ assert.equal(M.playerScore({teams,results},'b'),'16 : 12');
+ assert.equal(M.playerScore({teams,results},'a'),'12 : 16');
+ assert.equal(M.playerScore({teams,results,won:false}),'12 : 16');
+ assert.equal(M.playerScore({teams,results}),null);
+}
+assert.equal(M.playerScore({teams,results:{score:{A:0,B:13}}},'a'),'0 : 13');
+assert.equal(M.playerScore({teams,results:{score:{A:0}}},'a'),null);

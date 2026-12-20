@@ -51,5 +51,19 @@
    return signals.sort((a,b)=>b.drop-a.drop)[0]||null;
  }
  function displayMap(v){const raw=String(v||'').trim();return ({dust2:'Dust II',dust_2:'Dust II',inferno:'Inferno',cache:'Cache',nuke:'Nuke',mirage:'Mirage',anubis:'Anubis',overpass:'Overpass',ancient:'Ancient',train:'Train',vertigo:'Vertigo',office:'Office'})[raw.replace(/^(de_|cs_)/i,'').toLowerCase()]||raw.replace(/^de_/i,'').replace(/^./,c=>c.toUpperCase())}
- const model={displayMap,practice,aligned,timestamp,stats,headshots,num,mean,steam,faceit,maps,change};if(typeof module!=='undefined')module.exports=model;else root.PerformanceModel=model;
+ // FACEIT score keys are team identifiers. JSON key order can differ across requests.
+ function playerScore(match,playerId){
+   const teams=Object.entries(match?.teams||{}),results=match?.results||{};
+   const scores=Object.entries(results.score||{});
+   if(scores.length!==2||!scores.every(([,v])=>Number.isInteger(v)&&v>=0))return null;
+   const side=id=>teams.find(([key,t])=>key===id||t?.team_id===id)?.[0]??id;
+   const mine=playerId&&teams.find(([,t])=>t?.players?.some(p=>p.player_id===playerId))?.[0];
+   let index=mine?scores.findIndex(([id])=>side(id)===mine):-1;
+   if(index<0&&typeof match?.won==='boolean'&&results.winner){
+     const win=scores.findIndex(([id])=>side(id)===side(results.winner));
+     if(win>=0)index=match.won?win:1-win;
+   }
+   return index<0?null:scores[index][1]+' : '+scores[1-index][1];
+ }
+ const model={playerScore,displayMap,practice,aligned,timestamp,stats,headshots,num,mean,steam,faceit,maps,change};if(typeof module!=='undefined')module.exports=model;else root.PerformanceModel=model;
 })(typeof window==='undefined'?{}:window);

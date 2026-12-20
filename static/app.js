@@ -110,7 +110,7 @@ function showProfile(p){
 function renderFaceitMatch(match){
   const outcome=match.won===true?'win':match.won===false?'loss':'unknown';
   const label={win:'Galibiyet',loss:'Mağlubiyet',unknown:'Sonuç bilinmiyor'}[outcome];
-  const score=Object.values(match.results?.score||{}).join(' : ');
+  const score=window.PerformanceModel.playerScore(match,activePlayerId);
   const link=match.faceit_url?'<a href="'+esc(match.faceit_url)+'" target="_blank" rel="noopener noreferrer">FACEIT’te aç ↗</a>':'';
   const detail=match.match_id?'<button type="button" class="secondary" data-match-detail="'+esc(match.match_id)+'">Maç detayı</button>':'';
   return '<article class="match faceit-match"><div class="faceit-match-info"><strong>'+esc(matchLabel(match))+'</strong><time>'+esc(fmtDate(match.finished_at))+'</time></div>'+
@@ -152,7 +152,7 @@ async function loadProfile(nickname){
     $('dashboardLoading')?.remove();
     const metrics=$('results').querySelector('.metrics');
     (metrics||$('results')).insertAdjacentHTML(metrics?'afterend':'afterbegin',buildDashboard(p,history,recentStats,entries));
-    window.dispatchEvent(new CustomEvent('clone:faceit-analysis',{detail:{items:entries,history:recentMatches}}));
+    window.dispatchEvent(new CustomEvent('clone:faceit-analysis',{detail:{items:entries,history:recentMatches,playerId:activePlayerId}}));
     if(recentStatsResult.status==='rejected')$('results').querySelector('.dashboard')?.insertAdjacentHTML('afterbegin','<p class="notice">Maç ölçümleri alınamadı. Eksik değerler hesaplanmadı.</p>');
     if(statsResult.status==='fulfilled'){
       try{
