@@ -82,7 +82,12 @@
       '<div class="tactic-phase"><p class="workspace-meta">Adım '+(phase+1)+' / '+selected.steps.length+'</p><h3>'+esc(step[0])+'</h3><p>'+esc(step[1])+'</p><p>Senin görevin: <b>'+esc(selected.roles[role])+'</b></p>'+
       '<div class="exercise-actions"><button class="secondary" type="button" data-step="-1" '+(phase===0?'disabled':'')+'>Önceki</button><button type="button" data-step="1" '+(phase===selected.steps.length-1?'disabled':'')+'>Sonraki</button></div></div>'+
       '<div class="exercise-actions"><button type="button" class="secondary" data-tactic-lineups>Bu haritanın lineupları</button><button type="button" class="workspace-text-button" data-tactic-training>Antrenmana dön</button></div>';
-    if(existing)reading.append(existing);
+    if(selected.id==='mongolz-mirage-a'&&role===1){
+      const tip=document.createElement('p');tip.className='role-call';
+      tip.textContent=['Top Mid’de ilk oyuncunun arkasında bekle. Aynı çizgide durma. Window ve Short bilgisini iste.','İlk oyuncu Connector’a dönerken aynı açıyı görecek kadar yaklaş. Temas çağrısında ikinci oyuncu olarak çık.','Connector’dan A’ya yaklaş. Ramp oyuncusunun açısını tekrarlamak yerine Jungle tarafını paylaş.'][phase];
+      reading.querySelector('.tactic-phase').append(tip);
+    }
+    if(existing){reading.append(existing);window.dispatchEvent(new CustomEvent('clone:role',{detail:{index:role,step:phase}}))}
   }
   function render(reset=false){
     const visible=plans.filter(plan=>(filter==='all'||plan.map===filter)&&(side==='all'||plan.side===side));

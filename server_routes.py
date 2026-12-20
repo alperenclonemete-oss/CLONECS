@@ -1,6 +1,7 @@
 """Public provider directories; no arbitrary host probing or user supplied URLs."""
 import asyncio
 import ipaddress
+import os
 import json
 import time
 from pathlib import Path
@@ -146,4 +147,6 @@ async def server_directory(retry: str = ""):
             retryAfter=max(0, 20 - int(time.time() - cached.get("checkedAt", 0))),
             status="directory" if not endpoint else "unavailable" if not rows else "stale" if cached.get("stale") or age >= 86400 else "updated"))
         servers.extend({**row, "map": row.get("map", "") if age < 86400 else "", "stale": row["stale"] or cached.get("stale", True) or age >= 86400} for row in rows)
-    return {"providers": providers, "servers": servers}
+    # Configured by the operator. This is not a live occupancy or ping measurement.
+    own = address(os.getenv("CLONE_WARMUP_ADDRESS", ""))
+    return {"providers": providers, "servers": servers, "cloneWarmup": {"address": own} if own else None}

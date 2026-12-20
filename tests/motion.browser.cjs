@@ -86,9 +86,17 @@ async function open(browser, mode) {
       document.querySelector('#nested-scroll').remove();
       document.getElementById('lineupFeature').scrollIntoView({block:'center',behavior:'instant'});
     });
+    const throwProgress=()=>p.evaluate(()=>Number(gsap.getProperty('#lineupProgress','scaleX')));
+    await p.waitForTimeout(250);
+    const halfway=await throwProgress();assert(halfway>.05&&halfway<.98,'scroll position '+halfway);
+    await p.waitForTimeout(450);assert(Math.abs(halfway-await throwProgress())<.02);
+    await p.evaluate(()=>document.getElementById('lineupFeature').scrollIntoView({block:'end',behavior:'instant'}));
+    await p.evaluate(()=>scrollBy({top:innerHeight*.22,behavior:'instant'}));
     await p.locator('#playThrow').waitFor();
     await p.locator('#playThrow').click();
     await p.waitForTimeout(650);
+    console.log('replay scroll position',await throwProgress(),await p.evaluate(()=>document.getElementById('lineupFeature').getBoundingClientRect().top));
+    assert(await throwProgress()<.04,'Replay should await scroll input');
     assert(await p.locator('#skipThrow').isVisible());
     assert(await p.locator('.lineup-grenade img').evaluate(e=>e.naturalWidth>0));
     await p.locator('#skipThrow').press('Enter');
@@ -101,15 +109,15 @@ async function open(browser, mode) {
     await p.keyboard.press('Escape');
     await p.locator('#authModal').waitFor({state:'hidden'});
     for(const id of ['faceit','lineup','training']){
-      await p.locator('[data-show-preview='+id+']').click();
-      assert(await p.locator('#preview-'+id).isVisible());
-      assert(await p.locator('#preview-tab-'+id).evaluate(el=>el===document.activeElement));
-      assert(await p.locator('.cl-sample').isVisible());
+      const target=id==='lineup'?'lineups':id;
+      await p.locator('[data-explore='+id+']').click();
+      assert(await p.locator('#feature-'+target+' ul').isVisible());
+      assert(await p.locator('#feature-'+target+' summary').evaluate(el=>el===document.activeElement));
     }
-    await p.locator('#preview-training a').press('Enter');
-    assert(await p.locator('#newRoutine').isVisible());
-    await p.locator('#newRoutine').press('Enter');
-    assert.equal(await p.locator('#routineIndex').textContent(),'02 / 03');
+    assert.equal(await p.locator('#newRoutine').count(),0);
+    await p.locator('#preview-tab-lineup').click();
+    await p.locator('#window-guide summary').click();
+    assert(await p.locator('#window-guide p').first().isVisible());
     await p.locator('#try-server summary').press('Enter');
     await p.fill('#serverAddress','invalid-address');
     await p.locator('#serverConnect').press('Enter');
@@ -127,7 +135,7 @@ async function open(browser, mode) {
     await p.locator('#feature-config ul').waitFor({state:'visible'});
     await p.locator('#all-tools > summary').press('Enter');
     await p.evaluate(()=>history.replaceState(null,'','/'));
-    console.log('PASS guest CTAs, previews, FAQ, legacy link, routine and server validation / local storage');
+    console.log('PASS guest CTAs, previews, FAQ, legacy link, lineup guide and server validation / local storage');
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.locator('html.lenis').waitFor({state:'detached'});
     assert.equal(await hasLenis(),0);
@@ -202,14 +210,12 @@ async function open(browser, mode) {
       assert.equal(await q.locator('#landingPage [data-count-frame]').count(),0);
       assert.equal(await q.locator('.pin-spacer').count(),0);
       if(mode==='touch'){
-        await q.locator('[data-show-preview=lineup]').tap();
-        assert(await q.locator('#preview-lineup').isVisible());
-        await q.locator('#preview-lineup a').tap();
+        await q.locator('#preview-tab-lineup').tap();
+        await q.locator('#window-guide summary').tap();
+        assert(await q.locator('#window-guide p').first().isVisible());
         await q.locator('#skipThrow').tap();
         assert(await q.locator('#lineupGuidePanel a').isVisible());
-        await q.locator('#try-routine summary').tap();
-        await q.locator('#newRoutine').tap();
-        assert.equal(await q.locator('#routineIndex').textContent(),'02 / 03');
+        assert.equal(await q.locator('#try-routine').count(),0);
         await q.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
       }else{
         assert(await q.locator('#lineupGuidePanel a').isVisible());

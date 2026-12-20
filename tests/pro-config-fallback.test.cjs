@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const script=fs.readFileSync('static/app.js','utf8');
-const loader=script.slice(script.indexOf('async function loadProConfigs(){'),script.indexOf("$('appTabs').addEventListener"));
+const loader=script.slice(script.indexOf('async function rankingSource(){'),script.indexOf("$('appTabs').addEventListener"));
 const nodes={},context={AbortSignal,esc:String,proConfigLoaded:false,proConfigItems:[],hltvTeams:[],hltvRankingMeta:{},playerConfigFiles:[],playerPhotoFiles:[],
  $:id=>nodes[id]??=( {} ),api:async()=>{throw Error('offline')},
  fetch:async path=>{if(path.includes('index.json'))throw Error('optional index offline');return {ok:true,json:async()=>JSON.parse(fs.readFileSync('.'+path,'utf8'))}},

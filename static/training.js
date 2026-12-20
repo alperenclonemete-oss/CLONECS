@@ -105,6 +105,12 @@
   }
   function syncProgress(){
     const count=entry().done.length;
+    let found=false;
+    for(const c of host.querySelectorAll('[data-complete]')){
+      c.closest('article').classList.toggle('is-next',!found&&!c.checked);
+      found ||= !c.checked;
+    }
+    host.querySelector('#nextDrill').textContent=count===plan().steps.length?'Çalışma notu':'Sıradaki görev';
     host.querySelector('#practiceProgress').value=count;
     host.querySelector('#practiceCount').textContent=count+' / '+plan().steps.length;
   }
@@ -116,10 +122,14 @@
     const output=host.querySelector('#practiceTimer');
     if(!output)return;
     if(!timer){output.hidden=true;return}
-    const seconds=Math.max(0,Math.ceil((timer.ends-Date.now())/1000));
+    const seconds=Math.max(0,Math.ceil((timer.left??(timer.ends-Date.now()))/1000));
     output.hidden=false;
     output.querySelector('strong').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
     output.querySelector('span').textContent=seconds?timer.label:timer.label+' · Süre doldu';
+    const pause=output.querySelector('[data-pause]');
+    pause.hidden=!seconds;
+    const label=timer.left!=null?'Devam et':'Duraklat';
+    if(pause.dataset.state!==label){pause.dataset.state=label;pause.textContent=label}
     if(!seconds)clearInterval(timer.interval);
   }
   function render(){
@@ -135,11 +145,17 @@
       '<div class="practice-controls"><label>Program<select id="practiceRoutine">'+options(Object.fromEntries(Object.entries(routines).map(([id,r])=>[id,r.name])),routine)+'</select></label>'+
       '<label>Harita<select id="practiceMap">'+options(catalog.maps,map)+'</select></label>'+
       '<div class="practice-meter"><span>'+selected.steps.reduce((sum,step)=>sum+step[2],0)+' dk · <b id="practiceCount"></b></span><progress id="practiceProgress" aria-label="Tamamlanan çalışmalar" max="'+selected.steps.length+'"></progress></div></div>'+
+      '<section class="lab-coach"><div class="lab-steps"><h2>Bugünkü çalışma</h2><ol>'+
+      (routine==='warmup'?'<li>Steam’de bir DM sunucusu aç. Bağlanmazsa komutu CS2 konsoluna yapıştır.</li><li>AK veya M4 seç. Tam dur, kafa hizasına nişan al ve tek mermi at. İsabetlerini 30 denemede say.</li><li>CS2’de Oyna → Antrenman bölümünden seçtiğin haritayı aç. İki atışı tekrarla ve sonucu not et.</li>':
+      routine==='utility'?'<li>CS2’de Oyna → Antrenman bölümünden seçtiğin haritayı aç.</li><li>Atışlara git. Önce duruşu, sonra nişanı ve bırakma şeklini kontrol et.</li><li>Her atışı üç kere tekrarla. Kaçırdığın noktayı not et.</li>':'<li>Takımınla özel antrenmana gir.</li><li>Taktik seç. Rolünü ve ilk temas noktasını ekibinle paylaş.</li><li>Önce boş haritada, sonra rakiple tekrarla.</li>')+
+      '</ol><button type="button" id="nextDrill" class="button-cta">Sıradaki görev</button></div>'+
+      (routine==='warmup'?'<div><label>Şehir / bölge<select id="practiceCity"><option value="">Tümü</option></select></label><div id="trainingServers" class="server-picks"></div><button class="secondary" type="button" id="reloadTraining">Listeyi yenile</button></div>':'')+'</section>'+
       '<section class="daily-practice"><button type="button" class="secondary" id="dailySuggest">Bugün ne çalışayım?</button><div id="dailyPlan" aria-live="polite"></div></section>'+
-      '<aside id="practiceTimer" class="practice-timer" hidden><span></span><strong role="timer"></strong><button class="secondary" type="button" data-clock-stop>Durdur</button></aside>'+
+      '<aside id="practiceTimer" class="practice-timer" hidden><span></span><strong role="timer"></strong><button type="button" class="secondary" data-pause>Duraklat</button><button class="secondary" type="button" data-clock-stop>Durdur</button></aside>'+
       '<div class="exercise-grid">'+steps+'</div><section class="practice-supplement"><h2>'+esc(catalog.maps[map])+' atışları</h2><div id="practiceLineupSuggestions" class="practice-suggestions"></div></section>'+
       '<section class="practice-supplement"><label for="practiceNote">Çalışma notu</label><textarea id="practiceNote" rows="3" maxlength="500" placeholder="Bir sonraki maçta neyi tekrar edeceksin?">'+esc(current.note)+'</textarea>'+
       '<div class="exercise-actions"><button type="button" class="secondary" id="practiceSaveNote">Notu kaydet</button><span id="practiceStorageStatus" role="status"></span></div></section></div>';
+    if(routine==='warmup')window.practiceServers(host.querySelector('#trainingServers'),map);
     syncProgress();displayClock();
     const run=++previewRun;
     catalog.ready.then(()=>{
@@ -154,13 +170,17 @@
   }
   async function navigate(tab,id){
     await window.selectMainTab(tab);
+    if(tab==='servers')window.dispatchEvent(new CustomEvent('clone:servers:dm'));
     if(tab==='lineups')window.dispatchEvent(new CustomEvent('clone:nades:open',{detail:{map,id}}));
     if(tab==='tactics')window.dispatchEvent(new CustomEvent('clone:tactics:map',{detail:map}));
   }
   host.addEventListener('change',event=>{
     const control=event.target;
+    if(control.id==='practiceCity'){window.practiceServers(host.querySelector('#trainingServers'),map);return}
+    if(control.id==='practiceNote'){log[recordKey()]={...entry(),note:control.value};save();return}
     if(control.id==='practiceMap'||control.id==='practiceRoutine'){
-      if(control.id==='practiceMap'&&catalog.maps[control.value])map=control.value;
+      if(control.id==='practiceNote'){log[recordKey()]={...entry(),note:control.value};save();return}
+    if(control.id==='practiceMap'&&catalog.maps[control.value])map=control.value;
       if(control.id==='practiceRoutine'&&routines[control.value])routine=control.value;
       stopClock();render();save();host.querySelector('#'+control.id).focus();
     }else if(control.dataset.complete){
@@ -173,7 +193,17 @@
   host.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button)return;
+    if(button.id==='reloadTraining'){window.practiceServers(host.querySelector('#trainingServers'),map,true);return}
+    if(button.id==='nextDrill'){
+      const next=host.querySelector('[data-complete]:not(:checked)')?.closest('.exercise-card')?.querySelector('[data-clock]')||host.querySelector('#practiceNote');
+      next.scrollIntoView({block:'center'});next.focus({preventScroll:true});return;
+    }
     if(button.id==='dailySuggest'){suggest();host.querySelector("#dailyPlan summary")?.focus({preventScroll:true});return}
+    if(button.hasAttribute('data-pause')&&timer){
+      if(timer.left!=null){timer.ends=Date.now()+timer.left;timer.left=null;timer.interval=setInterval(displayClock,250);button.textContent='Duraklat'}
+      else {timer.left=Math.max(0,timer.ends-Date.now());clearInterval(timer.interval);button.textContent='Devam et'}
+      displayClock();return;
+    }
     if(button.dataset.clock){
       const step=plan().steps.find(item=>item[0]===button.dataset.clock);
       if(!step)return;

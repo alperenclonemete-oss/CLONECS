@@ -35,7 +35,7 @@
    return direct??(k&&h!==null?h/k*100:null);
  }
  function steam(data){return (data.matches||[]).filter(m=>m.status==='complete'&&m.result).map(m=>({...m.result,mode:m.result.game_mode||m.result.mode||m.game_mode||null,hs:num(m.result.hs_percent),kd:num(m.result.kd),adr:num(m.result.adr)})).reverse();}
- function faceit(items){return (items||[]).slice(0,30).map(m=>{const s=m.stats||{};return {map:m.map||s.Map||'Bilinmiyor',kd:stats(s,['K/D Ratio','K/D','KD Ratio']),hs:headshots(s),won:m.won,match_id:m.match_id,adr:stats(s,['ADR','Average Damage per Round']),kills:stats(s,['Kills']),deaths:stats(s,['Deaths']),finished_at:m.finished_at};}).reverse();}
+ function faceit(items){return (items||[]).slice(0,30).map(m=>{const s=m.stats||{};return {map:m.map||s.Map||'Bilinmiyor',kd:stats(s,['K/D Ratio','K/D','KD Ratio']),hs:headshots(s),won:m.won,match_id:m.match_id,adr:stats(s,['ADR','Average Damage per Round']),score:m.score,assists:stats(s,['Assists']),kills:stats(s,['Kills']),deaths:stats(s,['Deaths']),finished_at:m.finished_at};}).reverse();}
  function maps(rows){const buckets=new Map();for(const r of rows){const key=r.map||'Bilinmiyor';if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(r)}return [...buckets].map(([map,rows])=>({map,count:rows.length,kd:mean(rows.map(r=>r.kd)),adr:mean(rows.map(r=>r.adr)),hs:mean(rows.map(r=>r.hs))})).sort((a,b)=>b.count-a.count);}
  function change(rows,key){const a=rows.map(r=>num(r[key])).filter(v=>v!==null);if(a.length<6)return null;const size=Math.min(5,Math.floor(a.length/2));const previous=mean(a.slice(-size*2,-size)),recent=mean(a.slice(-size));return {previous,recent,delta:recent-previous,size};}
  function practice(rows){
@@ -50,5 +50,6 @@
    }
    return signals.sort((a,b)=>b.drop-a.drop)[0]||null;
  }
- const model={practice,aligned,timestamp,stats,headshots,num,mean,steam,faceit,maps,change};if(typeof module!=='undefined')module.exports=model;else root.PerformanceModel=model;
+ function displayMap(v){const raw=String(v||'').trim();return ({dust2:'Dust II',dust_2:'Dust II',inferno:'Inferno',cache:'Cache',nuke:'Nuke',mirage:'Mirage',anubis:'Anubis',overpass:'Overpass',ancient:'Ancient',train:'Train',vertigo:'Vertigo',office:'Office'})[raw.replace(/^(de_|cs_)/i,'').toLowerCase()]||raw.replace(/^de_/i,'').replace(/^./,c=>c.toUpperCase())}
+ const model={displayMap,practice,aligned,timestamp,stats,headshots,num,mean,steam,faceit,maps,change};if(typeof module!=='undefined')module.exports=model;else root.PerformanceModel=model;
 })(typeof window==='undefined'?{}:window);

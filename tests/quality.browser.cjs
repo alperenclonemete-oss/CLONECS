@@ -86,9 +86,17 @@ async function run(browser,mode){
   if(touch)await act('#faceitPerformanceLab svg.performance-plot');
   else await p.locator('#faceitPerformanceLab input[type=range]').press('ArrowLeft');
   assert.doesNotMatch(await text('#faceitPerformanceLab output'),/Tarih yok/);
+  const pop='#faceitPerformanceLab .plot-pop';
+  assert(await p.locator(pop).isVisible());
+  const shown=await text(pop);
+  await act('#faceitPerformanceLab .plot-controls button');
+  assert.notEqual(await text(pop),shown);
+  await p.locator('#faceitPerformanceLab input[type=range]').press('Escape');
+  assert(await p.locator(pop).isHidden());
   await p.locator('#faceitPerformanceLab .performance-chart').scrollIntoViewIfNeeded();
   await p.waitForTimeout(300);
   assert.equal(await p.locator('#results .dashboard').evaluate(e=>getComputedStyle(e).opacity),'1');
+  assert.equal(await p.locator('.faceit-trends').evaluate(t=>getComputedStyle(t).gridTemplateColumns.split(' ').length),touch?1:2);
   await shot('analysis');
   const timing=await p.evaluate(()=>{
     const root=document.createElement('section');
@@ -108,11 +116,20 @@ async function run(browser,mode){
   assert.match(await text('#modeTest'),/2 analiz edilmiş kayıt/);
   assert.match(await text('#modeTest'),/gerçek maç tarihi değildir/);
   await p.evaluate(()=>document.getElementById('modeTest').remove());
+  await tab('steam');
+  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('clone:steam-analysis',{detail:{matches:['de_inferno','de_cache'].map((map,i)=>({status:'complete',result:{map,adr:75+i,kd:1}}))}})));
+  assert.match(await text('#steamTab #steamPerformanceLab output'),/Inferno/);
+  await act('#steamTab #steamPerformanceLab .plot-controls button');
+  assert.match(await text('#steamTab #steamPerformanceLab .plot-pop'),/Cache.*76/);
+  await act('#steamTab #steamPerformanceLab .plot-controls button:last-child');
+  assert.match(await text('#steamTab #steamPerformanceLab .plot-pop'),/Inferno.*75/);
   await tab('training');await act('#dailySuggest');
   assert.match(await text('#dailyPlan'),/80.00.*50.00/);
   await p.fill('#dailyPlan input[name=minutes]','3');
   await act('#dailyPlan button');assert.match(await text('#practiceTimer'),/03:00|02:59/);
-  await shot('training');
+  await act('[data-pause]');const paused=await text('#practiceTimer');
+  await p.waitForTimeout(1050);assert.equal(await text('#practiceTimer'),paused);
+  await act('[data-pause]');await shot('training');
   await act('[data-clock-stop]');await p.fill('#practiceNote','Test');await act('#practiceSaveNote');
   await tab('configs');
   await p.evaluate(()=>{const team=hltvTeams.find(t=>t.players.some(v=>v.toLowerCase()==='donk'));renderConfigPlayer('donk',team.name)});
@@ -121,6 +138,7 @@ async function run(browser,mode){
   await tab('tactics');assert.equal(await p.locator('.tactic-roles [data-role]').count(),5);
   await act('.tactic-roles [data-role="2"]');
   assert.match(await text('.tactic-roles [aria-pressed=true]'),/✓/);
+  assert(await p.locator('#tacticalBoard [data-marker]').count()>0);
   const contrast=await p.locator('.tactic-roles button').evaluateAll(nodes=>nodes.map(el=>{
     const lum=v=>v.match(/\d+/g).slice(0,3).reduce((s,n,i)=>s+[.2126,.7152,.0722][i]*(n/255<=.04045?n/255/12.92:((n/255+.055)/1.055)**2.4),0);
     const cs=getComputedStyle(el),a=lum(cs.color),b=lum(cs.backgroundColor);return ((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2);

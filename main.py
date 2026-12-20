@@ -34,6 +34,8 @@ from match_tracking import init_tracking
 app.include_router(match_router)
 from server_routes import router as server_router
 app.include_router(server_router)
+import ranking_routes
+app.include_router(ranking_routes.router)
 from esports_routes import router as esports_router
 app.include_router(esports_router)
 from lineup_admin import router as lineup_admin_router, init_lineups
@@ -46,6 +48,15 @@ async def initialize_account_store() -> None:
     await asyncio.to_thread(init_database)
     await asyncio.to_thread(init_lineups)
     await asyncio.to_thread(init_tracking)
+    app.state.ranking_task = ranking_routes.start()
+
+
+@app.on_event("shutdown")
+async def stop_rankings():
+    task = getattr(app.state, "ranking_task", None)
+    if task:
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
 
 
 @app.get("/")

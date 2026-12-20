@@ -34,13 +34,14 @@
     event.preventDefault();
     select((next + tabs.length) % tabs.length, true);
   });
-  for (const button of document.querySelectorAll('[data-show-preview]')) {
-    button.addEventListener('click', () => {
-      const index=tabs.findIndex(tab => tab.dataset.preview===button.dataset.showPreview);
-      if(index<0)return;
-      select(index);
-      tabs[index].focus({preventScroll:true});
-      preview.scrollIntoView({behavior:'instant',block:'center'});
+  for (const button of document.querySelectorAll('[data-explore]')) {
+    button.addEventListener('click',()=>{
+      const target=document.getElementById(button.getAttribute('aria-controls'));
+      const tools=document.getElementById('all-tools');
+      tools.open=true;
+      for(const item of tools.querySelectorAll('details')) item.open=item===target;
+      target.querySelector('summary').focus({preventScroll:true});
+      target.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     });
   }
   // Preserve old #feature-* deep links, including keyboard and back navigation.
