@@ -43,7 +43,7 @@ async function open(browser, mode) {
     const hasLenis=()=>p.locator('html.lenis').count();
     assert.equal(await p.locator('.steam-login-btn').getAttribute('href'),'/api/auth/steam');
     assert.equal(await p.locator('#cl-hero-title').evaluate(el=>getComputedStyle(el).opacity),'1');
-    assert(await p.locator('.vt-sky img').evaluate(async img=>{await img.decode();return img.naturalWidth>1000}));
+    assert(await p.locator('.atlas-board img').evaluate(async img=>{await img.decode();return img.naturalWidth>1000}));
     const demo=p.locator('#vt-trend');
     await demo.press('Home');
     assert.equal(await p.locator('.cl-preview-trend output').textContent(),'30%');
@@ -72,7 +72,7 @@ async function open(browser, mode) {
     await p.waitForTimeout(520);
     assert(await p.evaluate(()=>scrollY)>500);
     await p.locator('#all-tools > summary').press('Enter');
-    await p.locator('#feature-config summary').press('Enter');
+    assert.equal(await p.locator('#all-tools .cl-tool:visible').count(),9);
     assert(await p.locator('#feature-config ul').isVisible());
     await p.locator('#all-tools > summary').press('Enter');
     await p.evaluate(()=>document.getElementById('features').scrollIntoView({behavior:'instant'}));
@@ -121,19 +121,28 @@ async function open(browser, mode) {
       const target=id==='lineup'?'lineups':id;
       await p.locator('[data-explore='+id+']').click();
       assert(await p.locator('#feature-'+target+' ul').isVisible());
-      assert(await p.locator('#feature-'+target+' summary').evaluate(el=>el===document.activeElement));
+      assert(await p.locator('#feature-'+target).evaluate(el=>el===document.activeElement));
     }
     assert.equal(await p.locator('#newRoutine').count(),0);
     await p.locator('#preview-tab-lineup').click();
-    await p.locator('#window-guide summary').click();
-    assert(await p.locator('#window-guide p').first().isVisible());
-    await p.locator('#try-server summary').press('Enter');
-    await p.fill('#serverAddress','invalid-address');
-    await p.locator('#serverConnect').press('Enter');
-    assert(await p.locator('#serverMessage.is-error').isVisible());
-    await p.fill('#serverAddress','example.org:27015');
-    await p.locator('#serverSave').press('Enter');
-    assert.equal(await p.locator('#quickServerAddresses option').first().getAttribute('value'),'example.org:27015');
+    await p.locator('#preview-lineup a').click();
+    await p.locator('.tour-switch button').nth(1).click();
+    assert(await p.locator('.tour-frames img').nth(1).evaluate(async img=>{await img.decode();return img.classList.contains('is-on')}));
+    assert.equal(await p.locator('#serverAddress,#serverConnect,.manual-address,.vt-sky img').count(),0);
+    assert.equal(await p.locator('#serverMode,#guestRefresh,#guestServers').count(),3);
+    assert.equal(await p.locator('#access article').count(),3);
+    assert.equal(await p.locator('#access button').count(),1);
+    assert.equal(await p.locator('#landingPage').getByText(/Kitchen Window|Kulenin en üst/).count(),0);
+    await p.locator('#tour-point').press('Home');
+    assert.equal(await p.locator('.tour-foot output').innerText(),'30%');
+    await p.locator('#tour-point').press('End');
+    assert.equal(await p.locator('.tour-foot output').innerText(),'74%');
+    await p.locator('#tour-play').click();
+    await p.waitForTimeout(1200);
+    await p.locator('#tour-play').click();
+    assert.notEqual(await p.locator('#tour-clock').innerText(),'05:00');
+    await p.locator('#tour-reset').click();
+    assert.equal(await p.locator('#tour-clock').innerText(),'05:00');
     await p.locator('#faq summary').first().press('Enter');
     assert(await p.locator('#faq details p').first().isVisible());
     await p.locator('#access [data-auth-open]').press('Enter');
@@ -144,7 +153,7 @@ async function open(browser, mode) {
     await p.locator('#feature-config ul').waitFor({state:'visible'});
     await p.locator('#all-tools > summary').press('Enter');
     await p.evaluate(()=>history.replaceState(null,'','/'));
-    console.log('PASS guest CTAs, previews, FAQ, legacy link, lineup guide and server validation / local storage');
+    console.log('PASS guest CTAs, previews, FAQ, legacy link, lineup photos, sample plot, training timer, pricing and guest server finder');
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.locator('html.lenis').waitFor({state:'detached'});
     assert.equal(await hasLenis(),0);
@@ -220,8 +229,9 @@ async function open(browser, mode) {
       assert.equal(await q.locator('.pin-spacer').count(),0);
       if(mode==='touch'){
         await q.locator('#preview-tab-lineup').tap();
-        await q.locator('#window-guide summary').tap();
-        assert(await q.locator('#window-guide p').first().isVisible());
+        await q.locator('#preview-lineup a').tap();
+        await q.locator('.tour-switch button').first().tap();
+        assert(await q.locator('.tour-frames img').first().evaluate(img=>img.classList.contains('is-on')));
         await q.locator('[data-explore=training]').tap();
         await q.waitForTimeout(750);
         await q.evaluate(()=>document.getElementById('lineupFeature').scrollIntoView({block:'center',behavior:'instant'}));

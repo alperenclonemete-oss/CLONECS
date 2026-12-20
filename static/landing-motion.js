@@ -66,14 +66,7 @@
           .from('.cl-preview', {opacity: 0, y: distance, duration: .43}, .09);
       }
       introduced = true;
-      page.querySelectorAll('.cl-feature-card').forEach(card => {
-        const tween = gsap.from(card, {
-          y: distance, opacity: 0, duration: .38, ease: 'power2.out',
-          clearProps: 'opacity,transform',
-          scrollTrigger: {trigger: card, start: 'top 94%', once: true}
-        });
-        card.addEventListener('focusin', () => tween.progress(1), {signal});
-      });
+      window.mountVantapTour?.(signal);
       if (typeof mountLineupMotion === 'function') mountLineupMotion(signal);
     }, page);
     // Details expand in normal flow. Recompute starts without pinning any section.

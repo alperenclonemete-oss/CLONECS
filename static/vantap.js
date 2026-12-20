@@ -22,15 +22,6 @@
  page.addEventListener('toggle',queue,true);
  new MutationObserver(queue).observe(page,{attributes:true,attributeFilter:['hidden']});
  queue();
- const tools=document.getElementById('all-tools');
- function expanded(){
-   for(const btn of page.querySelectorAll('[data-explore]')){
-     const section=document.getElementById(btn.getAttribute('aria-controls'));
-     btn.setAttribute('aria-expanded',String(tools.open&&!!section?.open));
-   }
- }
- expanded();
- tools.addEventListener('toggle',expanded,true);
  if(!window.IntersectionObserver)return;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const seen=new IntersectionObserver(entries=>{
@@ -43,7 +34,7 @@
        {duration:440,easing:'cubic-bezier(.2,.7,.15,1)'});
    }
  },{threshold:.05});
- page.querySelectorAll('.cl-steps,.cl-try,.cl-faq,.cl-final').forEach(el=>seen.observe(el));
+ page.querySelectorAll('.cl-steps,.cl-try,.cl-faq,.vt-plans').forEach(el=>seen.observe(el));
 })();
 
 // The nine positions read the existing sample SVG, never the signed-in player's data.

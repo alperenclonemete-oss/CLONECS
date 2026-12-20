@@ -39,15 +39,20 @@
       const target=document.getElementById(button.getAttribute('aria-controls'));
       const tools=document.getElementById('all-tools');
       tools.open=true;
-      for(const item of tools.querySelectorAll('details')) item.open=item===target;
-      target.querySelector('summary').focus({preventScroll:true});
-      target.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     });
   }
   // Preserve old #feature-* deep links, including keyboard and back navigation.
   function reveal(hash){
     if(!hash.startsWith('#'))return;
     const el=document.getElementById(hash.slice(1));
+    if(el?.matches('#landingPage:not([hidden]) .cl-tool')){
+      el.closest('details').open=true;
+      el.focus({preventScroll:true});
+      el.scrollIntoView({behavior:'instant',block:'center'});
+      return;
+    }
     if(!el?.matches('#landingPage:not([hidden]) details'))return;
     const parent=el.parentElement.closest('details');
     if(parent)parent.open=true;

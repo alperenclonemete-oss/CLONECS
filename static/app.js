@@ -652,55 +652,6 @@ $('logoutButton').addEventListener('click',async()=>{
   try{await api('/api/account/logout',{method:'POST'});await setAccountState({authenticated:false});accountMessage('Oturum kapatıldı.');}
   catch(e){accountMessage(e.message,'error');}
 });
-const quickServerStorage='clone_lab_servers_guest';
-function validQuickServerAddress(address){
-  const match=/^(?:[a-z0-9.-]+|\[[0-9a-f:]+\]):(\d{1,5})$/i.exec(address);
-  return Boolean(match&&Number(match[1])>=1&&Number(match[1])<=65535);
-}
-function quickServers(){
-  try{
-    const rows=JSON.parse(localStorage.getItem(quickServerStorage)||'[]');
-    return Array.isArray(rows)?rows.filter(row=>typeof row?.address==='string'&&validQuickServerAddress(row.address)):[];
-  }catch{return []}
-}
-function showQuickServerAddresses(){
-  const list=$('quickServerAddresses');
-  list.replaceChildren(...quickServers().map(({address})=>{
-    const option=document.createElement('option');
-    option.value=address;
-    return option;
-  }));
-}
-function quickServerMessage(text,error=false){
-  const message=$('serverMessage');
-  message.textContent=text;
-  message.classList.toggle('is-error',error);
-}
-function quickServerAddress(){
-  const input=$('serverAddress');
-  const address=input.value.trim();
-  if(validQuickServerAddress(address))return address;
-  quickServerMessage('Geçerli bir sunucu adresi ve port gir (ör. sunucu:27015).',true);
-  input.focus();
-  return null;
-}
-$('serverConnect').addEventListener('click',()=>{
-  const address=quickServerAddress();
-  if(!address)return;
-  quickServerMessage($('serverMode').value+' sunucusu için Steam bağlantısı açılıyor…');
-  window.location.href='steam://connect/'+address;
-});
-$('serverSave').addEventListener('click',()=>{
-  const address=quickServerAddress();
-  if(!address)return;
-  const rows=[{address,mode:$('serverMode').value},...quickServers().filter(row=>row.address!==address)];
-  try{
-    localStorage.setItem(quickServerStorage,JSON.stringify(rows.slice(0,20)));
-    showQuickServerAddresses();
-    quickServerMessage('Sunucu adresi bu tarayıcıya kaydedildi.');
-  }catch{quickServerMessage('Tarayıcı sunucu adresini kaydetmeye izin vermedi.',true)}
-});
-showQuickServerAddresses();
 const lineupScene=$('lineupScene');
 const lineupHand=document.querySelector('.lineup-hand');
 const lineupGrenade=document.querySelector('.lineup-grenade');
@@ -784,7 +735,7 @@ function mountLineupMotion(signal){
       lineupResult.classList.toggle('guide-ready',done);
       lineupResult.inert=!done;
       skip.hidden=done;play.hidden=!done;
-      lineupStageLabel.textContent=done?'Mirage / T':'Mirage  /  Kitchen Window';
+      lineupStageLabel.textContent='Smoke';
       if(hadFocus)(done?play:skip).focus({preventScroll:true});
     }
     state(false);

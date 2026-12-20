@@ -46,7 +46,7 @@ async function check(browser,mode){
  const change=async lang=>{await select.selectOption(lang);await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())))};
  const inspect=async(lang,area)=>{
   const info=await p.evaluate(()=>{
-   const bad=[...document.querySelectorAll('.site-header,.auth-actions button,.cl-hero-copy,.cl-cta,.cl-preview-tabs button,.cl-preview-panels,.cl-tool summary,.cl-feature-card,.cl-feature-card h3,.language-picker,.app-tab,.dashboard,.auth-dialog,.auth-dialog button')].filter(x=>x.offsetWidth>0 && x.scrollWidth>x.clientWidth+4).map(x=>x.className+' '+(x.scrollWidth-x.clientWidth));
+   const bad=[...document.querySelectorAll('.site-header,.auth-actions button,.cl-hero-copy,.cl-cta,.cl-preview-tabs button,.cl-preview-panels,.cl-tool,.vt-prices article,.tour-demo,.cl-feature-card,.cl-feature-card h3,.language-picker,.app-tab,.dashboard,.auth-dialog,.auth-dialog button')].filter(x=>x.offsetWidth>0 && x.scrollWidth>x.clientWidth+4).map(x=>x.className+' '+(x.scrollWidth-x.clientWidth));
    return {lang:document.documentElement.lang,dir:document.documentElement.dir,width:document.documentElement.scrollWidth-innerWidth,bad};
   });
   assert.equal(info.lang,lang);assert.equal(info.dir,lang==='ar'?'rtl':'ltr');

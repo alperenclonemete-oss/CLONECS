@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="/static/lab.css?v=vt1">
 <link rel="preload" href="/static/vendor/manrope/latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/vendor/manrope/latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/vantap.css?v=vt3">
+<link rel="stylesheet" href="/static/vantap.css?v=vt4">
 </head>
 <body>
 <div class="wrap">
@@ -44,7 +44,21 @@
   <main>
     <div id="landingPage">
       <section id="guestWelcome" class="cl-hero cl-shell" aria-labelledby="cl-hero-title">
-        <div class="vt-sky" aria-hidden="true"><img src="/static/vantap-operator.webp" width="1536" height="1024" alt="" fetchpriority="high"></div>
+        <div class="vt-sky" aria-hidden="true"></div>
+        <a class="vt-atlas" href="#tour-lineups" aria-label="Lineup’lar">
+          <div class="atlas-grid" aria-hidden="true">
+            <div class="atlas-board">
+              <img src="/static/radars/de_mirage_radar_psd.png" width="1024" height="1024" alt="" fetchpriority="high">
+              <svg viewBox="0 0 100 100" fill="none">
+                <path d="M59.51 23.37 Q42.5 13 25.44 36.89" stroke="#cdefff" stroke-width=".55" stroke-dasharray="1.5 1"/>
+                <circle cx="59.51" cy="23.37" r="2" fill="#a3e2ff" stroke="white" stroke-width=".4"/>
+                <circle cx="25.44" cy="36.89" r="4" stroke="#d1c6ff" stroke-width=".5"/>
+                <circle cx="25.44" cy="36.89" r="1.75" fill="#dbd1ff"/>
+              </svg>
+            </div>
+          </div>
+          <span aria-hidden="true">MIRAGE <b>↘</b></span>
+        </a>
         <div class="cl-hero-copy">
           <p class="cl-kicker"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none"><circle cx="16" cy="16" r="10"/><path d="M16 2v8M16 22v8M2 16h8M22 16h8"/><circle fill="currentColor" cx="16" cy="16" r="1"/></svg> Counter-Strike 2</p>
           <h1 id="cl-hero-title">Maçını incele.<br><span>Oyuna hazır gir.</span></h1>
@@ -87,13 +101,8 @@
             </section>
             <section class="cl-preview-panel cl-preview-lineup" id="preview-lineup" aria-labelledby="preview-tab-lineup" hidden>
               <div class="cl-preview-heading"><h2>Mirage radarı</h2></div>
-              <div class="cl-preview-map"><img src="/static/radars/de_mirage_radar_psd.png" alt="Mirage haritasının oyun içi radarı" width="1024" height="1024" loading="lazy" decoding="async"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M59.96 16.114L25.647 39.178" stroke="#aa9ad8" stroke-width=".9" stroke-dasharray="2 1"/><circle cx="59.96" cy="16.114" r="2" fill="white"/><circle cx="25.647" cy="39.178" r="3" fill="#78a9d9" stroke="white" stroke-width=".65"/></svg></div>
-              <details class="cl-try-card quick-guide" id="window-guide"><summary>Mirage · Kitchen Window</summary>
-                <div class="throw-read"><img src="/static/radars/de_mirage_radar_psd.png" alt="Mirage"><span style="left:59.96%;top:16.114%">1</span><span style="left:25.647%;top:39.178%">2</span></div>
-                <p>1 · Duruş</p><p>Köşeye tamamen yaslan.</p><p>2 · Nişan</p><p>Kulenin en üst noktasını hedefle.</p><p>Zıplayarak at (jump throw).</p>
-                <a class="cl-inline-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3397848956" target="_blank" rel="noopener noreferrer">Kaynak rehber ↗</a>
-                <small>Temsili animasyon. Güncel yamada denenmedi.</small>
-              </details>
+              <div class="cl-preview-map"><img src="/static/radars/de_mirage_radar_psd.png" alt="Mirage haritasının oyun içi radarı" width="1024" height="1024" loading="lazy" decoding="async"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M59.51 23.37L25.44 36.89" stroke="#aa9ad8" stroke-width=".9" stroke-dasharray="2 1"/><circle cx="59.51" cy="23.37" r="2" fill="white"/><circle cx="25.44" cy="36.89" r="3" fill="#78a9d9" stroke="white" stroke-width=".65"/></svg></div>
+              <a class="cl-inline-link" href="#tour-lineups">Lineup’lar <span aria-hidden="true">↘</span></a>
             </section>
             <section class="cl-preview-panel" id="preview-training" aria-labelledby="preview-tab-training" hidden>
               <div class="cl-preview-heading"><h2>Maç önü programı</h2></div>
@@ -106,32 +115,78 @@
 
       <section id="features" class="cl-shell cl-features" aria-labelledby="cl-features-title">
         <header class="cl-row"><h2 id="cl-features-title">Oyuncu araçları</h2></header>
-        <div class="cl-benefits">
-          <button type="button" class="cl-feature-card" aria-controls="feature-faceit" data-explore="faceit">
-            <span class="cl-mini cl-mini-chart" aria-hidden="true"><svg viewBox="0 0 300 114" fill="none"><defs><linearGradient id="vtFill" x2="0" y2="1"><stop stop-color="#80beff" stop-opacity=".55"/><stop offset="1" stop-color="#80beff" stop-opacity="0"/></linearGradient></defs><path d="M8 22H292 M8 56H292 M8 90H292" stroke="#aecbee" stroke-opacity=".28" stroke-dasharray="3 5"/><path d="M8 92 54 73 93 80 137 50 175 58 220 24 255 32 292 12V112H8Z" fill="url(#vtFill)"/><path d="M8 92 54 73 93 80 137 50 175 58 220 24 255 32 292 12" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><g fill="#e1d5ff"><circle cx="93" cy="80" r="5"/><circle cx="175" cy="58" r="5"/><circle cx="220" cy="24" r="5"/><circle cx="292" cy="12" r="5"/></g></svg></span>
-            <span><strong>Maç analizi</strong>Son maçlarda K/D ve ADR değişimini gör.</span>
-          </button>
-          <button type="button" class="cl-feature-card" aria-controls="feature-lineups" data-explore="lineup">
-            <span class="cl-mini cl-mini-radar" aria-hidden="true"><img src="/static/radars/de_mirage_radar_psd.png" alt="" width="220" height="220" decoding="async"><svg viewBox="0 0 100 100"><path d="M59.96 16.114L25.647 39.178"/><circle cx="59.96" cy="16.114" r="3"/><circle cx="25.647" cy="39.178" r="3"/></svg></span>
-            <span><strong>Lineup’lar</strong>Başlangıç noktasını ve hedefi bul.</span>
-          </button>
-          <button type="button" class="cl-feature-card" aria-controls="feature-training" data-explore="training">
-            <span class="cl-mini cl-mini-timer" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="31 2.33"/></svg><b>15:00</b></span>
-            <span><strong>Antrenman</strong>Önce aim, sonra iki lineup. Maça tek bir hedefle gir.</span>
-          </button>
+        <div class="vt-tour">
+          <article id="tour-analysis" class="tour-row" aria-labelledby="tour-title-analysis">
+            <div class="tour-copy">
+              <span class="tour-number">01 <i></i> FACEIT &amp; STEAM</span>
+              <h3 id="tour-title-analysis">Maç analizi</h3>
+              <p>Grafikte bir maç seç. Kazanma oranının nasıl değiştiğini gör.</p>
+              <button type="button" class="cl-feature-card" aria-controls="feature-faceit" data-explore="faceit">FACEIT Analiz</button>
+            </div>
+            <div class="tour-demo tour-analysis">
+              <div class="tour-bar"><span id="tour-caption">Hareketli galibiyet oranı</span><small>Örnek veriler</small></div>
+              <div class="tour-plot" dir="ltr">
+                <div class="tour-grid" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+                <div class="tour-plot-inner">
+                  <svg viewBox="0 0 420 100" preserveAspectRatio="none" aria-hidden="true">
+                    <defs><linearGradient id="tour-shade" x2="0" y2="1"><stop stop-color="#86caff" stop-opacity=".42"/><stop offset="1" stop-color="#86caff" stop-opacity="0"/></linearGradient></defs>
+                    <g class="tour-curve"></g>
+                  </svg>
+                  <div class="tour-cursor" aria-hidden="true"><b></b></div>
+                  <input type="range" min="1" max="9" value="9" id="tour-point" aria-labelledby="tour-caption">
+                </div>
+              </div>
+              <div class="tour-foot"><span>Örnek maç dizisi</span><span id="tour-index" dir="ltr">09 / 09</span><output dir="ltr" for="tour-point">74%</output></div>
+            </div>
+          </article>
+          <article id="tour-lineups" class="tour-row" aria-labelledby="tour-title-nades">
+            <div class="tour-copy">
+              <span class="tour-number">02 <i></i> SMOKE · FLASH · HE</span>
+              <h3 id="tour-title-nades">Lineup’lar</h3>
+              <p>Haritanı ve bombanı seç. Duruş, nişan ve sonuç fotoğraflarını karşılaştır.</p>
+              <button class="cl-feature-card" aria-controls="feature-lineups" type="button" data-explore="lineup">Nade Lineups</button>
+            </div>
+            <div class="tour-demo tour-photos">
+              <div class="tour-frames">
+                <img src="/static/lineup-images/65c6963f2e0dc09b91ed0974-standingPosition.jpg" alt="Duruş" decoding="async" loading="lazy" class="is-on">
+                <img src="/static/lineup-images/65c6963f2e0dc09b91ed0974-aimingPosition.jpg" alt="Nişan" decoding="async" loading="lazy" aria-hidden="true">
+                <img src="/static/lineup-images/65c6963f2e0dc09b91ed0974-landingPosition.jpg" alt="Sonuç" decoding="async" loading="lazy" aria-hidden="true">
+              </div>
+              <div class="tour-switch"><button type="button" aria-pressed="true">Duruş</button><button type="button" aria-pressed="false">Nişan</button><button type="button" aria-pressed="false">Sonuç</button></div>
+              <div class="tour-credit"><a href="https://github.com/shimupan/lineupx" target="_blank" rel="noopener noreferrer">LineupX · kagiriez ↗</a><span>2024 · Güncel yamada denenmedi.</span></div>
+            </div>
+          </article>
+          <article id="tour-practice" class="tour-row" aria-labelledby="tour-title-timer">
+            <div class="tour-copy">
+              <span class="tour-number">03 <i></i> WARMUP</span>
+              <h3 id="tour-title-timer">Antrenman</h3>
+              <p>Bir görev seç ve beş dakikalık sayacı başlat. Isınmayı kendi hızında tamamla.</p>
+              <button type="button" class="cl-feature-card" aria-controls="feature-training" data-explore="training">Antrenman</button>
+            </div>
+            <div class="tour-demo tour-training">
+              <div class="tour-dial" dir="ltr"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" pathLength="60"/><circle cx="60" cy="60" r="46" pathLength="100"/><circle cx="60" cy="60" r="46" pathLength="100"/></svg><time role="timer" id="tour-clock">05:00</time></div>
+              <div class="tour-tasks">
+                <button type="button" aria-pressed="true"><i>01</i> İlk mermi</button>
+                <button type="button" aria-pressed="false"><i>02</i> İki lineup</button>
+                <button type="button" aria-pressed="false"><i>03</i> Maç hedefi</button>
+              </div>
+              <div class="tour-task-help"><p>Dur, nişanını kafa hizasına getir ve tek mermi sık.</p><p hidden>Aynı noktadan iki farklı bombayı tekrar et.</p><p hidden>Son maçında zorlandığın bir açıyı seç ve o açıyı çalış.</p></div>
+              <div class="tour-controls"><button type="button" id="tour-play"><span>Başlat</span><span hidden>Duraklat</span><span hidden>Devam et</span></button><button type="button" id="tour-reset">Sıfırla</button></div>
+            </div>
+          </article>
         </div>
         <details id="all-tools">
           <summary>Tüm araçlar <span>09</span></summary>
           <div class="cl-tool-list">
-          <details class="cl-tool" id="feature-faceit"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M6 15v-4m6 4V5m6 10V8"/></svg>FACEIT Analiz</summary><ul><li>Son maçlar, skorlar ve maç detayları</li><li>Harita bazında sonuçlar ve galibiyet grafiği</li><li>Mevcut istatistiklere göre çalışma önerileri</li></ul><button class="button-cta" type="button" data-auth-open="login">Giriş Yap</button></details>
-          <details class="cl-tool" id="feature-steam"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a3 3 0 1 0 5 2m0-3 5-5m-4 8 7-5M20 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>Steam / CS2</summary><ul><li>Maç bazında K/D/A, ADR ve kafa vuruşu oranı</li><li>Desteklenen demolarda takaslar ve flash etkisi</li></ul></details>
-          <details class="cl-tool" id="feature-lineups"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h8l2 4v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7l2-4zm1 0V4h6m0 0v4m-7 7h8"/></svg>Nade Lineups</summary><ul><li>T/CT, başlangıç noktası ve hedef</li><li>Mevcut fotoğraflar, videolar ve atış notları</li><li>Favorileri kaydedip antrenmanda tekrar açma</li></ul><a class="vt-action" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3397848956" target="_blank" rel="noopener noreferrer">Kaynak rehber ↗</a></details>
-          <details class="cl-tool" id="feature-training"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-8-4v4l3 2"/></svg>Antrenman</summary><ul><li>Haritana uygun atış önerileri</li><li>Süre tutma ve görev işaretleme</li><li>Bir sonraki maç için kişisel çalışma notu</li></ul><a class="vt-action" href="#try">Sunucu seç</a></details>
-          <details class="cl-tool" id="feature-tactics"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17l8-10m-5 0h5v5M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm10-12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Takım taktikleri</summary><ul><li>Harita ve taraf filtreleri</li><li>Her plan için beş oyuncu rolü</li><li>2D tahtada rota çizme ve hareketleri oynatma</li></ul></details>
-          <details class="cl-tool" id="feature-config"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg>Pro Config</summary><ul><li>Crosshair kodunu kopyalama</li><li>Mevcut CFG dosyalarını indirme</li><li>Favori oyuncu ayarlarını hesabında saklama</li></ul></details>
-          <details class="cl-tool" id="feature-servers"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v5H4zm0 9h16v5H4zm3-7v1m0 8v1m8-9h2m-2 8h2"/></svg>Sunucular</summary><ul><li>Mod ve sunucu adına göre arama</li><li>Favori sunucular ve Steam bağlantısı</li></ul></details>
-          <details class="cl-tool" id="feature-esports"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14v14H5zm0 4h14M8 4v4m8-4v4m-8 6h3m2 0h3m-8 3h3"/></svg>E-spor</summary><ul><li>Maç takvimi ve eşleşmeler</li><li>Kaynakta bulunan sonuçlar ve takım bilgisi</li></ul></details>
-          <details class="cl-tool" id="feature-profile"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>Profilim</summary><ul><li>Kullanıcı adı veya Steam ile giriş</li><li>Desteklenen tarayıcılarda ana ekrana ekleme</li></ul></details>
+          <article class="cl-tool" tabindex="-1" id="feature-faceit"><h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M6 15v-4m6 4V5m6 10V8"/></svg>FACEIT Analiz</h3><ul><li>Son maçlar, skorlar ve maç detayları</li><li>Harita bazında sonuçlar ve galibiyet grafiği</li><li>Mevcut istatistiklere göre çalışma önerileri</li></ul><button class="button-cta" type="button" data-auth-open="login">Giriş Yap</button></article>
+          <article class="cl-tool" tabindex="-1" id="feature-steam"><h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a3 3 0 1 0 5 2m0-3 5-5m-4 8 7-5M20 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>Steam / CS2</h3><ul><li>Maç bazında K/D/A, ADR ve kafa vuruşu oranı</li><li>Desteklenen demolarda takaslar ve flash etkisi</li></ul></article>
+          <article class="cl-tool" tabindex="-1" id="feature-lineups"><h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h8l2 4v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7l2-4zm1 0V4h6m0 0v4m-7 7h8"/></svg>Nade Lineups</h3><ul><li>T/CT, başlangıç noktası ve hedef</li><li>Mevcut fotoğraflar, videolar ve atış notları</li><li>Favorileri kaydedip antrenmanda tekrar açma</li></ul><a class="vt-action" href="#tour-lineups">Lineup’lar ↗</a></article>
+          <article class="cl-tool" tabindex="-1" id="feature-training"><h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-8-4v4l3 2"/></svg>Antrenman</h3><ul><li>Haritana uygun atış önerileri</li><li>Süre tutma ve görev işaretleme</li><li>Bir sonraki maç için kişisel çalışma notu</li></ul><a class="vt-action" href="#try">Sunucu seç</a></article>
+          <article class="cl-tool" tabindex="-1" id="feature-tactics"><h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17l8-10m-5 0h5v5M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm10-12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>Takım taktikleri</h3><ul><li>Harita ve taraf filtreleri</li><li>Her plan için beş oyuncu rolü</li><li>2D tahtada rota çizme ve hareketleri oynatma</li></ul></article>
+          <article class="cl-tool" tabindex="-1" id="feature-config"><h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg>Pro Config</h3><ul><li>Crosshair kodunu kopyalama</li><li>Mevcut CFG dosyalarını indirme</li><li>Favori oyuncu ayarlarını hesabında saklama</li></ul></article>
+          <article class="cl-tool" tabindex="-1" id="feature-servers"><h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v5H4zm0 9h16v5H4zm3-7v1m0 8v1m8-9h2m-2 8h2"/></svg>Sunucular</h3><ul><li>Mod ve sunucu adına göre arama</li><li>Favori sunucular ve Steam bağlantısı</li></ul></article>
+          <article class="cl-tool" tabindex="-1" id="feature-esports"><h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14v14H5zm0 4h14M8 4v4m8-4v4m-8 6h3m2 0h3m-8 3h3"/></svg>E-spor</h3><ul><li>Maç takvimi ve eşleşmeler</li><li>Kaynakta bulunan sonuçlar ve takım bilgisi</li></ul></article>
+          <article class="cl-tool" tabindex="-1" id="feature-profile"><h3><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>Profilim</h3><ul><li>Kullanıcı adı veya Steam ile giriş</li><li>Desteklenen tarayıcılarda ana ekrana ekleme</li></ul></article>
           </div>
         </details>
       </section>
@@ -142,14 +197,14 @@
               <div class="vt-mirage" aria-hidden="true"></div>
               <div class="cl-reel-controls" hidden><div class="vt-stage"><span id="lineupStageLabel"></span><small>Temsili atış · Kaydırarak izle</small></div><button type="button" id="skipThrow">Animasyonu atla</button><button type="button" id="playThrow" hidden>Tekrar oynat</button></div>
               <svg class="trajectory" viewBox="0 0 1600 900" preserveAspectRatio="none" shape-rendering="geometricPrecision" aria-hidden="true"><path id="smoke-trajectory" d="M 120 756 C 420 240 980 184 1580 306 C 1380 310 1110 440 920 630 C 875 676 850 690 840 704" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"/></svg>
-              <div class="lineup-copy" id="lineupCopy" aria-hidden="true">Mirage <span>/</span> Smoke</div>
+              <div class="lineup-copy" id="lineupCopy" aria-hidden="true">Smoke <span>/</span> Lineup</div>
               <div class="lineup-hand" aria-hidden="true"><img data-art="/static/lineup/hand.png" alt="" width="1536" height="1024" draggable="false" loading="lazy" decoding="async"></div>
               <div class="lineup-grenade" aria-hidden="true"><img data-art="/static/lineup/smoke-grenade.png" alt="" width="1536" height="1024" draggable="false" loading="lazy" decoding="async"></div>
               <canvas class="smoke-cloud" id="smokeCanvas" aria-hidden="true"></canvas>
               <section class="lineup-result" id="lineupGuidePanel" aria-label="Nade Lineups">
-                <div class="guide-panel-top"><p class="cl-kicker">Mirage / Smoke</p><h2>Kitchen Window</h2></div>
-                <p class="guide-instructions">Köşeye yaslan. Kulenin en üst noktasını hedefle ve zıplayarak at.</p>
-                <div class="guide-panel-foot"><a class="cl-inline-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3397848956" target="_blank" rel="noopener noreferrer">Kaynak rehber ↗</a><small>Temsili animasyon. Güncel yamada denenmedi.</small></div>
+                <div class="guide-panel-top"><p class="cl-kicker">Smoke</p><h2>Lineup’lar</h2></div>
+                <p class="guide-instructions">Haritanı ve bombanı seç. Duruş, nişan ve sonuç fotoğraflarını karşılaştır.</p>
+                <div class="guide-panel-foot"><a class="cl-inline-link" href="#tour-lineups">Fotoğrafları incele ↗</a></div>
               </section>
               <div class="scene-scroll-progress"><span id="lineupProgress"></span></div>
             </div>
@@ -174,11 +229,6 @@
               <label>Konum<select id="guestCity"><option value="">Tüm şehirler</option></select></label>
               <button type="button" class="secondary" id="guestRefresh">Listeyi yenile</button></div>
             <div id="guestServers" class="server-picks" aria-live="polite"></div>
-            <details class="manual-address"><summary>Sunucu adresiyle katıl</summary>
-            <label for="serverAddress">Sunucu adresi<input id="serverAddress" type="text" inputmode="url" placeholder="sunucu:27015" autocomplete="off" list="quickServerAddresses"><datalist id="quickServerAddresses"></datalist></label>
-            <div class="cl-try-actions"><button id="serverConnect" class="cl-cta cl-cta-secondary" type="button">Steam’de aç <span aria-hidden="true">↗</span></button><button id="serverSave" class="cl-cta cl-cta-secondary" type="button">Bu cihazda kaydet</button></div>
-            <p id="serverMessage" class="server-message" role="status">Bağlanmak için Steam’in kurulu olması gerekir.</p>
-          </details>
           </section>
         </div>
       </section>
@@ -198,9 +248,23 @@
         </div>
       </section>
 
-      <section class="cl-shell cl-final" id="access" aria-labelledby="cl-final-title">
-        <div><h2 id="cl-final-title">Son maçından bir hedef seç.</h2><p>Maçlarını incele, çalışacağın açıyı seç ve bir sonraki maça hazırlan. Vantap GG ücretsiz.</p></div>
-        <button type="button" class="cl-cta cl-cta-primary" data-auth-open="register">Ücretsiz hesap oluştur <span aria-hidden="true">↗</span></button>
+      <section class="cl-shell vt-plans" id="access" aria-labelledby="plans-title">
+        <h2 id="plans-title">Planlar</h2>
+        <p>Tüm mevcut araçlar ücretsiz. Plus ve Premium fiyatları tahminidir. Henüz ödeme alınmıyor.</p>
+        <div class="vt-prices">
+          <article><h3>Ücretsiz</h3><div><strong>€0</strong><span>/ ay</span></div>
+            <ul><li>FACEIT &amp; Steam / CS2</li><li>Lineup’lar</li><li>Pro Config</li><li>Antrenman</li></ul>
+            <button class="cl-cta cl-cta-primary" type="button" data-auth-open="register">Ücretsiz hesap oluştur</button>
+          </article>
+          <article><h3>Plus</h3><div><strong>€3,99</strong><span>/ ay</span></div>
+            <ul><li>Ücretsiz plandaki her şey</li><li>Haftalık gelişim raporları</li><li>Kişisel çalışma takvimi</li></ul>
+            <small>Planlanıyor</small>
+          </article>
+          <article><h3>Premium</h3><div><strong>€7,99</strong><span>/ ay</span></div>
+            <ul><li>Plus planındaki her şey</li><li>Takımla paylaşılan taktikler</li><li>Takım performans raporları</li></ul>
+            <small>Planlanıyor</small>
+          </article>
+        </div>
       </section>
       <footer class="cl-shell cl-footer"><a href="#guestWelcome"><img width="158" height="28" src="/static/vantap.svg" alt="Vantap GG"></a><span>Bağımsız CS2 analiz ve antrenman aracı.</span></footer>
     </div>    <nav id="appTabs" class="app-tabs" aria-label="Uygulama sekmeleri" hidden><a class="sidebar-logo" href="/" aria-label="Vantap GG ana sayfa"><img src="/static/vantap.svg" alt="Vantap GG"></a><button id="sidebarToggle" class="sidebar-toggle" type="button" aria-label="Menüyü daralt" aria-expanded="true" aria-controls="appTabs">☰</button><div class="workspace-nav-title"><span>OYUNCU ALANI</span></div>
@@ -272,23 +336,24 @@
   <footer class="app-footer">Vantap GG kişisel analiz aracıdır; FACEIT ile bağlantılı resmî bir ürün değildir. Öneriler istatistik temelli başlangıç noktalarıdır. Maç demosu incelenmeden kesin nişan, pozisyon veya karar hatası iddia edilmez. API anahtarı yalnızca sunucu tarafında tutulmalıdır.</footer>
 </div>
 
-<script src="/static/vantap.js?v=vt3" defer></script>
-<script src="/static/landing-preview.js?v=vt1" defer></script>
+<script src="/static/vantap.js?v=vt4" defer></script>
+<script src="/static/landing-preview.js?v=vt4" defer></script>
 <script src="/static/vendor/gsap-3.13.0/gsap.min.js" defer></script>
 <script src="/static/vendor/gsap-3.13.0/ScrollTrigger.min.js" defer></script>
 <script src="/static/vendor/lenis-1.3.32/lenis.min.js" defer></script>
 <script src="/static/lineup-catalog.js?v=vt1" defer></script>
 
 <script src="/static/practice-servers.js?v=vt3" defer></script>
-<script src="/static/app.js?v=vt3" defer></script>
-  <script src="/static/landing-motion.js?v=vt1" defer></script>
+<script src="/static/app.js?v=vt4" defer></script>
+  <script src="/static/tour.js?v=vt4" defer></script>
+  <script src="/static/landing-motion.js?v=vt4" defer></script>
 <script src="/static/ui-motion.js?v=vt1" defer></script>
 <script src="/static/performance-model.js?v=vt2" defer></script><script src="/static/performance-lab.js?v=vt2" defer></script><script src="/static/tracking-ui.js?v=vt1" defer></script>
 <script src="/static/nade-lineups.js?v=vt1" defer></script>
 <script src="/static/server-browser.js?v=vt1" defer></script>
 <script src="/static/training.js?v=vt1" defer></script><script src="/static/tactics.js?v=vt1" defer></script>
 <script src="/static/settings-ui.js?v=vt1" defer></script>
-<script src="/static/i18n-extra.js?v=vt3" defer></script>
+<script src="/static/i18n-extra.js?v=vt4" defer></script>
 <script src="/static/i18n.js?v=vt1" defer></script>
 <script src="/static/admin-link.js?v=vt1" defer></script>
 <script src="/static/esports.js?v=vt1" defer></script><script src="/static/tactical-board.js?v=vt1" defer></script><script src="/static/pwa.js?v=vt1" defer></script><script src="/static/mobile.js?v=vt1" defer></script></body>
