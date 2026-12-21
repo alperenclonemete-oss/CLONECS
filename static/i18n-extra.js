@@ -1,5 +1,7 @@
 // Turkish UI source -> en, ru, de, es, fr, pt, zh, hi, ar. Keep the order in sync with i18n.js.
 window.CloneLocaleText = {
+  "Bombanın düşeceği yeri haritadan seç.": ["Pick where the grenade should land.", "Выбери на карте, куда должна упасть граната.", "Wähle auf der Karte, wo die Granate landen soll.", "Elige en el mapa dónde debe caer la granada.", "Choisis sur la carte où la grenade doit tomber.", "Escolha no mapa onde a granada deve cair.", "在地图上选择投掷物的落点。", "मैप पर चुनें कि ग्रेनेड कहाँ गिरे।", "اختر على الخريطة مكان سقوط القنبلة."],
+  "Nereden atacağını seç. Numaralar listeyle aynı.": ["Pick where to throw from. Numbers match the list.", "Выбери, откуда бросать. Номера совпадают со списком.", "Wähle, von wo du wirfst. Die Nummern stehen auch in der Liste.", "Elige desde dónde lanzar. Los números coinciden con la lista.", "Choisis d’où lancer. Les numéros correspondent à la liste.", "Escolha de onde lançar. Os números são os mesmos da lista.", "选择投掷位置，编号与列表一致。", "चुनें कि कहाँ से फेंकना है। नंबर सूची जैसे ही हैं।", "اختر مكان الرمي. الأرقام مطابقة للقائمة."],
   "Güvenlik": ["Security", "Безопасность", "Sicherheit", "Seguridad", "Sécurité", "Segurança", "安全", "सुरक्षा", "الأمان"],
   "Oturumlar": ["Sessions", "Сеансы", "Sitzungen", "Sesiones", "Sessions", "Sessões", "登录会话", "सत्र", "الجلسات"],
   "Parolayı değiştir": ["Change password", "Сменить пароль", "Passwort ändern", "Cambiar contraseña", "Changer le mot de passe", "Alterar senha", "修改密码", "पासवर्ड बदलें", "تغيير كلمة المرور"],
