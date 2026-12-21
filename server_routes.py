@@ -111,19 +111,31 @@ _catalog = {k: {r["address"]: r for r in _cache.get(k, {}).get("servers", [])}
 
 
 def steam_mode(name):
-    text = name.upper()
+    text = name.upper().split("#")[0].split("[")[0]
     for pattern, label in (
+        (r"CUSTOM MATCHES", "Custom Matches"), (r"SKIN (?:INSPECT|VIEWER)", "Skin Inspect"),
+        (r"RETAKE CARDS", "Retake Cards"), (r"DUELS 2X2", "Duels 2x2"),
+        (r"DM MULTICFG", "MultiCFG DM"), (r"SURF COMBAT", "Surf Combat"),
         (r"PISTOL\s*RETAKE", "Pistol Retake"), (r"RETAKE", "Retake"),
         (r"PISTOL\s*(?:DM|DEATHMATCH)", "Pistol DM"),
         (r"HS\s*(?:DM|DEATHMATCH)", "HS DM"), (r"AWP\s*DM", "AWP DM"),
         (r"AIM\s*DM", "AIM-DM"), (r"(?:DEATHMATCH|DM)\b", "Deathmatch"),
         (r"DUELS?", "Duels"), (r"5[XХV]5", "5x5"), (r"2[XХV]2", "2x2"),
-        (r"\b(AWP|ARENA|SURF|KZ|BHOP|CLUTCH|PUBLIC|EXECUTE|RUSH|HNS|JAIL|KNIFE|MINIGAMES)\b", None),
+        (r"\b(AWP|ARENA|SURF|KZ|BHOP|CLUTCH|PUBLIC|EXECUTE|RUSH|HNS|JAIL|KNIFE|MANIAC|DEATHRUN|MINIGAMES)\b", None),
     ):
         match = re.search(pattern, text)
         if match:
             return label or match.group()
     return ""
+
+
+def steam_capacity(name, reported):
+    # Some hosts publish the engine ceiling even for e.g. 9-slot rooms.
+    limit = number(reported)
+    slots = re.search(r"\b([1-9]\d?) SLOTS?\b", name, re.I)
+    if slots and int(slots[1]) <= (limit or 64):
+        return int(slots[1])
+    return limit if limit and limit < 64 else None
 
 
 def steam_rows(key, items):
@@ -142,10 +154,13 @@ def steam_rows(key, items):
         known = _catalog[key].get(endpoint)
         if not known:
             continue
+        code = re.search(r"\[([A-Z]{2})\]", name)
+        if code and code[1] != known["country"].upper():
+            continue
         clean[endpoint] = dict(id=f"{key}:{endpoint}", provider=key, address=endpoint,
             name=name, mode=steam_mode(name), city=known["city"], country=known["country"],
             map=str(row.get("map") or "")[:100], players=number(row.get("players")),
-            capacity=number(row.get("max_players")), bots=number(row.get("bots")), stale=False)
+            capacity=steam_capacity(name, row.get("max_players")), bots=number(row.get("bots")), stale=False)
     return list(clean.values())
 
 
@@ -201,16 +216,21 @@ async def refresh(client, key):
 @router.get("/api/servers")
 async def server_directory(retry: str = ""):
     global _checked
-    if retry and retry not in PROVIDERS:
+    if retry and retry != "all" and retry not in PROVIDERS:
         raise HTTPException(400, "Bilinmeyen sağlayıcı")
     async with _lock:
         if not _checked or time.monotonic() - _checked > 90 or not _cache:
             async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
                 await asyncio.gather(*(refresh(client, key) for key, info in PROVIDERS.items() if info[2]))
             _checked = time.monotonic()
-        elif retry and time.time() - _cache.get(retry, {}).get("checkedAt", 0) >= 20:
-            async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
-                await refresh(client, retry)
+        elif retry:
+            keys = PROVIDERS if retry == "all" else [retry]
+            due = [k for k in keys if time.time() - _cache.get(k, {}).get("checkedAt", 0) >= 20]
+            if due:
+                async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+                    await asyncio.gather(*(refresh(client, k) for k in due))
+                if retry == "all":
+                    _checked = time.monotonic()
     providers, servers = [], []
     for key, (name, url, endpoint) in PROVIDERS.items():
         cached = _cache.get(key, {})

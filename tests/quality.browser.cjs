@@ -228,6 +228,16 @@ async function run(browser,mode){
   assert.match(await text('.server-occupancy'),/1 \/ 22.*|1 \/ 22/);
   assert.match(await text('.server-occupancy'),/Bot sayacı 4/);
   await act('#serverAvailable');assert.equal(await p.locator('.server-card').count(),1);
+  await act('[data-toggle-ping]');
+  await p.fill('[data-ping] input','43');await act('[data-ping] button');
+  assert.match(await text('[data-toggle-ping]'),/43 ms/);
+  await p.selectOption('#directorySort','ping');
+  await act('#sdMore');await p.selectOption('#sdMax','30');
+  assert.equal(await p.locator('.server-card').count(),0);
+  await p.selectOption('#sdMax','50');assert.equal(await p.locator('.server-card').count(),1);
+  await act('[data-source="warmup"]');assert.equal(await p.inputValue('#serverProvider'),'warmup');
+  await act('#sdRetake');assert.equal(await p.locator('.server-card').count(),0);
+  await act('#dmOnly');assert.equal(await p.locator('.server-card').count(),1);
   await act('.server-save');await act('#serverSaved');await shot('servers');
   offline=true;await act('#serverRefresh');await p.waitForTimeout(150);
   assert.match(await text('#serverStatus'),/güncellenemedi/);

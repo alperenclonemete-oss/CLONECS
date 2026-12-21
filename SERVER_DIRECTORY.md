@@ -1,15 +1,36 @@
-# Community server directory
+# Vantap GG community servers
 
-The Sunucular tab uses `/api/servers`. WarmupServer and CYBERSHOKE supply the addresses; CLONE LAB does not probe arbitrary game servers. CYBERSHOKE game ID 2 is CS2, while ID 1 is excluded as legacy CS:GO.
+The Sunucular tab, guest finder and practice picker share `GET /api/servers`.
+Only fixed HTTPS feeds are queried. No game hosts or arbitrary URLs are probed.
 
-Sources:
-- https://warmupserver.net/servers.php — `/api/servercards/query.php`
-- https://cybershoke.net/cs2 — `/api/api/v2/main/data`
-- https://xplay.gg/servers — directory link only (public listing requests rejected)
-- https://pracc.com/play — directory link only (no verified public server feed integrated)
+- WarmupServer uses its server cards. Demo or stale payloads are rejected.
+- PRACC uses its public deathmatch directory filtered to CS2.
+- CYBERSHOKE uses game ID 2. XPLAY.GG uses its public play directory.
+- When either of the last two sources refuses access or fails, the server requests
+  Steam's IGameServersService/GetServerList/v1 for app 730 using STEAM_API_KEY
+  in a server-side header. No key means no Steam fallback.
 
-Provider requests run concurrently with ten-second timeouts and a shared 90-second cache. A failed refresh preserves the last list, explicitly marked stale. Data older than 24 hours is excluded. The bundled snapshot contains only normalized public server fields; it is a fallback, never a live occupancy source. Provider blocks can therefore leave a provider unavailable after the snapshot expires. No cookies, player profiles or API credentials are included.
+The Steam path is deliberately partial. Only provider-branded, public CS2
+entries with an exact IP and game port from the provider directory qualify.
+The address catalog starts from static/server-directory-snapshot.json and
+updates in memory on successful provider responses. An explicit country in
+the server name must agree with the recorded country. Location comes from
+that catalog. Mode is parsed from the current server name. Steam supplies
+the current map, players and bots. A stated room limit in the current name
+takes precedence over a larger reported maximum. A bare 64-slot engine
+ceiling is treated as unknown. Accounts, Prime and reserved slots can still
+affect access. Do not add bots to or subtract them from the reported count.
 
-Search, provider, city, mode, available-slot and saved-server filters run locally. Results are paginated (30 cards). Steam links and console commands contain validated IPv4 addresses and ports. Favorites are account-namespaced in this browser's local storage, not synchronized across devices. Joining may still require a provider subscription or Prime.
+Requests run concurrently with a shared 90-second cache. Manual refresh
+uses retry=all or a provider ID with a 20-second cooldown per source.
+Failures retain addresses for at most 30 days with stale status and without
+map or occupancy. An old catalog alone never provides a current listing.
+Check providers[].source, directError, steamStatus and checkedAt for diagnostics.
 
-Checks: `python -m unittest discover -s tests -p test_server_directory.py` and `node tests/pro-config-navigation.test.cjs`. UI checks cover search, populated mode options, favorites, pagination and generated Steam links. Tests do not launch Steam or join a server.
+The directory renders 18 cards per page. Favorites are scoped to the
+account in local browser storage. In-game ping readings are entered by
+the user and expire from memory after 15 minutes or on account change.
+No web request duration or geographical estimate is presented as game ping.
+
+Run python -m pytest tests/test_server_directory.py and node tests/quality.browser.cjs.
+Tests do not launch Steam or join a game.

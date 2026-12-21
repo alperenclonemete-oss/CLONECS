@@ -19,13 +19,13 @@
     if(m==='Xplay')return s.provider==='xplay';
     if(m==='Retake')return /retake/i.test(s.mode);
     if(m==='Aim')return /aim/i.test(s.mode);
-    return /deathmatch|\bdm\b|^dm_/i.test(s.mode);
+    return s.provider==='warmup'||/deathmatch|dm\b|^dm_/i.test(s.mode);
   };
   const open=s=>Number.isInteger(s.players)&&s.players>=0&&s.players<s.capacity;
   const link=a=>'<a class="button-cta" href="steam://connect/'+esc(a)+'">Steam’de aç</a><button type="button" class="secondary" data-connect-copy="'+esc(a)+'">Komutu kopyala</button>';
   const cityLabel=c=>/^[a-z]+-[a-z]+$/.test(c)?c.toUpperCase() :c;
   const timers=new WeakMap();
-  const eu=s=>s.city?.startsWith('eu-')||['DE','GB','NL','FR','SE','FI','PL','TR','ES'].includes(s.country);
+  const eu=s=>s.city?.startsWith('eu-')||['DE','GB','NL','FR','SE','FI','PL','TR','ES'].includes(s.country?.toUpperCase());
   const knownScenes=new Set(['ancient','anubis','cache','dust2','inferno','mirage','nuke','overpass','train','vertigo']);
   function row(s){
     const slug=String(s.map||'').toLowerCase().replace(/^de_/,'');

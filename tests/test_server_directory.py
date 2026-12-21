@@ -43,6 +43,18 @@ class DirectoryTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(s._cache["warmup"]["stale"])
             with self.assertRaises(s.HTTPException): await s.server_directory("unknown")
 
+    async def test_refresh_all_respects_recent_checks(self):
+        async def respond(request):
+            self.assertEqual(request.url.host, "pracc.com")
+            return httpx.Response(200,json=[dict(Game="cs2",Address="1.1.1.1:27015")])
+        cache={key: {"checkedAt":time.time()} for key in s.PROVIDERS}
+        cache["pracc"]["checkedAt"] -= 21
+        client=httpx.AsyncClient(transport=httpx.MockTransport(respond))
+        with patch.object(s,"_cache",cache), patch.object(s,"_checked",time.monotonic()), patch.object(s.httpx,"AsyncClient",return_value=client):
+            result=await s.server_directory("all")
+            self.assertEqual(len(result["servers"]),1)
+            await s.server_directory("all")
+
     async def test_targeted_retry(self):
         called=[]
         async def respond(request):
@@ -70,6 +82,13 @@ class DirectoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await s.server_directory())['servers'][0]['map'],'')
         s._cache['warmup']['updatedAt']=time.time()-30*86400-1
         self.assertEqual((await s.server_directory())['servers'],[])
+    def test_actual_slots_and_submodes(self):
+        self.assertEqual(s.steam_capacity("DM #12 (20 SLOTS)", 64), 20)
+        self.assertIsNone(s.steam_capacity("DM #12", 64))
+        self.assertEqual(s.steam_capacity("DM #12", 19), 19)
+        self.assertEqual(s.steam_mode("CS2 CUSTOM MATCHES [KZ]"), "Custom Matches")
+        self.assertEqual(s.steam_mode("CS2 PISTOLDM | FFA"), "Pistol DM")
+
     async def test_steam_requires_provider_game_endpoint_and_cs2(self):
         rows = [dict(addr="1.1.1.1:27020", gameport=27015, appid=730, name="XPLAY.GG | Retake #1",
                      players=5, max_players=10, bots=1, map="de_cache", password=False)]
