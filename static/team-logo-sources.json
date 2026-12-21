@@ -2,35 +2,35 @@
   {
     "team": "Spirit",
     "logo": "spirit",
-    "rank": 1,
+    "rank": 3,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "Vitality",
     "logo": "vitality",
-    "rank": 2,
+    "rank": 4,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "FURIA",
     "logo": "furia",
-    "rank": 3,
+    "rank": 1,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "MOUZ",
     "logo": "mouz",
-    "rank": 4,
+    "rank": 2,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "Aurora",
     "logo": "aurora",
-    "rank": 5,
+    "rank": 8,
     "source": "https://auroragg.my/",
     "local": true,
     "file": "/static/team-logos/aurora-current.svg",
@@ -39,7 +39,7 @@
   {
     "team": "Falcons",
     "logo": "falcons",
-    "rank": 6,
+    "rank": 13,
     "source": "Existing local logo asset",
     "local": true
   },
@@ -53,12 +53,12 @@
   {
     "team": "Legacy",
     "logo": "legacy",
-    "rank": 8,
+    "rank": 16,
     "source": "Existing local logo asset",
     "local": true
   },
   {
-    "team": "BetBoom",
+    "team": "BETBOOM",
     "logo": "betboom",
     "rank": 9,
     "source": "Existing local logo asset",
@@ -67,141 +67,172 @@
   {
     "team": "G2",
     "logo": "g2",
-    "rank": 10,
+    "rank": 6,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "Natus Vincere",
     "logo": "navi",
-    "rank": 11,
+    "rank": 5,
     "source": "https://csbud.gg/team-logos/natus-vincere-6c6f3dbc.png",
     "local": true
   },
   {
     "team": "PARIVISION",
     "logo": "parivision",
-    "rank": 12,
+    "rank": 15,
     "source": "https://csbud.gg/team-logos/parivision-70477616.png",
     "local": true
   },
   {
     "team": "MIBR",
     "logo": "mibr",
-    "rank": 13,
+    "rank": 18,
     "source": "https://csbud.gg/team-logos/mibr-5d7d97c7.png",
     "local": true
   },
   {
     "team": "1win",
     "logo": "1win",
-    "rank": 14,
+    "rank": 10,
     "source": "https://csbud.gg/team-logos/1win-b4821da9.png",
     "local": true
   },
   {
     "team": "9z",
     "logo": "9z",
-    "rank": 15,
+    "rank": 25,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "The MongolZ",
     "logo": "mongolz",
-    "rank": 16,
+    "rank": 11,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "Astralis",
     "logo": "astralis",
-    "rank": 17,
+    "rank": 23,
     "source": "https://csbud.gg/team-logos/astralis-a5d5912e.png",
     "local": true
   },
   {
     "team": "FaZe",
     "logo": "faze",
-    "rank": 18,
+    "rank": 24,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "Ninjas in Pyjamas",
     "logo": "nip",
-    "rank": 20,
+    "rank": 14,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "Nemiga",
     "logo": "nemiga",
-    "rank": 21,
+    "rank": 12,
     "source": "https://csbud.gg/team-logos/nemiga-gaming-dd403b2e.png",
     "local": true
   },
   {
     "team": "B8",
     "logo": "b8",
-    "rank": 22,
+    "rank": 21,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "Liquid",
     "logo": "liquid",
-    "rank": 23,
+    "rank": 17,
     "source": "https://csbud.gg/team-logos/team-liquid-251f466b.png",
     "local": true
   },
   {
     "team": "HEROIC",
     "logo": "heroic",
-    "rank": 24,
+    "rank": 22,
     "source": "Existing local logo asset",
     "local": true
   },
   {
     "team": "magic",
     "logo": "magic",
-    "rank": 25,
     "source": "https://csbud.gg/team-logos/magic-28250058.png",
     "local": true
   },
   {
     "team": "Envy",
     "logo": "envy",
-    "rank": 26,
     "source": "https://csbud.gg/team-logos/team-envy-2c324ada.png",
     "local": true
   },
   {
     "team": "GamerLegion",
     "logo": "gamerlegion",
-    "rank": 27,
+    "rank": 30,
     "source": "https://www.gamerlegion.gg/cdn/shop/files/Core_Logo_White_Black.svg?v=1697103240&width=50",
     "local": true
   },
   {
     "team": "Luminosity",
     "logo": "luminosity",
-    "rank": 28,
     "source": "https://csbud.gg/team-logos/luminosity-gaming-354406ce.png",
     "local": true
   },
   {
     "team": "Alliance",
     "logo": "alliance",
-    "rank": 29,
     "source": "https://csbud.gg/team-logos/alliance-f354d699.png",
     "local": true
   },
   {
     "team": "Eternal Fire",
     "logo": "eternalfire",
-    "rank": 30,
+    "rank": 20,
     "source": "https://csbud.gg/team-logos/eternal-fire-0c4fd307.png",
+    "local": true
+  },
+  {
+    "team": "100 Thieves",
+    "rank": 19,
+    "logo": "100thieves",
+    "source": "https://cdn-api.pandascore.co/dark_images/team/dark_image/126452/190px_100_thieves_darkmode.png",
+    "local": true
+  },
+  {
+    "team": "BIG",
+    "rank": 26,
+    "logo": "big",
+    "source": "https://cdn-api.pandascore.co/dark_images/team/dark_image/3249/103px_big_2020_darkmode.png",
+    "local": true
+  },
+  {
+    "team": "fnatic",
+    "rank": 27,
+    "logo": "fnatic",
+    "source": "https://cdn-api.pandascore.co/images/team/image/3217/1199px_fnatic_2020_allmode.png",
+    "local": true
+  },
+  {
+    "team": "HOTU",
+    "rank": 28,
+    "logo": "hotu",
+    "source": "https://cdn-api.pandascore.co/dark_images/team/dark_image/130569/148px_hotu_2022_darkmode.png",
+    "local": true
+  },
+  {
+    "team": "FlyQuest",
+    "rank": 29,
+    "logo": "flyquest",
+    "source": "https://cdn-api.pandascore.co/images/team/image/134746/fly_questlogo_square.png",
     "local": true
   }
 ]

@@ -1,371 +1,393 @@
 {
   "source": "HLTV World Ranking",
-  "source_url": "https://www.hltv.org/ranking/teams/2026/october/26",
-  "ranking_date": "2026-10-26",
-  "retrieved_date": "2026-10-31",
+  "source_url": "https://www.hltv.org/ranking/teams/2026/december/21",
+  "ranking_date": "2026-12-21",
+  "retrieved_date": "2026-12-21",
   "teams": [
     {
       "rank": 1,
-      "name": "Spirit",
-      "logo": "spirit",
-      "players": [
-        "sh1ro",
-        "magixx",
-        "tN1R",
-        "zont1x",
-        "donk"
-      ]
-    },
-    {
-      "rank": 2,
-      "name": "Vitality",
-      "logo": "vitality",
-      "players": [
-        "apEX",
-        "ropz",
-        "ZywOo",
-        "flameZ",
-        "mezii"
-      ]
-    },
-    {
-      "rank": 3,
       "name": "FURIA",
-      "logo": "furia",
       "players": [
         "FalleN",
         "yuurih",
         "YEKINDAR",
         "KSCERATO",
         "molodoy"
-      ]
+      ],
+      "logo": "furia",
+      "squad_id": 124530
     },
     {
-      "rank": 4,
+      "rank": 2,
       "name": "MOUZ",
-      "logo": "mouz",
       "players": [
         "torzsi",
         "Spinx",
         "xertioN",
         "PR",
         "xelex"
-      ]
+      ],
+      "logo": "mouz",
+      "squad_id": 3240
+    },
+    {
+      "rank": 3,
+      "name": "Spirit",
+      "players": [
+        "sh1ro",
+        "magixx",
+        "tN1R",
+        "zont1x",
+        "donk"
+      ],
+      "logo": "spirit",
+      "squad_id": 124523
+    },
+    {
+      "rank": 4,
+      "name": "Vitality",
+      "players": [
+        "apEX",
+        "ropz",
+        "ZywOo",
+        "flameZ",
+        "mezii"
+      ],
+      "logo": "vitality",
+      "squad_id": 3455
     },
     {
       "rank": 5,
-      "name": "Aurora",
-      "logo": "aurora",
-      "players": [
-        "XANTARES",
-        "woxic",
-        "Jimpphat",
-        "kyxsan",
-        "Wicadia"
-      ]
-    },
-    {
-      "rank": 6,
-      "name": "Falcons",
-      "logo": "falcons",
-      "players": [
-        "karrigan",
-        "NiKo",
-        "TeSeS",
-        "m0NESY",
-        "kyousuke"
-      ]
-    },
-    {
-      "rank": 7,
-      "name": "FUT",
-      "logo": "fut",
-      "players": [
-        "SunPayus",
-        "xfl0ud",
-        "dem0n",
-        "Krabeni",
-        "dziugss"
-      ]
-    },
-    {
-      "rank": 8,
-      "name": "Legacy",
-      "logo": "legacy",
-      "players": [
-        "arT",
-        "dumau",
-        "latto",
-        "n1ssim",
-        "try"
-      ]
-    },
-    {
-      "rank": 9,
-      "name": "BetBoom",
-      "logo": "betboom",
-      "players": [
-        "Boombl4",
-        "zorte",
-        "S1ren",
-        "d1Ledez",
-        "Magnojez"
-      ]
-    },
-    {
-      "rank": 10,
-      "name": "G2",
-      "logo": "g2",
-      "players": [
-        "huNter-",
-        "NertZ",
-        "r1nkle",
-        "HeavyGod",
-        "MATYS"
-      ]
-    },
-    {
-      "rank": 11,
       "name": "Natus Vincere",
-      "logo": "navi",
       "players": [
         "Aleksib",
         "iM",
         "b1t",
         "w0nderful",
         "makazze"
-      ]
+      ],
+      "logo": "navi",
+      "squad_id": 3216
     },
     {
-      "rank": 12,
-      "name": "PARIVISION",
-      "logo": "parivision",
+      "rank": 6,
+      "name": "G2",
       "players": [
-        "HObbit",
-        "FL1T",
-        "Jame",
-        "xiELO",
-        "zweih"
-      ]
+        "huNter-",
+        "NertZ",
+        "r1nkle",
+        "HeavyGod",
+        "MATYS"
+      ],
+      "logo": "g2",
+      "squad_id": 3210
     },
     {
-      "rank": 13,
-      "name": "MIBR",
-      "logo": "mibr",
+      "rank": 7,
+      "name": "FUT",
       "players": [
-        "LNZ",
-        "nqz",
-        "insani",
-        "venomzera",
-        "tomaszin"
-      ]
+        "SunPayus",
+        "xfl0ud",
+        "dem0n",
+        "Krabeni",
+        "dziugss"
+      ],
+      "logo": "fut",
+      "squad_id": 136955
     },
     {
-      "rank": 14,
+      "rank": 8,
+      "name": "Aurora",
+      "players": [
+        "XANTARES",
+        "woxic",
+        "Jimpphat",
+        "kyxsan",
+        "Wicadia"
+      ],
+      "logo": "aurora",
+      "squad_id": 131505
+    },
+    {
+      "rank": 9,
+      "name": "BETBOOM",
+      "players": [
+        "Boombl4",
+        "zorte",
+        "S1ren",
+        "d1Ledez",
+        "Magnojez"
+      ],
+      "logo": "betboom",
+      "squad_id": 133458
+    },
+    {
+      "rank": 10,
       "name": "1win",
-      "logo": "1win",
       "players": [
         "Ax1Le",
         "nafany",
         "BELCHONOKK",
         "fame",
         "ArtFr0st"
-      ]
+      ],
+      "logo": "1win",
+      "squad_id": 126944
     },
     {
-      "rank": 15,
-      "name": "9z",
-      "logo": "9z",
-      "players": [
-        "max",
-        "dgt",
-        "meyern",
-        "luchov",
-        "HUASOPEEK"
-      ]
-    },
-    {
-      "rank": 16,
+      "rank": 11,
       "name": "The MongolZ",
-      "logo": "mongolz",
       "players": [
         "nin9",
         "bLitz",
         "Techno",
         "910",
         "cobrazera"
-      ]
+      ],
+      "logo": "mongolz",
+      "squad_id": 3272
     },
     {
-      "rank": 17,
-      "name": "Astralis",
-      "logo": "astralis",
-      "players": [
-        "phzy",
-        "siuhy",
-        "Staehr",
-        "ryu",
-        "cmtry"
-      ]
-    },
-    {
-      "rank": 18,
-      "name": "FaZe",
-      "logo": "faze",
-      "players": [
-        "frozen",
-        "Twistzz",
-        "Neityu",
-        "jcobbb",
-        "JBOEN"
-      ]
-    },
-    {
-      "rank": 20,
-      "name": "Ninjas in Pyjamas",
-      "logo": "nip",
-      "players": [
-        "stavn",
-        "sjuush",
-        "Krimbo",
-        "adamb",
-        "xKacpersky"
-      ]
-    },
-    {
-      "rank": 21,
+      "rank": 12,
       "name": "Nemiga",
-      "logo": "nemiga",
       "players": [
         "KaiR0N-",
         "Xant3r",
         "robo",
         "khaN",
         "syph0"
-      ]
+      ],
+      "logo": "nemiga",
+      "squad_id": 124522
     },
     {
-      "rank": 22,
-      "name": "B8",
-      "logo": "b8",
+      "rank": 13,
+      "name": "Falcons",
       "players": [
-        "alex666",
-        "npl",
-        "kensizor",
-        "esenthial",
-        "s1zzi"
-      ]
+        "NiKo",
+        "TeSeS",
+        "m0NESY"
+      ],
+      "logo": "falcons",
+      "squad_id": 130564
     },
     {
-      "rank": 23,
+      "rank": 14,
+      "name": "Ninjas in Pyjamas",
+      "players": [
+        "stavn",
+        "sjuush",
+        "Krimbo",
+        "adamb",
+        "xKacpersky"
+      ],
+      "logo": "nip",
+      "squad_id": 3218
+    },
+    {
+      "rank": 15,
+      "name": "PARIVISION",
+      "players": [
+        "HObbit",
+        "FL1T",
+        "Jame",
+        "xiELO",
+        "zweih"
+      ],
+      "logo": "parivision",
+      "squad_id": 133719
+    },
+    {
+      "rank": 16,
+      "name": "Legacy",
+      "players": [
+        "arT",
+        "dumau",
+        "latto",
+        "try"
+      ],
+      "logo": "legacy",
+      "squad_id": 133708
+    },
+    {
+      "rank": 17,
       "name": "Liquid",
-      "logo": "liquid",
       "players": [
         "NAF",
         "EliGE",
         "malbsMd",
         "JT",
         "Jorko"
-      ]
+      ],
+      "logo": "liquid",
+      "squad_id": 3213
     },
     {
-      "rank": 24,
-      "name": "HEROIC",
-      "logo": "heroic",
+      "rank": 18,
+      "name": "MIBR",
       "players": [
-        "Brollan",
-        "nilo",
-        "susp",
-        "MartinezSa",
-        "Chr1zN"
-      ]
+        "LNZ",
+        "nqz",
+        "insani",
+        "venomzera",
+        "tomaszin"
+      ],
+      "logo": "mibr",
+      "squad_id": 3250
     },
     {
-      "rank": 25,
-      "name": "magic",
-      "logo": "magic",
+      "rank": 19,
+      "name": "100 Thieves",
       "players": [
-        "MaSvAl",
-        "lattykk",
-        "sFade8",
-        "AW",
-        "tenzy"
-      ]
+        "device",
+        "rain",
+        "Gizmy",
+        "sirah",
+        "poiii"
+      ],
+      "logo": "100thieves",
+      "squad_id": 126452
     },
     {
-      "rank": 26,
-      "name": "Envy",
-      "logo": "envy",
-      "players": [
-        "Maka",
-        "Lucky",
-        "misutaaa",
-        "Kursy",
-        "Graviti"
-      ]
-    },
-    {
-      "rank": 27,
-      "name": "GamerLegion",
-      "logo": "gamerlegion",
-      "players": [
-        "REZ",
-        "shalfey",
-        "Tauson",
-        "FL4MUS",
-        "hypex"
-      ]
-    },
-    {
-      "rank": 28,
-      "name": "Luminosity",
-      "logo": "luminosity",
-      "players": [
-        "Rainwaker",
-        "afro",
-        "lux",
-        "yxngstxr",
-        "AZUWU"
-      ]
-    },
-    {
-      "rank": 29,
-      "name": "Alliance",
-      "logo": "alliance",
-      "players": [
-        "twist",
-        "eraa",
-        "bobeksde",
-        "upE",
-        "avid"
-      ]
-    },
-    {
-      "rank": 30,
+      "rank": 20,
       "name": "Eternal Fire",
-      "logo": "eternalfire",
       "players": [
         "MisteM",
         "regali",
         "soulfly",
         "Kvem",
         "jottAAA"
-      ]
+      ],
+      "logo": "eternalfire",
+      "squad_id": 129413
+    },
+    {
+      "rank": 21,
+      "name": "B8",
+      "players": [
+        "alex666",
+        "npl",
+        "kensizor",
+        "esenthial",
+        "s1zzi"
+      ],
+      "logo": "b8",
+      "squad_id": 129381
+    },
+    {
+      "rank": 22,
+      "name": "HEROIC",
+      "players": [
+        "Brollan",
+        "nilo",
+        "susp",
+        "MartinezSa",
+        "Chr1zN"
+      ],
+      "logo": "heroic",
+      "squad_id": 3246
+    },
+    {
+      "rank": 23,
+      "name": "Astralis",
+      "players": [
+        "phzy",
+        "siuhy",
+        "Staehr",
+        "ryu"
+      ],
+      "logo": "astralis",
+      "squad_id": 3209
+    },
+    {
+      "rank": 24,
+      "name": "FaZe",
+      "players": [
+        "frozen",
+        "Twistzz",
+        "Neityu",
+        "jcobbb",
+        "JBOEN"
+      ],
+      "logo": "faze",
+      "squad_id": 3212
+    },
+    {
+      "rank": 25,
+      "name": "9z",
+      "players": [
+        "max",
+        "dgt",
+        "luchov",
+        "HUASOPEEK"
+      ],
+      "logo": "9z",
+      "squad_id": 126709
+    },
+    {
+      "rank": 26,
+      "name": "BIG",
+      "players": [
+        "tabseN",
+        "JDC",
+        "faveN",
+        "blameF",
+        "gr1ks"
+      ],
+      "logo": "big",
+      "squad_id": 3249
+    },
+    {
+      "rank": 27,
+      "name": "fnatic",
+      "players": [
+        "fEAR",
+        "jambo",
+        "jackasmo",
+        "cairne",
+        "mazay"
+      ],
+      "logo": "fnatic",
+      "squad_id": 3217
+    },
+    {
+      "rank": 28,
+      "name": "HOTU",
+      "players": [
+        "n0rb3r7",
+        "kade0",
+        "mizu",
+        "dwushka",
+        "frontales"
+      ],
+      "logo": "hotu",
+      "squad_id": 130569
+    },
+    {
+      "rank": 29,
+      "name": "FlyQuest",
+      "players": [
+        "jks",
+        "aliStair",
+        "INS",
+        "Vexite",
+        "nettik"
+      ],
+      "logo": "flyquest",
+      "squad_id": 134746
+    },
+    {
+      "rank": 30,
+      "name": "GamerLegion",
+      "players": [
+        "REZ",
+        "shalfey",
+        "Tauson",
+        "FL4MUS",
+        "hypex"
+      ],
+      "logo": "gamerlegion",
+      "squad_id": 125847
     }
-  ],
-  "logo_urls": {
-    "27": "https://img-cdn.hltv.org/teamlogo/vN7O46QoQ346WIRZ8D3spC.png?ixlib=java-2.1.0&s=f139433d31902eea5898c3a63fcc643a&w=50",
-    "11": "https://img-cdn.hltv.org/teamlogo/9iMirAi7ArBLNU8p3kqUTZ.svg?ixlib=java-2.1.0&s=4dd8635be16122656093ae9884675d0c",
-    "17": "https://img-cdn.hltv.org/teamlogo/9bgXHp-oh1oaXr7F0mTGmd.svg?ixlib=java-2.1.0&s=f567161ab183001be33948b98c4b2067",
-    "26": "https://img-cdn.hltv.org/teamlogo/caSZsIlWR3MQuSWMCJDj8V.svg?ixlib=java-2.1.0&s=52dab8f2955522087be3c5d43013bea8",
-    "25": "https://img-cdn.hltv.org/teamlogo/KYi27Dm-DVyEUj0WIG5Bdx.png?ixlib=java-2.1.0&s=d490c0b14e24cbc6ddd70f0534ff3651&w=50",
-    "23": "https://img-cdn.hltv.org/teamlogo/JMeLLbWKCIEJrmfPaqOz4O.svg?ixlib=java-2.1.0&s=c02caf90234d3a3ebac074c84ba1ea62",
-    "13": "https://img-cdn.hltv.org/teamlogo/m_JQ624LNFHWiUY-25uuaE.png?ixlib=java-2.1.0&s=1bed2ae307434df426d3fe18f64c9556&w=400",
-    "30": "https://img-cdn.hltv.org/teamlogo/Tafdq71X3B_-73b73bAixr.png?ixlib=java-2.1.0&s=146b6dcac5efc8b06cf78ca663cfad51&w=500",
-    "29": "https://img-cdn.hltv.org/teamlogo/xsWK0BtR26rN776qdnWFC1.png?ixlib=java-2.1.0&s=c4fe3421a8a2a6a49a9437d03fce005c&w=500",
-    "14": "https://liquipedia.net/commons/images/2/24/1win_2024_lightmode.png",
-    "28": "https://files.tips.gg/static/image/teams/luminosity-csgo.png",
-    "21": "https://img-cdn.hltv.org/teamlogo/6ZPCm5r3XyGByXkFGiRnLh.png?ixlib=java-2.1.0&s=59d576bc8e2e90fc1670772444f90216&w=400",
-    "12": "https://img-cdn.hltv.org/teamlogo/MFcDe-M8wfGOUU6x4sRELR.png?ixlib=java-2.1.0&s=8ba06635ce21f995f22f46a33af22636&w=400"
-  }
+  ]
 }

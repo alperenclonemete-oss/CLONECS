@@ -36,6 +36,7 @@ def validate(payload, previous):
     result = {"ranking_date": day.isoformat(), "source_url": _https(payload["source_url"]),
               "teams": [], "logo_urls": {}}
     slugs = {t["name"].casefold(): t["logo"] for t in _archive["teams"]}
+    squad_ids = {t["name"].casefold(): t.get("squad_id") for t in _archive["teams"]}
     seen, players = set(), set()
     for i, team in enumerate(teams, 1):
         name, roster = team["name"], team["players"]
@@ -52,7 +53,7 @@ def validate(payload, previous):
                 raise ValueError("Duplicate player")
             players.add(player.casefold())
         slug = slugs.get(name.casefold(), re.sub("[^a-z0-9]", "", name.lower()))
-        result["teams"].append({"name": name, "rank": i, "players": roster, "logo": slug})
+        result["teams"].append({"name": name, "rank": i, "players": roster, "logo": slug, "squad_id": squad_ids.get(name.casefold())})
         logo = payload.get("logo_urls", {}).get(str(i))
         if logo:
             result["logo_urls"][str(i)] = _https(logo)
