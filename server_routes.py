@@ -1,6 +1,7 @@
 """Public provider directories; no arbitrary host probing or user supplied URLs."""
 import asyncio
 import ipaddress
+import re
 import os
 import json
 import time
@@ -102,11 +103,76 @@ def normalize(provider, payload):
     return list(clean.values())
 
 
+# Provider domains in Steam hostnames alone do not prove server ownership.
+# Only accept game endpoints also listed by the provider. Never accept client filters.
+_STEAM_NAMES = {"cybershoke": "cybershoke", "xplay": "xplay.gg"}
+_catalog = {k: {r["address"]: r for r in _cache.get(k, {}).get("servers", [])}
+            for k in _STEAM_NAMES}
+
+
+def steam_mode(name):
+    text = name.upper()
+    for pattern, label in (
+        (r"PISTOL\s*RETAKE", "Pistol Retake"), (r"RETAKE", "Retake"),
+        (r"PISTOL\s*(?:DM|DEATHMATCH)", "Pistol DM"),
+        (r"HS\s*(?:DM|DEATHMATCH)", "HS DM"), (r"AWP\s*DM", "AWP DM"),
+        (r"AIM\s*DM", "AIM-DM"), (r"(?:DEATHMATCH|DM)\b", "Deathmatch"),
+        (r"DUELS?", "Duels"), (r"5[XХV]5", "5x5"), (r"2[XХV]2", "2x2"),
+        (r"\b(AWP|ARENA|SURF|KZ|BHOP|CLUTCH|PUBLIC|EXECUTE|RUSH|HNS|JAIL|KNIFE|MINIGAMES)\b", None),
+    ):
+        match = re.search(pattern, text)
+        if match:
+            return label or match.group()
+    return ""
+
+
+def steam_rows(key, items):
+    clean = {}
+    for row in items:
+        if not isinstance(row, dict) or number(row.get("appid")) != 730 or row.get("password"):
+            continue
+        name = str(row.get("name") or "")[:180]
+        if _STEAM_NAMES[key] not in name.casefold():
+            continue
+        query = address(row.get("addr"))
+        if not query:
+            continue
+        host, port = query.split(":")
+        endpoint = address(f"{host}:{row.get('gameport', port)}")
+        known = _catalog[key].get(endpoint)
+        if not known:
+            continue
+        clean[endpoint] = dict(id=f"{key}:{endpoint}", provider=key, address=endpoint,
+            name=name, mode=steam_mode(name), city=known["city"], country=known["country"],
+            map=str(row.get("map") or "")[:100], players=number(row.get("players")),
+            capacity=number(row.get("max_players")), bots=number(row.get("bots")), stale=False)
+    return list(clean.values())
+
+
+async def steam_directory(client, key):
+    api_key = os.getenv("STEAM_API_KEY", "").strip()
+    if not api_key:
+        return [], "not_configured"
+    try:
+        response = await client.get("https://api.steampowered.com/IGameServersService/GetServerList/v1/",
+            params={"filter": rf"\appid\730\name_match\*{_STEAM_NAMES[key]}*", "limit": 5000},
+            headers={"x-webapi-key": api_key}, timeout=6)
+        if not response.is_success:
+            return [], f"HTTP {response.status_code}"
+        items = response.json()["response"].get("servers", [])
+        rows = steam_rows(key, items)
+        return rows, "matched" if rows else "no_match" if items else "empty"
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+        return [], "unavailable"
+
+
 async def refresh(client, key):
     try:
-        response = await client.get(PROVIDERS[key][2])
+        response = await client.get(PROVIDERS[key][2], timeout=6)
         response.raise_for_status()
         rows = normalize(key, response.json())
+        if key in _STEAM_NAMES:
+            _catalog[key] = {row["address"]: row for row in rows}
         now = time.time()
         _cache[key] = {"servers": rows, "updatedAt": now, "checkedAt": now, "stale": False}
         return
@@ -120,7 +186,16 @@ async def refresh(client, key):
         reason = "Sağlayıcıya bağlanılamadı."
     except (ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
         reason = "Geçerli bir sunucu listesi alınamadı."
-    _cache[key] = {**_cache.get(key, {}), "stale": True, "error": reason, "checkedAt": time.time()}
+    steam_status = None
+    if key in _STEAM_NAMES:
+        rows, steam_status = await steam_directory(client, key)
+        if rows:
+            now = time.time()
+            _cache[key] = {"servers": rows, "updatedAt": now, "checkedAt": now, "stale": False,
+                           "source": "steam", "directError": reason, "steamStatus": steam_status}
+            return
+    _cache[key] = {**_cache.get(key, {}), "stale": True, "error": reason,
+                   "steamStatus": steam_status, "checkedAt": time.time()}
 
 
 @router.get("/api/servers")
@@ -143,10 +218,16 @@ async def server_directory(retry: str = ""):
         usable = age < 30 * 86400
         rows = cached.get("servers", []) if usable else []
         providers.append(dict(id=key, name=name, url=url, count=len(rows), updatedAt=cached.get("updatedAt"),
-            checkedAt=cached.get("checkedAt"), error=cached.get("error"),
+            source=cached.get("source", "provider"), directError=cached.get("directError"),
+            steamStatus=cached.get("steamStatus"), checkedAt=cached.get("checkedAt"), error=cached.get("error"),
             retryAfter=max(0, 20 - int(time.time() - cached.get("checkedAt", 0))),
             status="directory" if not endpoint else "unavailable" if not rows else "stale" if cached.get("stale") or age >= 86400 else "updated"))
-        servers.extend({**row, "map": row.get("map", "") if age < 86400 else "", "stale": row["stale"] or cached.get("stale", True) or age >= 86400} for row in rows)
+        for row in rows:
+            if row["stale"] or cached.get("stale", True) or age >= 86400:
+                servers.append({**row, "map": "", "players": None, "capacity": None, "bots": None,
+                                "proSlots": None, "legendSlots": None, "stale": True})
+            else:
+                servers.append(row)
     # Configured by the operator. This is not a live occupancy or ping measurement.
     own = address(os.getenv("CLONE_WARMUP_ADDRESS", ""))
     return {"providers": providers, "servers": servers, "cloneWarmup": {"address": own} if own else None}

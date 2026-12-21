@@ -70,4 +70,44 @@ class DirectoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await s.server_directory())['servers'][0]['map'],'')
         s._cache['warmup']['updatedAt']=time.time()-30*86400-1
         self.assertEqual((await s.server_directory())['servers'],[])
+    async def test_steam_requires_provider_game_endpoint_and_cs2(self):
+        rows = [dict(addr="1.1.1.1:27020", gameport=27015, appid=730, name="XPLAY.GG | Retake #1",
+                     players=5, max_players=10, bots=1, map="de_cache", password=False)]
+        for fields in (dict(gameport=27016), dict(appid=440), dict(password=True),
+                       dict(name="Other"), dict(addr="10.0.0.1:27020"), dict(gameport=None)):
+            rows.append({**rows[0], **fields})
+        async def respond(req):
+            if req.url.host == "xplay.gg":
+                self.assertNotIn("x-webapi-key", req.headers)
+                return httpx.Response(403)
+            self.assertEqual(req.url.host, "api.steampowered.com")
+            self.assertNotIn("private_key", str(req.url))
+            self.assertEqual(req.headers["x-webapi-key"], "private_key")
+            self.assertEqual(req.url.params["filter"], r"\appid\730\name_match\*xplay.gg*")
+            return httpx.Response(200, json={"response": {"servers": rows}})
+        entry = {"city":"Istanbul", "country":"tr", "mode":"Surf"}
+        with patch.dict(s.os.environ, STEAM_API_KEY="private_key"), patch.object(s, "_cache", {}), \
+                patch.dict(s._catalog, xplay={"1.1.1.1:27015":entry}), patch.object(s, "_checked", time.monotonic()):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as c:
+                await s.refresh(c, "xplay")
+            result = await s.server_directory()
+            self.assertNotIn("private_key", str(result))
+            provider = next(p for p in result["providers"] if p["id"]=="xplay")
+            self.assertEqual(provider["source"], "steam")
+            self.assertIn("403", provider["directError"])
+            row, = result["servers"]
+            self.assertEqual((row["players"], row["capacity"], row["map"], row["mode"]), (5,10,"de_cache","Retake"))
+
+    async def test_failed_steam_lookup_clears_old_numbers(self):
+        async def respond(req):
+            return httpx.Response(403)
+        entry = dict(updatedAt=time.time(), servers=[dict(stale=False, map="de_nuke", players=1, capacity=12, bots=5)])
+        with patch.dict(s.os.environ, STEAM_API_KEY="test"), patch.object(s,"_cache",{"cybershoke":entry}), \
+                patch.object(s, "_checked", time.monotonic()):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as c:
+                await s.refresh(c, "cybershoke")
+            row, = (await s.server_directory())["servers"]
+            self.assertTrue(row["stale"])
+            self.assertEqual((row["players"],row["capacity"],row["bots"],row["map"]), (None,None,None,""))
+
 if __name__=='__main__':unittest.main()
