@@ -2,7 +2,7 @@
 'use strict';
 const C=window.LineupCatalog,esc=C.esc,host=document.getElementById('lineupsTab'),notes=window.NadeNotes;
 const $=s=>host.querySelector(s);
-let map='mirage',type='all',team='all',floor='upper',active=null,selected=[],query='',savedOnly=false;
+let map='mirage',type='all',team='all',clan='',floor='upper',active=null,selected=[],query='',savedOnly=false;
 let floorAuto=true,step=0,visible=6,groups=[],chosen=null,visibleRows=[],lastFocus=null;
 let favorites;try{favorites=JSON.parse(localStorage.getItem('clonecs-nade-favorites')||'[]');if(!Array.isArray(favorites))favorites=[]}catch{favorites=[]}
 const types={smoke:'Smoke',flash:'Flash',molotov:'Molotof',he:'HE'};
@@ -28,7 +28,7 @@ host.innerHTML=`
   </header>
   <div class="ng-grid">
    <section class="ng-radar">
-    <div class="ng-hint"><p id="radarHint" aria-live="polite"></p><div id="floorFilters"></div></div>
+    <div class="ng-hint"><p id="radarHint" aria-live="polite"></p><select id="proTeam" aria-label="Takım"></select><div id="floorFilters"></div></div>
     <div id="radarViewport" dir="ltr" tabindex="0" role="region" aria-label="Radar"><div id="radarSurface"></div></div>
    </section>
    <aside id="nadeCards" tabindex="-1"></aside>
@@ -53,7 +53,7 @@ const mirageNotes={
  'annotations-51f9368a-bf5c-4834-b63e-851bdef10cbb':['İkinci Kitchen Window konumu. Kaynakta duruş tarifi yok.','Bu konumun nişan açısını antrenman komutunda incele.','Kaynakta ayrıntılı bırakma tarifi yok.']
 };
 function externalCT(){
- if(map!=='mirage'||!['all','CT'].includes(team)||savedOnly||query)return '';
+ if(map!=='mirage'||!['all','CT'].includes(team)||savedOnly||query||clan)return '';
  const links=[
  ['smoke','smokes/a-ramp-from-ct-spawn-98eb','CT → A Ramp','Sabit dur, sol tıkla zıplayarak at.'],
  ['flash','flashbangs/top-mid-from-ticket-booth-44d9','Ticket → Top Mid','Koşarken zıplayarak at.'],
@@ -63,7 +63,7 @@ function externalCT(){
  return links.length?'<details class="ng-out" '+(type!=='all'?'open':'')+'><summary>Mirage · CT / CS2Tricks ('+links.length+')</summary><p>Görsel tarifler kaynakta açılır. Bu atışları oyunda test etmedik. Radar sayısına dahil değiller.</p>'+links.map(([t,u,n,h])=>'<a target="_blank" rel="noopener noreferrer" href="https://www.cs2tricks.com/nades/mirage/'+u+'">'+types[t]+' · '+n+' ↗<small>'+h+'</small></a>').join('')+'</details>':'';
 }
 function externalHE(){
- if(map!=='mirage'||(team!=='CT'&&team!=='all')||!['he','all'].includes(type)||savedOnly||query)return '';
+ if(map!=='mirage'||(team!=='CT'&&team!=='all')||!['he','all'].includes(type)||savedOnly||query||clan)return '';
  const links=[
    ['b-apartments-he-from-van','Van → B Apartments','Koşarken'],
    ['a-ramp-he-from-jungle','Jungle → A Ramp','Yürüyüp zıplayarak'],
@@ -123,20 +123,26 @@ function guide(r){
  return `<div class="ng-top"><button data-close-detail>Geri</button>
   <button data-favorite="${r.id}" aria-pressed="${favorites.includes(r.id)}">${favorites.includes(r.id)?'Kaydedildi':'Kaydet'}</button></div>
   <div class="ng-title" data-kind="${r.type}">${C.icon(r.type)}<div><h2>${esc(r.title)}</h2>${meta(r,true)}</div></div>
+  ${Object.keys(C.used(r)).length?'<div class="ng-teams"><strong>Bu atışı yapan takımlar</strong><p data-no-translate>'+Object.entries(C.used(r)).map(([name,n])=>'<span>'+esc(name)+' <b>'+n+'×</b></span>').join('')+'</p></div>':''}
   <div class="ng-media">${visual}</div>
   <div class="ng-instructions">${words.map((t,i)=>`<button data-step="${i}" aria-pressed="${i===step}"><b>${i+1}</b><span><strong>${labels[i]}</strong><span>${esc(t||'Bilgi yok')}</span></span></button>`).join('')}</div>
   ${cmd?`<details class="ng-command"><summary>Yerel antrenman komutu</summary><p>Komut konumu ve bakış açısını ayarlar, bombayı atmaz. Yalnızca kendi yerel antrenmanda <code>sv_cheats 1</code> açtıktan sonra konsola yapıştır. Hareketli atışlarda kaynak talimatındaki adımları da uygula.</p><code>${esc(cmd)}</code><button data-command="${esc(cmd)}">Komutu kopyala</button><span id="copyStatus" role="status"></span></details>`:''}
   ${r.workshopId&&/^\d+$/.test(r.workshopId)?'<a href="https://steamcommunity.com/sharedfiles/filedetails/?id='+r.workshopId+'" target="_blank" rel="noopener noreferrer">Oyun içi rehberi aç ↗</a>':''}
   ${r.aim&&r.source==='CS2-Annotations'?'<details><summary>Kaynak metni</summary><p data-no-translate>'+esc([r.from,r.aim].filter(Boolean).join(' · '))+'</p></details>':''}
-  <p class="ng-credit">${sourceLink(r)} · ${esc(own(r.author)?'Vantap GG':r.author)}${own(r.source)?'':'<span>Güncel oyunda tekrar test edilmedi.</span>'}${r.source==='LineupX'?'<span>2024 fotoğraf arşivi · Noktalar yaklaşık.</span>':''}</p>
+  <p class="ng-credit">${r.status==='demo-extracted'?'<span>Maç kaydından çıkarıldı. Güncel oyunda tekrar test edilmedi.</span>'+(Array.isArray(r.events)?'<span data-no-translate>'+esc(r.events.join(', '))+'</span>':''):`${sourceLink(r)} · ${esc(own(r.author)?'Vantap GG':r.author)}${own(r.source)?'':'<span>Güncel oyunda tekrar test edilmedi.</span>'}${r.source==='LineupX'?'<span>2024 fotoğraf arşivi · Noktalar yaklaşık.</span>':''}`}</p>
   ${alternate(r)}`;
 }
-const meta=(r,full)=>`<small class="ng-meta"><span class="ng-side" data-side="${esc(r.team)}">${esc(r.team)}</span>${full?'<span>'+types[r.type]+'</span>':''}${multiFloor()?'<span>'+floorName(r.startFloor)+'</span>':''}</small>`;
+const meta=(r,full)=>`<small class="ng-meta"><span class="ng-side" data-side="${esc(r.team)}">${esc(r.team)}</span>${full?'<span>'+types[r.type]+'</span>':''}${multiFloor()?'<span>'+floorName(r.startFloor)+'</span>':''}${full?'':teamNote(r)}</small>`;
+function teamNote(r){
+ if(clan)return '<span data-no-translate>'+C.used(r)[clan]+'×</span>';
+ const names=Object.keys(C.used(r));
+ return names.length?'<span data-no-translate>'+esc(names.slice(0,3).join(', '))+(names.length>3?' +'+(names.length-3):'')+'</span>':'';
+}
 function browseRows(){return selected.length?selected.map(id=>visibleRows.find(r=>r.id===id)).filter(Boolean):onFloor()}
 function list(rows){
  if(!rows.length)return '<div class="ng-none"><h2>Atış bulunamadı</h2><p>'+esc(C.error||'Bu filtreye uygun yerel kayıt yok.')+'</p><button data-reset>Filtreleri temizle</button></div>'+externalCT()+externalHE();
  const grouped=selected.length>0;
- return `<div class="ng-top"><h2>${grouped?'Bu bölgedeki atışlar':'Atışlar'}</h2>${grouped?'<button data-close-detail>Haritaya dön</button>':'<span>'+rows.length+'</span>'}</div>
+ return `<div class="ng-top"><h2>${grouped?'Bu bölgedeki atışlar':clan?'<span data-no-translate>'+esc(clan)+'</span>':'Atışlar'}</h2>${grouped?'<button data-close-detail>Haritaya dön</button>':'<span>'+rows.length+'</span>'}</div>
  <div id="nadeList">${rows.slice(0,grouped?rows.length:visible).map((r,i)=>{
    const pic=C.image(r.landingImage)||C.image(r.aimImage),how=recipe(r)[2];
    return `<button data-active="${r.id}" data-kind="${r.type}">${grouped?'<b class="ng-number">'+(i+1)+'</b>':'<span class="ng-icon">'+C.icon(r.type)+'</span>'}
@@ -231,9 +237,12 @@ function render(){
    const text=fold([r.title,r.team,r.type,types[r.type],r.from,r.aim,...recipe(r)].join(' '));
    return terms.every(t=>text.includes(t));
  });
- const opts={type,team,savedOnly,favorites};
+ const total=r=>Object.values(C.used(r)).reduce((s,n)=>s+n,0),clans={};
+ for(const r of all)for(const name of Object.keys(C.used(r)))clans[name]=(clans[name]||0)+1;
+ if(!clans[clan])clan='';
+ const opts={type,team,clan,savedOnly,favorites};
  const priority=r=>videoOf(r)?4:withPhotos(r)?3:r.aim&&r.from?2:r.aim?1:0;
- visibleRows=C.filterRows(matches(all),opts).sort((a,b)=>priority(b)-priority(a));
+ visibleRows=C.filterRows(matches(all),opts).sort((a,b)=>clan?C.used(b)[clan]-C.used(a)[clan]:priority(b)-priority(a)||total(b)-total(a));
  chosen=visibleRows.find(r=>r.id===active)||null;
  if(!chosen){
    active=null;
@@ -242,8 +251,12 @@ function render(){
  floorAuto=false;
  selected=selected.filter(id=>visibleRows.some(r=>r.id===id));
  $('#mapPicker').innerHTML=`<img src="/static/map-scenes/de_${map}.webp" alt=""><span>${C.maps[map]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
- $('#mapMenu').innerHTML=Object.entries(C.maps).map(([id,name])=>`<button data-map="${id}" aria-pressed="${map===id}"><img loading="lazy" src="/static/map-scenes/de_${id}.webp" alt=""><span>${name}</span><small>${C.filterRows(matches(maps[id].lineups),opts).length}</small></button>`).join('');
+ $('#mapMenu').innerHTML=Object.entries(C.maps).map(([id,name])=>`<button data-map="${id}" aria-pressed="${map===id}"><img loading="lazy" src="/static/map-scenes/de_${id}.webp" alt=""><span>${name}</span><small>${C.filterRows(matches(maps[id].lineups),{...opts,clan:''}).length}</small></button>`).join('');
  $('#teamFilters').innerHTML=['T','CT'].map(id=>`<button data-team="${id}" aria-pressed="${id===team}">${id}</button>`).join('');
+ const pick=$('#proTeam');
+ pick.hidden=!Object.keys(clans).length;
+ pick.innerHTML='<option value="">Tüm takımlar</option>'+Object.entries(clans).sort((a,b)=>a[0].localeCompare(b[0])).map(([name,n])=>`<option data-no-translate value="${esc(name)}">${esc(name)} (${n})</option>`).join('');
+ pick.value=clan;pick.toggleAttribute('data-on',Boolean(clan));
  $('#typeFilters').innerHTML=Object.entries(types).map(([id,name])=>`<button data-type="${id}" data-kind="${id}" aria-pressed="${type===id}">${C.icon(id)}<span>${name}</span></button>`).join('');
  $('#floorFilters').innerHTML=multiFloor()?['upper','lower'].map(f=>`<button data-floor="${f}" aria-pressed="${f===floor}">${floorName(f)}</button>`).join(''):'';
  $('#savedFilter').setAttribute('aria-pressed',String(savedOnly));
@@ -255,7 +268,7 @@ function clearSelection(){
  active=null;chosen=null;selected=[];step=0;visible=6;floorAuto=true;
 }
 function resetFilters(){
- clearSelection();type='all';team='all';query='';$('#nadeSearch').value='';savedOnly=false;
+ clearSelection();type='all';team='all';clan='';query='';$('#nadeSearch').value='';savedOnly=false;
 }
 function pickMap(id){
  clearSelection();map=id;floor=map==='train'?'lower':'upper';mapMenu(false);render();
@@ -311,6 +324,7 @@ for(const kind of ['pointerover','focusin'])host.addEventListener(kind,e=>{
  if(g>=0)surface.querySelector('[data-group="'+g+'"]')?.classList.add('is-linked');
 });
 $('#nadeSearch').oninput=e=>{query=e.target.value.trim();clearSelection();render()};
+$('#proTeam').onchange=e=>{clan=e.target.value;clearSelection();render()};
 host.onclick=async e=>{
  if(e.target===dialog){dialog.close();return}
  const b=e.target.closest('button');

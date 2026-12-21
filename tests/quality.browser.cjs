@@ -216,6 +216,13 @@ async function run(browser,mode){
   const starts=await p.locator('#radarSurface [data-pick]').count();
   assert(starts>1);assert.equal(await p.locator('#nadeList [data-active]').count(),starts);
   await act('#nadeCards [data-close-detail]');assert(await p.locator('#radarSurface [data-group]').count()>5);
+  // One menu narrows the map to a tournament team, and the guide names the teams.
+  const everyone=await p.locator('#nadeCards .ng-top>span').innerText();
+  await p.selectOption('#proTeam','FURIA');
+  assert(+await p.locator('#nadeCards .ng-top>span').last().innerText()<+everyone);
+  await act('#nadeList [data-active]');assert.match(await text('.ng-teams'),/FURIA/);
+  await act('#nadeCards [data-close-detail]');await p.selectOption('#proTeam','');
+  assert.equal(await p.locator('#nadeCards .ng-top>span').innerText(),everyone);
   await act('#nadeList [data-active]');
   assert.equal(await p.locator('#nadeCards .ng-instructions button').count(),3);
   await act('#nadeCards .ng-instructions [data-step="1"]');

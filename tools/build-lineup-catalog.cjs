@@ -27,6 +27,9 @@ for(const file of fs.readdirSync(root).filter(f=>f.endsWith('-community.txt')||f
 for(const r of JSON.parse(fs.readFileSync(root+'lineupx-legacy.json','utf8')).filter(r=>!['vertigo','overpass'].includes(r.map))){
  result.push({...r,source:'LineupX',sourceUrl:'https://github.com/shimupan/lineupx',coordinateSpace:'legacy-percent',startFloor:'upper',targetFloor:'upper',status:'legacy-2024'});
 }
+const earlier=fs.existsSync('static/lineup-seed.json')?JSON.parse(fs.readFileSync('static/lineup-seed.json','utf8')):[];
+for(const r of result){const old=earlier.find(e=>e.id===r.id);if(old?.teams)Object.assign(r,{teams:old.teams,events:old.events})}
+result.push(...earlier.filter(r=>r.status==='demo-extracted'));
 fs.writeFileSync('static/lineup-seed.json',JSON.stringify(result,null,2)+'\n');
 fs.writeFileSync(root+'import-report.json',JSON.stringify({records:result.length,byMap:Object.fromEntries([...new Set(result.map(r=>r.map))].map(m=>[m,result.filter(r=>r.map===m).length])),skipped},null,2)+'\n');
 console.log(fs.readFileSync(root+'import-report.json','utf8'));

@@ -81,3 +81,29 @@ def test_not_a_demo_is_refused(tmp_path):
     fake.write_bytes(b"hello world")
     with pytest.raises(ValueError):
         x.unpack(fake, tmp_path)
+
+
+def test_teams_are_named_as_viewers_know_them():
+    assert [x.team_name(n) for n in ("Team Spirit", "Aurora Gaming", "FUT ESPORTS", "FURIA", "Team")] == ["Spirit", "Aurora", "FUT", "FURIA", "Team"]
+    assert x.event_name("pgl-major-singapore-2026-furia-vs-spirit-bo3-hNOx.rar") == "pgl-major-singapore-2026"
+    assert x.event_name("1-83ad14cc-2f5c.dem.zst") == ""
+    assert x.event_title("pgl-major-singapore-2026") == "PGL Major Singapore 2026"
+
+
+def test_publishing_twice_changes_nothing_and_keeps_private_games_out(tmp_path, monkeypatch):
+    seed = tmp_path / "seed.json"
+    seed.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(x, "SEED", seed)
+    monkeypatch.setattr(x, "STORE", tmp_path)
+    throws = [throw("76561190000000001", clan="Team Spirit"), throw("76561190000000002", clan="FURIA"),
+              throw("76561190000000001", clan="Team Spirit", move="run", position=(900, 0, 0)), throw("76561190000000001", clan="Team Spirit", move="run", position=(900, 0, 0))]
+    monkeypatch.setattr(x, "STORE", tmp_path / "matches")
+    x.STORE.mkdir()
+    x.save_match("mirage", throws, "a" * 64, "a.rar/m.dem", "pgl-major-singapore-2026")
+    x.save_match("mirage", [throw("1", clan="team_private", position=(500, 0, 0))] * 3, "b" * 64, "b.dem", "")
+    assert x.publish_pro() == (1, 0)
+    first = seed.read_text(encoding="utf-8")
+    assert x.publish_pro() == (0, 1) and seed.read_text(encoding="utf-8") == first
+    row = json.loads(first)[0]
+    assert row["teams"] == {"Spirit": 1, "FURIA": 1} and row["events"] == ["PGL Major Singapore 2026"]
+    assert "7656119" not in "".join(p.read_text(encoding="utf-8") for p in x.STORE.iterdir())
