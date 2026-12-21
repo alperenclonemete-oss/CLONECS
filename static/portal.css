@@ -69,7 +69,7 @@ body #faceitTab #results{display:grid;grid-template-columns:minmax(0,1fr);gap:va
   gap:20px;flex-wrap:nowrap;min-height:126px;padding:22px clamp(20px,2.2vw,36px);
   background:linear-gradient(115deg,#273e5c,#242d42 64%,#32304c)
 }
-#results .profile>.arena-art,.arena-match-title>.arena-art,.arena-tile>.arena-art{
+#results .profile>.arena-art,.arena-match-title>.arena-art,.arena-tile>.arena-art,.cs-maps .arena-art,.cs-location .arena-art{
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;
   filter:grayscale(1);mix-blend-mode:luminosity
 }
@@ -108,28 +108,28 @@ body #faceitTab #results{display:grid;grid-template-columns:minmax(0,1fr);gap:va
 .form-strip [data-result=l]{background:#b7a3ed;height:11px;align-self:end}
 .arena-headline,.arena-chart-heading,.arena-range{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .arena-headline>span,.arena-range>span{font-size:14px;font-weight:600;color:var(--sub)}
-#faceitTab #faceitPerformanceLab .performance-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:0;margin:0}
-#faceitTab #faceitPerformanceLab .performance-kpis article{display:flex;padding:0;background:none;border:none;border-radius:0;box-shadow:none;min-width:0}
-#faceitTab .performance-kpis button[data-metric]{
+:is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:0;margin:0}
+:is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article{display:flex;padding:0;background:none;border:none;border-radius:0;box-shadow:none;min-width:0}
+:is(#faceitTab,#steamTab) .performance-kpis button[data-metric]{
   display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:8px;
   width:100%;min-width:0;padding:18px;text-align:start;background:var(--surface);border:var(--hairline);font-family:var(--vt-type);
   color:#f2f0e9;box-shadow:none;border-radius:var(--vt-inner)!important;white-space:normal;overflow-wrap:anywhere;transition:background .15s,border-color .15s
 }
-#faceitTab .performance-kpis button[data-metric]:hover{border-color:#8ab1e7}
-#faceitTab .performance-kpis button[data-metric][aria-pressed=true]{border-color:#88c4ffb8;background:linear-gradient(140deg,#334965,#212d40);box-shadow:0 4px 24px #4484dd11}
-#faceitTab #faceitPerformanceLab .performance-kpis article :is(small,span){font:650 13px/1.4 var(--vt-type);color:#c5d3e4;margin:0}
-#faceitTab #faceitPerformanceLab .performance-kpis article small{color:#c5dcff;font-size:14px}
-#faceitTab #faceitPerformanceLab .performance-kpis article strong{font:800 clamp(23px,2vw,32px)/1.15 var(--vt-type);color:#f3f7ff;letter-spacing:-.04em;margin:0;font-variant-numeric:tabular-nums}
-#faceitTab .performance-kpis article:last-child strong{font-size:clamp(17px,1.6vw,24px)!important}
-#faceitTab .performance-kpis svg{display:block;width:100%;height:28px;max-width:none}
-#faceitTab .performance-kpis svg path{stroke:#b8a5f7;fill:none;stroke-width:1.65;stroke-linejoin:round}
-#faceitTab .performance-kpis [aria-pressed=true] path{stroke:#a6d6ff}
-#results .arena-main .arena-range{gap:6px;justify-content:flex-start}
-#results .arena-range span{margin-inline-end:6px}
-#results .arena-range button{min-height:40px;min-width:42px;padding:7px 12px;border:1px solid #ffffff20;background:#181f28;color:#c9d7e7;font-family:inherit}
-#results .arena-range button[aria-pressed=true]{color:#14283c;background:#9acfff}
-#results .arena-range button:hover{border-color:#a4d1ff}
-#results .arena-chart-heading h2 b{color:#a5cfff;margin-inline-start:8px}
+:is(#faceitTab,#steamTab) .performance-kpis button[data-metric]:hover{border-color:#8ab1e7}
+:is(#faceitTab,#steamTab) .performance-kpis button[data-metric][aria-pressed=true]{border-color:#88c4ffb8;background:linear-gradient(140deg,#334965,#212d40);box-shadow:0 4px 24px #4484dd11}
+:is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article :is(small,span){font:650 13px/1.4 var(--vt-type);color:#c5d3e4;margin:0}
+:is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article small{color:#c5dcff;font-size:14px}
+:is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article strong{font:800 clamp(23px,2vw,32px)/1.15 var(--vt-type);color:#f3f7ff;letter-spacing:-.04em;margin:0;font-variant-numeric:tabular-nums}
+:is(#faceitTab,#steamTab) .performance-kpis article:last-child strong{font-size:clamp(17px,1.6vw,24px)!important}
+:is(#faceitTab,#steamTab) .performance-kpis svg{display:block;width:100%;height:28px;max-width:none}
+:is(#faceitTab,#steamTab) .performance-kpis svg path{stroke:#b8a5f7;fill:none;stroke-width:1.65;stroke-linejoin:round}
+:is(#faceitTab,#steamTab) .performance-kpis [aria-pressed=true] path{stroke:#a6d6ff}
+:is(#results,#steamPerformanceLab) .arena-main .arena-range{gap:6px;justify-content:flex-start}
+:is(#results,#steamPerformanceLab) .arena-range span{margin-inline-end:6px}
+:is(#results,#steamPerformanceLab) .arena-range button{min-height:40px;min-width:42px;padding:7px 12px;border:1px solid #ffffff20;background:#181f28;color:#c9d7e7;font-family:inherit}
+:is(#results,#steamPerformanceLab) .arena-range button[aria-pressed=true]{color:#14283c;background:#9acfff}
+:is(#results,#steamPerformanceLab) .arena-range button:hover{border-color:#a4d1ff}
+:is(#results,#steamPerformanceLab) .arena-chart-heading h2 b{color:#a5cfff;margin-inline-start:8px}
 .arena-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,29%);align-items:start;gap:22px;margin-top:24px}
 .arena-workbench:has(aside[hidden]){grid-template-columns:1fr}
 body #faceitTab #results .arena-main .performance-chart,body #steamPerformanceLab .performance-chart{
@@ -159,7 +159,7 @@ body .tab-panel .plot-controls button:not(:disabled):hover,body .tab-panel .plot
 .arena-selection dt{color:var(--sub);font-size:12px}
 .arena-selection dd{font-size:17px;font-weight:800}
 .arena-selection a{display:block;text-align:center;padding:10px 10px 15px}
-#results .arena-data{margin-top:18px;padding-top:14px;border-top:var(--hairline)}
+:is(#results,#steamPerformanceLab) .arena-data{margin-top:18px;padding-top:14px;border-top:var(--hairline)}
 #faceitTab #results .arena-extra{padding-block:18px}
 #faceitTab #results .arena-extra .faceit-trends{margin-top:22px;align-items:stretch}
 #faceitTab #results .faceit-trends .chart-card{margin:0;min-width:0}
@@ -205,11 +205,11 @@ body .tab-panel .plot-controls button:not(:disabled):hover,body .tab-panel .plot
  #results .form-strip{max-width:100%}
  #results .form-strip i{max-width:none}
  .arena-workbench{grid-template-columns:minmax(0,1fr)}
- #faceitTab .arena-selection:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 1fr;align-items:center}
- #faceitTab .arena-selection a{grid-column:1/-1}
- #faceitTab #faceitPerformanceLab .performance-kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
- #faceitTab #faceitPerformanceLab .performance-kpis article{grid-column:span 2}
- #faceitTab #faceitPerformanceLab .performance-kpis article:nth-child(n+4){grid-column:span 3}
+ :is(#faceitTab,#steamTab) .arena-selection:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 1fr;align-items:center}
+ :is(#faceitTab,#steamTab) .arena-selection a{grid-column:1/-1}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article{grid-column:span 2}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article:nth-child(n+4){grid-column:span 3}
 }
 @container (max-width:610px){
  #faceitTab #results .profile{gap:12px;padding:16px}
@@ -223,20 +223,21 @@ body .tab-panel .plot-controls button:not(:disabled):hover,body .tab-panel .plot
  #results .profile .metrics strong{font-size:14px}
  #faceitTab #results .season-summary{grid-template-columns:1fr 1fr;gap:14px}
  #results .season-summary>div:nth-child(3){border:none}
- #faceitTab #faceitPerformanceLab .performance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
- #faceitTab #faceitPerformanceLab .performance-kpis article{grid-column:span 1!important}
- #faceitTab #faceitPerformanceLab .performance-kpis article:last-child{grid-column:1/-1!important}
- #faceitTab .performance-kpis button[data-metric]{padding:13px;gap:5px}
- #faceitTab #faceitPerformanceLab .performance-kpis article strong{font-size:23px}
- #faceitTab #faceitPerformanceLab .performance-kpis article span{font-size:12px}
- #faceitTab #faceitPerformanceLab .performance-kpis article:last-child button{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:12px}
- #faceitTab .performance-kpis article:last-child svg{grid-column:2;grid-row:1/3}
- #faceitTab .performance-kpis article:last-child span{grid-column:1/-1}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article{grid-column:span 1!important}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article:last-child{grid-column:1/-1!important}
+ :is(#faceitTab,#steamTab) .performance-kpis button[data-metric]{padding:13px;gap:5px}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article strong{font-size:23px}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article span{font-size:12px}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article:last-child button{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:12px}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article:last-child button strong{grid-column:1!important;grid-row:2;min-width:0}
+ :is(#faceitTab,#steamTab) .performance-kpis article:last-child svg{grid-column:2;grid-row:1/3}
+ :is(#faceitTab,#steamTab) .performance-kpis article:last-child span{grid-column:1/-1}
  #faceitTab #results .arena-main .plot-reader{grid-template-columns:minmax(0,1fr)}
  #faceitTab #results .arena-main .plot-reader .plot-details{justify-self:start}
- #faceitTab .arena-selection:not([hidden]){display:block}
- #results .arena-range{width:100%;justify-content:space-between}
- #results .arena-range span{font-size:13px}
+ :is(#faceitTab,#steamTab) .arena-selection:not([hidden]){display:block}
+ :is(#results,#steamPerformanceLab) .arena-range{width:100%;justify-content:space-between}
+ :is(#results,#steamPerformanceLab) .arena-range span{font-size:13px}
  #results .faceit-match-info{gap:8px}
  #results .faceit-match time{font-size:12px}
  #results .arena-maps .radar-legend{justify-content:center}
@@ -250,10 +251,10 @@ body .tab-panel .plot-controls button:not(:disabled):hover,body .tab-panel .plot
 @media(prefers-reduced-motion:reduce){body #appTabs .app-tab{transition:none}}
 
 /* Keep labels aligned even when a delta wraps onto a second line. */
-#faceitTab #faceitPerformanceLab .performance-kpis article button{justify-content:flex-start}
-#faceitTab #faceitPerformanceLab .performance-kpis article button span{margin-top:auto;min-height:2.8em}
-#faceitTab #faceitPerformanceLab .performance-kpis article button strong{min-height:1.15em}
-#faceitTab .performance-kpis article:last-child strong{min-height:clamp(27px,2.3vw,37px)!important}
+:is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article button{justify-content:flex-start}
+:is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article button span{margin-top:auto;min-height:2.8em}
+:is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article button strong{min-height:1.15em}
+:is(#faceitTab,#steamTab) .performance-kpis article:last-child strong{min-height:clamp(27px,2.3vw,37px)!important}
 #faceitTab #results .profile{background:linear-gradient(110deg,#2e4971,#23344f 51%,#302b4a)!important}
 #faceitTab #results .profile>.arena-art{mix-blend-mode:luminosity;opacity:.29}
 #faceitTab #results .profile:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#111c2bb0,transparent 54%,#1a2039a3);z-index:-1}
@@ -306,12 +307,142 @@ body .tab-panel .workspace-heading p{margin-top:10px}
  #results .arena-table tbody{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container(max-width:610px){
- #faceitTab #faceitPerformanceLab .performance-kpis article button span{min-height:0}
- #faceitTab .performance-kpis article:last-child strong{min-height:0!important}
+ :is(#faceitTab,#steamTab) :is(#faceitPerformanceLab,#steamPerformanceLab) .performance-kpis article button span{min-height:0}
+ :is(#faceitTab,#steamTab) .performance-kpis article:last-child strong{min-height:0!important}
  #faceitTab #results .arena-maps .radar-card{padding:10px 4px}
  #faceitTab #results .arena-maps .radar-card .chart-head{padding:0 10px}
  #faceitTab #results .arena-maps .radar-name{font-size:18px}
  #faceitTab #results .arena-maps .radar-meta{font-size:17px}
- #faceitTab #results .arena-range{display:grid;grid-template-columns:1fr repeat(3,auto)}
+ :is(#faceitTab,#steamTab) :is(#results,#steamPerformanceLab) .arena-range{display:grid;grid-template-columns:1fr repeat(3,auto)}
 }
 @media (max-width:700px){#faceitTab #inlineFaceit{grid-template-columns:minmax(0,1fr)}}
+
+#steamTab .workspace-heading p{display:none}
+#steamTab .cs-details .mistake-review p{font-size:13px}
+#steamTab .cs-demo .cs-date{color:#bdcce0}
+#steamTab .cs-demo>summary::marker{content:""}
+#steamTab .cs-maps article header strong{letter-spacing:-.015em;text-shadow:0 1px 5px #101929}
+#steamTab .cs-maps h2{margin-top:5px}
+#steamTab .cs-maps meter{display:block}
+#steamTab .cs-track>div>strong{display:flex;align-items:center;gap:10px}
+#steamTab .cs-track>div>strong:before{content:"";display:block;flex:none;width:7px;height:7px;border-radius:50%;background:#b7c2db}
+#steamTab .cs-track[data-state="active"]>div>strong:before{background:#97ceff;box-shadow:0 0 0 4px #71b8ff1a}
+#steamTab .cs-track[data-state="error"]>div>strong:before{background:#ffb3bc}
+#steamTab .cs-location{min-height:54px}
+#steamTab .cs-demo summary:hover .cs-location{background:#39537c}
+#steamTab .cs-selection-index{color:#d2e4fa;font-weight:700}
+#steamTab .cs-identity .cs-library{grid-column:1/-1;border-width:1px 0 0;border-radius:0;box-shadow:none;background:none}
+#steamTab .cs-identity .cs-library summary{padding:14px 0 0;min-height:42px}
+#steamTab .cs-identity .cs-library[open] summary{padding-bottom:16px}
+#steamTab .cs-identity .cs-library>:not(summary){margin:0 0 14px}
+#steamTab .cs-identity .cs-library[open]{background:#14182288;border-radius:14px;padding:0 14px}
+#steamTab .cs-identity{padding-bottom:16px}
+#steamTab .cs-identity .cs-stat-list{color:#edf4ff}
+#steamTab .arena-main .cs-record-note{margin-top:14px;color:#bdcde3;font-size:13px}
+#steamTab .cs-identity dl dd{overflow-wrap:anywhere}
+/* Steam account and analysed demos are separate sources. */
+#steamTab{container-type:inline-size}
+#steamTab :is(#steamResults,#steamPerformanceLab,.tracking-results,#trackingMatches):not([hidden]){
+ display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:var(--panel-gap);padding:0;margin:0;border:none;background:none;box-shadow:none;overflow:visible
+}
+#steamTab :is(#steamResults,#steamPerformanceLab,.tracking-results,.cs-track):not(:empty){margin-top:var(--panel-gap)}
+#steamTab :is(#trackingSummary,#trackingMatches,#trackingResultStatus,#steamStatus,#steamResults):empty{display:none}
+#steamTab h2{font:800 clamp(20px,1.55vw,26px)/1.25 var(--vt-type);letter-spacing:-.03em;color:#f2f0e9;margin:0;text-transform:none}
+#steamTab :is(.cs-identity,.cs-track,.cs-library,.arena-main,.cs-demo,.cs-weighted,.cs-pending,:where(.cs-maps article),[id="trackingResultStatus"]){
+ padding:var(--panel-pad);border:var(--hairline);border-radius:var(--vt-radius);corner-shape:squircle;box-shadow:var(--vt-shine);background:var(--surface);min-width:0;margin:0
+}
+#steamTab :is(p,.cs-details small,.cs-maps small){color:var(--sub);font:550 14px/1.55 var(--vt-type);margin:8px 0 0;overflow-wrap:anywhere}
+#steamTab :is(a,summary){color:#b8dafa;font-size:14px;font-weight:700;cursor:pointer}
+#steamTab .cs-identity{
+ display:grid;align-items:center;gap:20px;grid-template-columns:80px minmax(0,1fr) auto;
+ background:linear-gradient(110deg,#263b56ed,#182337cc 52%,#292740f5),url('/static/map-scenes/de_nuke.webp') center 44%/cover
+}
+#steamTab .cs-identity h2{font-size:clamp(22px,2.3vw,34px);overflow-wrap:anywhere;margin-bottom:6px}
+.cs-avatar{display:grid;place-items:center;position:relative;aspect-ratio:1;overflow:hidden;border:1px solid #b9deff88;background:#344d70;color:#dceeff;font-size:25px;font-weight:800;border-radius:23%;corner-shape:squircle}
+.cs-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cs-identity dl,.cs-maps dl{display:flex;gap:clamp(16px,2.3vw,38px);margin:0}
+.cs-identity dl>div+div{border-inline-start:var(--hairline);padding-inline-start:clamp(16px,2.3vw,38px)}
+#steamTab :is(.cs-identity,.cs-maps) dt{font-weight:650;font-size:13px;color:#c7d6ee}
+#steamTab :is(.cs-identity,.cs-maps) dd{margin:5px 0 0;font:800 clamp(18px,1.75vw,28px)/1.15 var(--vt-type);color:#aad9ff;font-variant-numeric:tabular-nums}
+#steamTab .cs-identity dl div+div dd{color:#d6c4ff}
+#steamTab :is(.cs-library,.cs-weighted){padding:0;overflow:hidden}
+#steamTab :is(.cs-library,.cs-weighted) summary{padding:16px var(--panel-pad)}
+.cs-library summary b{margin-inline-start:10px;color:#f2f0e9}
+#steamTab :is(.cs-library,.cs-weighted)>:not(summary){margin:0 var(--panel-pad) 16px}
+.cs-stat-list{max-height:19rem;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:1px 24px;scrollbar-width:thin}
+.cs-stat-list>div{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere;padding:12px;border-bottom:var(--hairline);font-size:14px}
+#steamTab .cs-track{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:15px var(--panel-pad);font:700 15px/1.45 var(--vt-type)}
+.cs-track>div{flex:1 1 290px}
+#steamTab :is(.cs-track button,#moreDemos,.arena-selection button,#steamNotConnected button){background:#324560;border:1px solid #9acfff52;color:#e0f0ff;border-radius:var(--vt-control);padding:11px 16px;min-height:44px;font:700 14px/1.35 var(--vt-type);white-space:normal}
+#steamTab :is(.cs-track button,#moreDemos,.arena-selection button,#steamNotConnected button):hover{background:#405878}
+#steamTab .arena-selection button{display:block;margin:0 auto 14px;width:calc(100% - 32px)}
+#steamTab .arena-headline label{display:flex;align-items:center;gap:10px;margin-inline-start:auto;max-width:100%}
+#steamTab .arena-main h2{display:flex;align-items:center;flex-wrap:wrap}
+#steamTab .arena-main .plot-details{justify-self:start}
+#steamTab .arena-main .plot-pop:not([hidden]){position:static;grid-column:1/-1}
+#steamTab .cs-maps>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:16px;margin-top:16px}
+#steamTab .cs-maps article{padding:16px;overflow:hidden}
+#steamTab .cs-maps header,#steamTab .cs-location{display:flex;gap:10px;justify-content:space-between;align-items:center;position:relative;isolation:isolate;background:#273a56;overflow:hidden;color:white}
+#steamTab .cs-maps header{padding:24px 16px;margin:-16px -16px 16px;font-size:18px;overflow-wrap:anywhere}
+#steamTab .cs-maps header span{font-size:13px;font-weight:700;flex:none}
+#steamTab .cs-maps .arena-art,#steamTab .cs-location .arena-art{opacity:.36}
+#steamTab .cs-maps dl{justify-content:space-between;gap:6px}
+#steamTab .cs-maps dd{font-size:19px}
+#steamTab .cs-maps meter{width:100%;height:12px;margin:12px 0 0}
+#steamTab .cs-maps meter::-webkit-meter-bar{border:0;background:#424958}
+#steamTab .cs-maps meter::-webkit-meter-optimum-value{background:#a4cffe}
+#steamTab .cs-maps small{display:block;font-size:12px}
+#steamTab #trackingMatches{gap:12px}
+#steamTab .cs-demo{padding:0;scroll-margin-top:94px}
+#steamTab .cs-demo>summary{display:grid;grid-template-columns:1.5fr 1.2fr 1.2fr repeat(3,.8fr) 20px;align-items:center;gap:12px;list-style:none;padding:14px 20px;color:#f2f0e9;overflow-wrap:anywhere}
+.cs-demo summary::-webkit-details-marker{display:none}
+#steamTab .cs-location{padding:16px;border-radius:14px}
+.cs-demo summary small{display:block;font-size:12px;font-weight:600;color:#bacce3}
+.cs-demo summary b{font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+#steamTab .cs-demo:is(:hover,[open]){border-color:#88c4ff88}
+.cs-demo[open] summary svg{transform:rotate(180deg)}
+.cs-details{border-top:var(--hairline);padding:var(--panel-pad);display:grid;gap:14px}
+#steamTab .cs-details>*{margin:0}
+#steamTab .steam-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:12px;margin:0}
+#steamTab .steam-metric{padding:14px;background:#161d28;border:var(--hairline);border-radius:16px;display:grid;align-content:space-between;gap:8px;min-width:0;overflow-wrap:anywhere}
+#steamTab .steam-metric span{font:650 13px/1.4 var(--vt-type);color:#c3d2e7}
+#steamTab .steam-metric b{font:800 20px/1.23 var(--vt-type);color:#add8ff}
+#steamTab .mistake-review{padding:0;border:none;background:none}
+#steamTab .mistake-review h4{font:750 17px/1.4 var(--vt-type);margin:0 0 12px}
+#steamTab .demo-notes{border-inline-start:3px solid #ad9add;padding:12px 16px 12px 34px;line-height:1.6;color:#ded6ff;background:#a28fff10;font-size:14px}
+#steamTab .demo-notes li+li{margin-top:8px}
+#steamTab #steamNotConnected{padding:clamp(32px,7vw,92px) 20px;display:grid;gap:16px;text-align:center;justify-items:center;background:linear-gradient(110deg,#243c5ae6,#191d2bdb),url('/static/map-scenes/de_nuke.webp') center/cover}
+@container (max-width:800px){
+ #steamTab .cs-identity{grid-template-columns:60px minmax(0,1fr);gap:16px}
+ #steamTab .cs-identity dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:var(--hairline);padding-top:14px;gap:8px}
+ #steamTab .cs-demo>summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;padding:14px}
+ #steamTab .cs-location{grid-column:span 2;padding:12px}
+ .cs-demo summary svg{justify-self:end}
+ .cs-demo summary span:nth-child(3){grid-column:1}
+ .cs-demo summary span:nth-child(n+3){grid-row:2;text-align:center}
+ .cs-demo summary b{font-size:14px}
+}
+@container (max-width:540px){
+ #steamTab .steam-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #steamTab .steam-metric{padding:10px}
+ #steamTab .cs-identity dd{font-size:17px}
+ #steamTab .cs-demo summary b{font-size:13px}
+ #steamTab .cs-demo>summary{grid-template-columns:1.45fr repeat(3,minmax(0,1fr));padding:12px}
+ #steamTab .cs-date{font-size:12px;grid-column:3/-1;padding-inline-end:21px}
+ #steamTab .cs-demo>summary svg{grid-column:4;grid-row:1}
+ #steamTab .cs-location{grid-row:1;grid-column:1/3}
+ #steamTab .cs-date{grid-row:1}
+ #steamTab .cs-track button{width:100%}
+}
+#steamTab [hidden]{display:none!important}
+
+#steamTab .cs-ratios{grid-column:1/-1;display:grid;gap:18px;align-self:center;padding-block:8px}
+#steamTab .cs-ratios>div{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:14px;font-weight:650;color:#dbeaff}
+#steamTab .cs-ratios meter{grid-column:1/-1;width:100%;height:16px}
+#steamTab .cs-ratios meter::-webkit-meter-bar{border:none;background:#414b5d}
+#steamTab .cs-ratios meter::-webkit-meter-optimum-value{background:#91caff}
+#steamTab .cs-ratios>div:last-child meter::-webkit-meter-optimum-value{background:#bca9ef}
+
+#steamPerformanceLab .cs-minimum{font-size:13px;color:var(--sub);margin-top:-6px}
+#steamPerformanceLab{scroll-margin-top:82px}
+#steamTab .cs-maps article{overflow-wrap:anywhere}

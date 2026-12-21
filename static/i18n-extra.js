@@ -1,5 +1,9 @@
 // Turkish UI source -> en, ru, de, es, fr, pt, zh, hi, ar. Keep the order in sync with i18n.js.
 window.CloneLocaleText = {
+  "Analiz özeti": ["Analysis summary", "Сводка анализа", "Analyseübersicht", "Resumen del análisis", "Résumé de l’analyse", "Resumo da análise", "分析摘要", "विश्लेषण का सारांश", "ملخص التحليل"],
+  "Demo analizi": ["Demo analysis", "Разбор демо", "Demoanalyse", "Análisis de la demo", "Analyse de la démo", "Análise da demo", "录像分析", "डेमो विश्लेषण", "تحليل التسجيل"],
+  "Headshots": ["Headshots", "Попадания в голову", "Kopftreffer", "Tiros a la cabeza", "Tirs à la tête", "Tiros na cabeça", "爆头", "हेडशॉट", "إصابات الرأس"],
+  "Deaths": ["Deaths", "Смерти", "Tode", "Muertes", "Morts", "Mortes", "死亡", "मौतें", "الوفيات"],
   "Maç ortalamaları": ["Match averages", "Средние за матч", "Match-Durchschnitt", "Promedios por partida", "Moyennes par match", "Médias por partida", "场均数据", "प्रति मैच औसत", "متوسطات المباريات"],
   "Performans": ["Performance", "Результаты", "Leistung", "Rendimiento", "Performances", "Desempenho", "表现", "प्रदर्शन", "الأداء"],
   "Grafikleri karşılaştır": ["Compare charts", "Сравнить графики", "Diagramme vergleichen", "Comparar gráficos", "Comparer les graphiques", "Comparar gráficos", "比较图表", "ग्राफ़ की तुलना करें", "مقارنة الرسوم البيانية"],

@@ -624,12 +624,33 @@ function steamMetric(label,value,suffix=''){
 }
 function renderSteamProfile(data){
   const profile=data.steam||{},cs2=data.cs2||{};
-  const hours=value=>value!==null&&value!==undefined&&Number.isFinite(Number(value))?Math.round(Number(value)/60).toLocaleString('tr-TR')+' saat':null;
-  const metrics=[steamMetric('Toplam CS2 süresi',hours(cs2.playtime_minutes)),steamMetric('Son 2 haftada',hours(cs2.recent_playtime_minutes)),steamMetric('Steam oyun istatistiği',cs2.stats_available?cs2.stats.length:null,' kayıt')].join('');
-  const avatar=profile.avatar_url?`<img class="steam-profile-avatar" src="${esc(profile.avatar_url)}" alt="${esc(profile.persona_name||'Steam')} avatarı">`:'<div class="steam-profile-avatar steam-avatar-fallback">S</div>';
-  const stats=(cs2.stats||[]).map(item=>`<div class="steam-stat-row"><span>${esc(String(item.name).replaceAll('_',' '))}</span><b>${esc(item.value)}</b></div>`).join('');
-  const statusNote=data.unavailable_sources?.length?'<p class="notice">Steam gizlilik ayarları veya geçici erişim sorunları bazı alanları etkileyebilir.</p>':'';
-  $('steamResults').innerHTML=`<section class="steam-profile-card">${avatar}<div class="steam-profile-copy"><span class="eyebrow">STEAM PLAYER</span><h2>${esc(profile.persona_name||'Steam hesabı')}</h2><a href="${esc(profile.profile_url||'#')}" target="_blank" rel="noopener noreferrer">Steam profilini aç ↗</a></div><span class="steam-app-badge">COUNTER-STRIKE 2 · 730</span></section><div class="steam-metrics">${metrics}</div>${stats?`<details class="steam-stats-details"><summary>Steam’in yayımladığı ${stats.length} oyun istatistiği</summary><div class="steam-stats-grid">${stats}</div></details>`:'<div class="notice">Steam bu profil için herkese açık CS2 oyun istatistiği döndürmedi.</div>'}<section class="steam-history-note"><b>Maç geçmişi</b><p>${esc(cs2.match_history?.message||'Steam Web API kişisel CS2 maç geçmişini maç maç sağlamıyor.')}</p></section>${statusNote}<p class="steam-source">Kaynak: ${esc(data.source||'Steam Web API')}. ${esc(data.privacy_note||'Gizlilik ayarları erişilebilir alanları etkileyebilir.')}</p>`;
+  const fmt=new Intl.NumberFormat(document.documentElement.lang||'tr');
+  const hours=value=>{
+    const minutes=PerformanceModel.num(value);
+    if(minutes==null||minutes<0)return '—';
+    const unit=(n,key)=>new Intl.NumberFormat(fmt.resolvedOptions().locale,{style:'unit',unit:key,unitDisplay:'short'}).format(n);
+    return unit(Math.floor(minutes/60),'hour')+' '+unit(Math.floor(minutes%60),'minute');
+  };
+  const name=profile.persona_name||'Steam';
+  const photo=/^https:\/\//i.test(profile.avatar_url||'')?'<img src="'+esc(profile.avatar_url)+'" alt="" onerror="this.hidden=true">':'';
+  const link=/^https:\/\/steamcommunity\.com\//i.test(profile.profile_url||'')?'<a href="'+esc(profile.profile_url)+'" target="_blank" rel="noopener noreferrer">Steam profilini aç ↗</a>':'';
+  const stats=cs2.stats||[];
+  const labels={total_kills:'Kills',total_deaths:'Deaths',total_rounds_played:'Round',total_kills_headshot:'Headshots',total_damage_done:'Damage',total_mvps:'MVP'};
+  const values=Object.fromEntries(stats.map(item=>[item.name,item.value]));
+  const primary=Object.keys(labels).filter(k=>PerformanceModel.num(values[k])!=null).map(k=>steamMetric(labels[k],fmt.format(values[k]))).join('');
+  const rows=stats.map(item=>`<div><span>${esc(String(item.name).replaceAll('_',' '))}</span><b>${esc(typeof item.value==='number'?fmt.format(item.value):item.value)}</b></div>`).join('');
+  $('steamResults').innerHTML=`
+    <section class="cs-identity">
+      <div class="cs-avatar"><span aria-hidden="true">${esc(name.slice(0,2).toUpperCase())}</span>${photo}</div>
+      <div><h2 data-no-translate>${esc(name)}</h2>${link}</div>
+      <dl><div><dt>Toplam CS2 süresi</dt><dd dir="ltr">${hours(cs2.playtime_minutes)}</dd></div>
+          <div><dt>Son 2 haftada</dt><dd dir="ltr">${hours(cs2.recent_playtime_minutes)}</dd></div></dl>
+    <details class="cs-library"><summary><span>Steam oyun istatistiği</span><b>${stats.length||'—'}</b></summary>
+      ${primary?'<div class="steam-metrics">'+primary+'</div>':''}
+      ${rows?'<div class="cs-stat-list" tabindex="0">'+rows+'</div>':'<p>Steam bu profil için herkese açık CS2 oyun istatistiği döndürmedi.</p>'}
+      <p>${esc(data.source||'Steam Web API')} · ${esc(data.privacy_note)}</p>
+    </details></section>
+    ${data.unavailable_sources?.length?'<p class="notice">Steam gizlilik ayarları veya geçici erişim sorunları bazı alanları etkileyebilir.</p>':''}`;
 }
 async function loadSteamProfile(){
   const request=++steamRequest;
@@ -653,7 +674,7 @@ $('faceitRefresh').addEventListener('click',()=>loadProfile(activeAccountData.fa
 document.querySelectorAll('[data-open-connections]').forEach(button=>button.addEventListener('click',async()=>{
   await selectMainTab('settings');
   $('connectionsTitle').scrollIntoView({block:'start'});
-  $('savedFaceitNickname').focus({preventScroll:true});
+  (button.closest('#steamTab')?$('steamConnectSetting'):$('savedFaceitNickname')).focus({preventScroll:true});
 }));
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();submitAuth(e.currentTarget,'/api/account/login');});
 $('registerForm').addEventListener('submit',e=>{e.preventDefault();submitAuth(e.currentTarget,'/api/account/register');});

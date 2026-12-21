@@ -11,6 +11,16 @@
    if(!side||!row)return;
    root.dataset.selected=String(row.match_id??'');
    const metric=(label,value)=>'<div><dt>'+label+'</dt><dd>'+escape(value??'—')+'</dd></div>';
+   if(row.recordIndex!=null){
+     const time=M.timestamp(row.finished_at);
+     side.innerHTML=`<div class="arena-match-title">${matchScene(row.map)}
+       <div><strong>${escape(row.map||'Bilinmiyor')}</strong><span><b class="cs-selection-index">#${row.recordNumber}</b> · ${time?new Date(time).toLocaleDateString('tr-TR'):'Tarih yok'}</span></div>
+       <div><strong>${escape(row.rounds??'—')}</strong><span>Round</span></div></div>
+       <dl>${metric('K/D',format(row.kd))}${metric('ADR',format(row.adr))}${metric('HS %',format(row.hs))}
+           ${metric('K',row.kills)}${metric('D',row.deaths)}${metric('A',row.assists)}</dl>
+       <button type="button" data-open-demo="${row.recordIndex}">Demo analizi</button>`;
+     return;
+   }
    const result=row.won===true?'Galibiyet':row.won===false?'Mağlubiyet':'Sonuç bilinmiyor';
    const date=M.timestamp(row.finished_at);
    side.innerHTML=`<div class="arena-match-title">
@@ -108,7 +118,7 @@
    const grid=[12,58,104,150,196].map(y=>'<path class="plot-grid" d="M12 '+y+'H688"/>').join('');
    const dots=points.map(p=>{
      const [x,y]=xy(p),r=rows[p.i];
-     const tip='Kayıt '+(p.i+1)+' · '+(M.displayMap(r.map)||'Bilinmiyor')+' · '+describe(r)+' · '+(faceitLabels[key]||labels[key])+' '+format(p.v);
+     const tip='Kayıt '+(r.recordNumber??p.i+1)+' · '+(M.displayMap(r.map)||'Bilinmiyor')+' · '+describe(r)+' · '+(faceitLabels[key]||labels[key])+' '+format(p.v);
      return `<circle data-row="${p.i}" data-tip="${escape(tip)}" cx="${x}" cy="${y}" r="5"><title>${escape(tip)}</title></circle>`;
    }).join('');
    return `<div class="arena-axis" aria-hidden="true"><span>${format(max)}</span><span>${format((min+max)/2)}</span><span>${format(min)}</span></div>
@@ -127,7 +137,20 @@
    const path=values.map((v,i)=>v===null?'':((i&&values[i-1]!==null)?'L':'M')+(2+i*116/(rows.length-1))+','+(span?29-(v-min)/span*25:16)).join(' ');
    return '<svg viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="'+path+'"/></svg>';
  }
- function renderFaceit(host,all){
+ function demoRatios(row){
+   const m=row.mistakes?.status==='available'?row.mistakes:{};
+   const bar=(name,value,total)=>{
+     const n=M.num(value),count=M.num(total);
+     if(n==null||n<0||!count||count<n)return '';
+     return `<div><span>${name}</span><b dir="ltr">${n} / ${count}</b>
+       <meter aria-label="${name}" min="0" max="${count}" value="${n}"></meter></div>`;
+   };
+   const bars=bar('Headshots',row.headshots,row.kills)+
+     bar('Takas edilen ölümler',m.traded_deaths,m.eligible_deaths)+
+     bar('Rakibi kör etmeyen flash',m.flashes_without_enemy_blind,m.flashes_thrown);
+   return bars?'<section class="cs-ratios">'+bars+'</section>':'';
+ }
+ function renderPanel(host,all,steam=false){
    let key=host.dataset.metric||'adr',limit=Number(host.dataset.limit)||30;
    const average=k=>M.mean(all.map(r=>r[k]));
    const kda=['kills','deaths','assists'].map(k=>average(k)?.toFixed(0)??'—').join(' / ');
@@ -138,17 +161,19 @@
      const text=delta?'Son '+delta.size+' / önceki '+delta.size+': '+(delta.delta>=0?'+':'')+format(delta.delta)+(k==='hs'?' yüzde puan':''):'Karşılaştırma için en az 6 ölçüm gerekli';
      return `<article><button type="button" data-metric="${k}" aria-pressed="${k===key}">
        <small>${caption}</small><strong data-metric-value="${caption}">${value}</strong>
-       ${spark(all,k)}<span>${k==='kills'?'K · ':''}${text}</span></button></article>`;
+       ${spark(all,k)}${steam&&!delta?'':'<span>'+(k==='kills'?'K · ':'')+text+'</span>'}</button></article>`;
    }).join('');
-   host.innerHTML=`<section class="arena-headline"><h2>Maç ortalamaları</h2><span>${all.length} kayıt</span></section>
+   host.innerHTML=`<section class="arena-headline"><h2>Maç ortalamaları</h2><span><b>${all.length}</b> <span>kayıt</span></span></section>
      <div class="performance-kpis">${tabs}</div>
+     ${steam&&all.length<6?'<small class="cs-minimum">Karşılaştırma için en az 6 ölçüm gerekli</small>':''}
      <section class="arena-main"><div class="arena-chart-heading">
        <h2><span>Performans</span> <b></b></h2>
-       <div class="arena-range" aria-label="Son maçlar"><span>Son maçlar</span>${[10,20,30].filter(n=>all.length>n-10).map(n=>'<button type="button" data-limit="'+n+'">'+Math.min(n,all.length)+'</button>').join('')}</div>
+       <div class="arena-range" aria-label="Son maçlar" ${steam&&all.length<=10?'hidden':''}><span>Son maçlar</span>${[10,20,30].filter(n=>all.length>n-10).map(n=>'<button type="button" data-limit="'+n+'">'+Math.min(n,all.length)+'</button>').join('')}</div>
      </div>
      <div class="arena-workbench"><div class="performance-chart"></div><aside class="arena-selection"></aside></div>
+     ${steam?`<p class="cs-record-note">${all.length} <span>analiz edilmiş kayıt.</span> <span>Sıra, sisteme eklenme sırasıdır; gerçek maç tarihi değildir. Farklı maç modları birlikte olabilir.</span></p>`:''}
      <details class="arena-data"><summary>Grafik değerlerini tablo olarak incele</summary>
-       <p>${all.length} analiz edilmiş kayıt. API listesinin ters sırası gösterilir; tarihsiz kayıtlar olabilir. Eksik değerler ortalamaya katılmaz.</p>
+       <p>${steam?'':all.length+' analiz edilmiş kayıt. API listesinin ters sırası gösterilir; tarihsiz kayıtlar olabilir. '}Eksik değerler ortalamaya katılmaz.</p>
        <div class="performance-scroll" tabindex="0"><table><thead><tr><th>Kayıt</th><th>Harita</th><th>Tarih / sonuç</th><th>K/D</th><th>ADR</th><th>HS %</th><th>K/R</th><th>K/D/A</th></tr></thead><tbody></tbody></table></div>
      </details></section>`;
    const plot=host.querySelector('.performance-chart');
@@ -159,14 +184,21 @@
      host.querySelectorAll('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===key)));
      host.querySelectorAll('[data-limit]').forEach(b=>b.setAttribute('aria-pressed',String(Math.min(+b.dataset.limit,all.length)===rows.length)));
      host.querySelector('.arena-chart-heading b').textContent=key==='kills'?'Kills':faceitLabels[key];
-     host.querySelector('tbody').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escape(M.displayMap(r.map)||'Bilinmiyor')}</td><td>${escape(describe(r))}</td><td>${format(r.kd)}</td><td>${format(r.adr)}</td><td>${format(r.hs)}</td><td>${format(r.kr)}</td><td>${[r.kills,r.deaths,r.assists].map(v=>M.num(v)??'—').join(' / ')}</td></tr>`).join('');
+     host.querySelector('tbody').innerHTML=rows.map((r,i)=>`<tr><td>${r.recordNumber??i+1}</td><td>${escape(M.displayMap(r.map)||'Bilinmiyor')}</td><td>${escape(describe(r))}</td><td>${format(r.kd)}</td><td>${format(r.adr)}</td><td>${format(r.hs)}</td><td>${format(r.kr)}</td><td>${[r.kills,r.deaths,r.assists].map(v=>M.num(v)??'—').join(' / ')}</td></tr>`).join('');
      const oldPlot=plot.querySelector('.performance-plot');
      if(oldPlot)markerSize?.unobserve(oldPlot);
      plot.innerHTML=chart(rows,key);
      const side=host.querySelector('.arena-selection');
-     side.hidden=!plot.querySelector('svg');
+     side.hidden=!plot.querySelector('svg')&&!(steam&&rows.length);
      side.replaceChildren();
      inspect(host,rows,false,selected);
+     if(steam&&rows.length&&!plot.querySelector('svg')){
+       const row=rows.find(r=>r.match_id===selected)||rows.at(-1);
+       renderSelection(host,row);
+       const title=host.querySelector('.arena-chart-heading b');
+       title.textContent+=' · '+format(row[key])+(key==='hs'&&row.hs!=null?'%':'');
+       plot.insertAdjacentHTML('afterbegin',demoRatios(row));
+     }
    }
    paint();
    host.onclick=e=>{
@@ -177,20 +209,48 @@
      paint();
    };
  }
+ function steamMaps(rows){
+   const maps=M.maps(rows.filter(r=>r.map));
+   if(!maps.length)return '';
+   const high=maps.length>1?Math.max(...maps.map(m=>m.adr||0)):0;
+   return '<section class="cs-maps"><h2>Harita bazında</h2><div>'+maps.map(m=>`
+     <article>
+       <header>${matchScene(m.map)}<strong>${escape(m.map)}</strong><span>${m.count} <span>kayıt</span></span></header>
+       <dl><div><dt>K/D</dt><dd>${format(m.kd)}</dd></div><div><dt>ADR</dt><dd>${format(m.adr)}</dd></div><div><dt>HS %</dt><dd>${format(m.hs)}</dd></div></dl>
+       ${m.adr!=null&&high>0?'<meter aria-label="ADR" min="0" max="'+high+'" value="'+m.adr+'"></meter>':''}
+       ${m.count<3?'<small>Az veri · sonuç çıkarmak için daha fazla maç gerekli</small>':''}
+     </article>`).join('')+'</div></section>';
+ }
  function render(host,all,source){
- if(source==='FACEIT')return renderFaceit(host,all);
- const modes=source==='Steam'?[...new Set(all.map(r=>r.mode).filter(v=>typeof v==='string'&&v.trim()))]:[];
- const mode=modes.includes(host.dataset.mode)?host.dataset.mode:'';
- const rows=mode?all.filter(r=>r.mode===mode):all;
- const filter=modes.length?'<label>Maç modu <select data-mode><option value="">Tüm kayıtlar</option>'+modes.map(v=>'<option '+(mode===v?'selected':'')+' value="'+escape(v)+'">'+escape(v)+'</option>').join('')+'</select></label>':'';
- let key=host.dataset.metric||'adr';host.innerHTML=`<div class="performance-heading"><div><div class="eyebrow">${escape(source)} / PERFORMANCE LAB</div><h2>Performansını takip et</h2></div><div class="performance-switch">${Object.entries(labels).map(([k,l])=>`<button data-metric="${k}" aria-pressed="${key===k}">${l}</button>`).join('')}</div></div>${filter}<p>${rows.length} analiz edilmiş kayıt. ${source==='Steam'?'Sıra, sisteme eklenme sırasıdır; gerçek maç tarihi değildir. Farklı maç modları birlikte olabilir.':'API listesinin ters sırası gösterilir; tarihsiz kayıtlar olabilir.'} Eksik değerler ortalamaya katılmaz.</p><div class="performance-kpis">${Object.entries(labels).map(([k,l])=>{const c=M.change(rows,k);return `<article><small>${l} · maç ortalaması</small><strong>${format(M.mean(rows.map(r=>r[k])))}</strong><span>${c?`Son ${c.size} / önceki ${c.size}: ${c.delta>=0?'+':''}${format(c.delta)}${k==='hs'?' yüzde puan':''}`:'Karşılaştırma için en az 6 ölçüm gerekli'}</span></article>`}).join('')}</div><div class="performance-chart">${chart(rows,key)}</div><details><summary>Grafik değerlerini tablo olarak incele</summary><div class="performance-scroll"><table><thead><tr><th>Kayıt</th><th>Harita</th><th>Tarih / sonuç</th><th>K/D</th><th>ADR</th><th>HS %</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${escape(M.displayMap(r.map)||'Bilinmiyor')}</td><td>${escape(describe(r))}</td><td>${format(r.kd)}</td><td>${format(r.adr)}</td><td>${format(r.hs)}</td></tr>`).join('')}</tbody></table></div></details><h3>Harita bazında</h3><div class="performance-map-grid">${M.maps(rows).map(m=>`<article><b>${escape(M.displayMap(m.map))}</b><span>${m.count} kayıt</span><p>K/D ${format(m.kd)} · ADR ${format(m.adr)} · HS ${format(m.hs)}%</p>${m.count<3?'<small>Az veri · sonuç çıkarmak için daha fazla maç gerekli</small>':''}</article>`).join('')||'<p>Analiz edilmiş maç geldiğinde harita karşılaştırmaları burada görünecek.</p>'}</div>`;
- inspect(host,rows);
- host.onchange=e=>{if(e.target.matches('[data-mode]')){host.dataset.mode=e.target.value;render(host,all,source);host.querySelector('[data-mode]').focus()}};
- host.onclick=e=>{const b=e.target.closest('button[data-metric]');if(b){host.dataset.metric=b.dataset.metric;render(host,all,source);host.querySelector('[aria-pressed="true"]').focus({preventScroll:true})}};
+   if(source!=='Steam')return renderPanel(host,all);
+   const modes=[...new Set(all.map(r=>r.mode).filter(v=>typeof v==='string'&&v.trim()))];
+   const mode=modes.includes(host.dataset.mode)?host.dataset.mode:'';
+   const rows=mode?all.filter(r=>r.mode===mode):all;
+   const filter=modes.length?'<label>Maç modu <select data-mode><option value="">Tüm kayıtlar</option>'+modes.map(v=>'<option '+(mode===v?'selected':'')+' value="'+escape(v)+'">'+escape(v)+'</option>').join('')+'</select></label>':'';
+   renderPanel(host,rows,true);
+   host.querySelector('.arena-headline').insertAdjacentHTML('beforeend',filter);
+   host.insertAdjacentHTML('beforeend',steamMaps(rows));
+   host.onchange=e=>{
+     if(!e.target.matches('[data-mode]'))return;
+     host.dataset.mode=e.target.value;
+     render(host,all,source);
+     host.querySelector('[data-mode]').focus({preventScroll:true});
+   };
  }
  window.renderPerformanceLab=(host,rows,source)=>render(host,rows,source);
  window.addEventListener('clone:account-changed',()=>document.getElementById('steamPerformanceLab')?.remove());
- window.addEventListener('clone:steam-analysis',e=>{let host=document.getElementById('steamPerformanceLab');if(!host){host=document.createElement('section');host.id='steamPerformanceLab';host.className='performance-lab';document.querySelector('#steamTab .tracking-results').before(host)}render(host,M.steam(e.detail),'Steam')});
+ window.addEventListener('clone:steam-analysis',e=>{
+   let host=document.getElementById('steamPerformanceLab');
+   const rows=M.steam(e.detail);
+   if(!rows.length){host?.remove();return}
+   if(!host){
+     host=document.createElement('section');host.id='steamPerformanceLab';host.className='performance-lab';
+     document.querySelector('#steamTab .tracking-results').before(host);
+   }
+   // The tracking API returns no permanent public match ID. Never reuse a row index across snapshots.
+   delete host.dataset.selected;
+   render(host,rows,'Steam');
+ });
  window.addEventListener('clone:faceit-analysis',e=>{
  const host=document.getElementById('faceitPerformanceLab'),dashboard=host?.closest('.dashboard');
  if(!dashboard)return;

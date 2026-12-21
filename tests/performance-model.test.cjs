@@ -31,3 +31,13 @@ for(const score of [{faction1:12,faction2:16},{faction2:16,faction1:12},{B:16,A:
 }
 assert.equal(M.playerScore({teams,results:{score:{A:0,B:13}}},'a'),'0 : 13');
 assert.equal(M.playerScore({teams,results:{score:{A:0}}},'a'),null);
+
+// Record order is not a match timestamp. Exclude pending demos, keep zero and distinguish missing rounds.
+const demos=M.steam({matches:[
+ {status:'complete',created_at:1750001110,result:{map:'de_dust2',kills:0,rounds:16}},
+ {status:'processing'},
+ {status:'complete',result:{map:'de_cache',kills:12,rounds:0}},
+ {status:'complete',result:{map:'de_nuke',kills:16,rounds:20}}
+]});
+assert.deepEqual(demos.map(r=>[r.map,r.recordIndex,r.recordNumber,r.kr]),[['Nuke',2,1,.8],['Cache',1,2,null],['Dust II',0,3,0]]);
+assert.equal(demos[2].finished_at,undefined);

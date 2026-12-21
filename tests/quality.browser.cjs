@@ -128,12 +128,34 @@ async function run(browser,mode){
   assert.match(await text('#modeTest'),/gerçek maç tarihi değildir/);
   await p.evaluate(()=>document.getElementById('modeTest').remove());
   await tab('steam');
-  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('clone:steam-analysis',{detail:{matches:['de_inferno','de_cache'].map((map,i)=>({status:'complete',result:{map,adr:75+i,kd:1}}))}})));
+  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('clone:steam-analysis',{detail:{matches:['de_inferno','de_cache'].map((map,i)=>({status:'complete',result:{map,adr:75+i,kd:1,kills:15+i,deaths:15+i,assists:4,rounds:24}}))}})));
   assert.match(await text('#steamTab #steamPerformanceLab output'),/Inferno/);
   await act('#steamTab #steamPerformanceLab .plot-controls button');
   assert.match(await text('#steamTab #steamPerformanceLab .plot-pop'),/Cache.*76/);
   await act('#steamTab #steamPerformanceLab .plot-controls button:last-child');
   assert.match(await text('#steamTab #steamPerformanceLab .plot-pop'),/Inferno.*75/);
+  const steam=p.locator('#steamPerformanceLab');
+  assert.equal(await steam.locator('[data-open-demo]').getAttribute('data-open-demo'),'0');
+  await act('#steamPerformanceLab button[data-metric="kd"]');
+  assert.match(await text('#steamPerformanceLab output'),/Inferno.*K\/D 1\.00/);
+  assert.equal(await steam.locator('.cs-maps article').count(),2);
+  await act('#steamPerformanceLab button[data-metric="adr"]');
+  await act('#steamPerformanceLab .plot-controls button');
+  assert.equal(await steam.locator('[data-open-demo]').getAttribute('data-open-demo'),'1');
+  assert(await steam.locator('.performance-kpis article:last-child button').evaluate(button=>{
+    const value=button.querySelector('strong').getBoundingClientRect();
+    const spark=button.querySelector('svg').getBoundingClientRect();
+    return value.bottom<=spark.top||value.right<=spark.left||spark.right<=value.left;
+  }));
+  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('clone:steam-analysis',{detail:{matches:[
+    {status:'failed'},{status:'complete',result:{map:'de_mirage',kills:11,rounds:10,headshots:8,adr:116.3,
+      mistakes:{status:'available',eligible_deaths:4,traded_deaths:1,flashes_thrown:15,flashes_without_enemy_blind:12}}}
+  ]}})));
+  assert.deepEqual(await steam.locator('.cs-ratios b').allTextContents(),['8 / 11','1 / 4','12 / 15']);
+  assert.equal(await steam.locator('.performance-plot').count(),0);
+  assert.equal(await text('#steamPerformanceLab [data-metric="kr"] strong'),'1.10');
+  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('clone:steam-analysis',{detail:{matches:[]}})));
+  assert.equal(await steam.count(),0);
   await tab('training');await act('#dailySuggest');
   assert.match(await text('#dailyPlan'),/80.00.*50.00/);
   await p.fill('#dailyPlan input[name=minutes]','3');
