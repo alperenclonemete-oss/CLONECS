@@ -7,6 +7,7 @@ import hmac
 import os
 import secrets
 import sqlite3
+import threading
 import time
 import uuid
 from contextlib import contextmanager
@@ -69,6 +70,17 @@ def db_cursor(conn: Any) -> Iterator[Any]:
     finally:
         cur.close()
 
+def protect_tables(cur: Any, *tables: str) -> None:
+    """Close Supabase's public data API for our tables. The table owner is unaffected."""
+    if not DATABASE_URL:
+        return
+    for table in tables:  # Fixed names from our own modules, never request data.
+        cur.execute("SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass(%s)", (table,))
+        row = cur.fetchone()
+        if row and not row["relrowsecurity"]:  # Avoid an exclusive lock on every start.
+            cur.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
+
+
 def init_database() -> None:
     """Create the account schema and its indexes as one transaction."""
     with connection() as conn:
@@ -112,10 +124,20 @@ def init_database() -> None:
                 created_at BIGINT NOT NULL,
                 PRIMARY KEY(user_id, player_name, team_name)
             )''')
+            protect_tables(cur, "coach_users", "coach_sessions", "steam_login_states", "coach_favorites")
+
+# Each scrypt call needs 16 MB. Bound parallel work on small instances.
+_hash_slots = threading.BoundedSemaphore(4)
+
+
+def _scrypt(password: str, salt: bytes, n: int, r: int, p: int, length: int) -> bytes:
+    with _hash_slots:
+        return hashlib.scrypt(password.encode("utf-8"), salt=salt, n=n, r=r, p=p, dklen=length)
+
 
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
-    digest = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=16384, r=8, p=1, dklen=64)
+    digest = _scrypt(password, salt, 16384, 8, 1, 64)
     return "scrypt$16384$8$1$" + base64.urlsafe_b64encode(salt).decode() + "$" + base64.urlsafe_b64encode(digest).decode()
 
 
@@ -126,10 +148,14 @@ def verify_password(password: str, encoded: str) -> bool:
             return False
         salt = base64.urlsafe_b64decode(salt_text.encode())
         expected = base64.urlsafe_b64decode(digest_text.encode())
-        actual = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=int(n), r=int(r), p=int(p), dklen=len(expected))
+        actual = _scrypt(password, salt, int(n), int(r), int(p), len(expected))
         return hmac.compare_digest(actual, expected)
     except (ValueError, TypeError):
         return False
+
+
+# Checked for unknown names so response time does not reveal which accounts exist.
+_UNKNOWN_USER_HASH = hash_password(secrets.token_urlsafe(32))
 
 
 def create_user(username: str, password: str) -> dict[str, Any]:
@@ -151,7 +177,8 @@ def authenticate_user(username: str, password: str) -> dict[str, Any] | None:
         with db_cursor(conn) as cur:
             cur.execute("SELECT user_id, username, password_hash, faceit_nickname, steam_id, steam_persona_name, steam_avatar_url FROM coach_users WHERE username = %s" if DATABASE_URL else "SELECT user_id, username, password_hash, faceit_nickname, steam_id, steam_persona_name, steam_avatar_url FROM coach_users WHERE username = ?", (username,))
             row = cur.fetchone()
-    if not row or not verify_password(password, row["password_hash"]):
+    matches = verify_password(password, row["password_hash"] if row else _UNKNOWN_USER_HASH)
+    if not row or not matches:
         return None
     return {"user_id": row["user_id"], "username": row["username"], "faceit_nickname": row["faceit_nickname"], "steam_id": row["steam_id"], "steam_persona_name": row["steam_persona_name"], "steam_avatar_url": row["steam_avatar_url"]}
 

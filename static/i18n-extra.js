@@ -1,5 +1,7 @@
 // Turkish UI source -> en, ru, de, es, fr, pt, zh, hi, ar. Keep the order in sync with i18n.js.
 window.CloneLocaleText = {
+  "Çok fazla deneme yapıldı. Biraz sonra tekrar dene.": ["Too many attempts. Try again later.", "Слишком много попыток. Повтори позже.", "Zu viele Versuche. Versuche es später erneut.", "Demasiados intentos. Inténtalo más tarde.", "Trop de tentatives. Réessaie plus tard.", "Muitas tentativas. Tente mais tarde.", "尝试次数过多，请稍后再试。", "बहुत ज़्यादा प्रयास। थोड़ी देर बाद कोशिश करें।", "محاولات كثيرة جدًا. حاول لاحقًا."],
+  "Bu parola çok kolay tahmin edilir. Başka bir parola seç.": ["This password is too easy to guess. Choose another.", "Этот пароль легко угадать. Выбери другой.", "Dieses Passwort ist leicht zu erraten. Wähle ein anderes.", "Esta contraseña es muy fácil de adivinar. Elige otra.", "Ce mot de passe est trop facile à deviner. Choisis-en un autre.", "Esta senha é fácil de adivinhar. Escolha outra.", "该密码太容易被猜到，请换一个。", "यह पासवर्ड आसानी से अनुमान लगाया जा सकता है। दूसरा चुनें।", "كلمة المرور سهلة التخمين. اختر غيرها."],
   "Filtreler": ["Filters", "Фильтры", "Filter", "Filtros", "Filtres", "Filtros", "筛选", "फ़िल्टर", "عوامل التصفية"],
   "Oyuncu var": ["Has players", "Есть игроки", "Mit Spielern", "Con jugadores", "Avec joueurs", "Com jogadores", "有玩家", "खिलाड़ी मौजूद", "يوجد لاعبون"],
   "Boş yer": ["Free slots", "Свободно", "Freie Plätze", "Plazas libres", "Places libres", "Vagas", "空位", "खाली जगह", "أماكن متاحة"],

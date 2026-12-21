@@ -1,4 +1,13 @@
 const $ = (id) => document.getElementById(id);
+// Inline onerror attributes are blocked by the content security policy.
+document.addEventListener('error',event=>{
+  const img=event.target;
+  if(!(img instanceof HTMLImageElement)||!img.dataset.imgError)return;
+  if(img.dataset.imgFallback){const next=img.dataset.imgFallback;delete img.dataset.imgFallback;img.src=next;return}
+  if(img.dataset.imgError==='remove'){img.remove();return}
+  img.hidden=true;
+  if(img.id==='profileWidgetAvatar')$('profileWidgetInitials').hidden=false;
+},true);
 let activePlayerId=null;
 let activeAccountData={};
 let faceitRequest=0,steamRequest=0;
@@ -138,7 +147,7 @@ function showProfile(p){
   $('results').innerHTML = `
     <section class="card profile">
       <div class="arena-avatar"><span aria-hidden="true">${esc((p.nickname||'?').slice(0,2).toUpperCase())}</span>
-        ${/^https:\/\//i.test(p.avatar||'')?`<img class="avatar" src="${esc(p.avatar)}" onerror="this.hidden=true" alt="">`:''}
+        ${/^https:\/\//i.test(p.avatar||'')?`<img class="avatar" src="${esc(p.avatar)}" data-img-error="hide" alt="">`:''}
       </div>
       <div class="arena-name"><div class="name" data-no-translate>${esc(p.nickname)}</div>
         <div>${esc(p.country?.toUpperCase()||'')} ${/^https:\/\/(?:www\.)?faceit\.com\//i.test(p.faceit_url||'')?`<a target="_blank" rel="noopener noreferrer" href="${esc(p.faceit_url)}">FACEIT profil ↗</a>`:''}</div>
@@ -343,7 +352,7 @@ function teamLogoImage(teamData,alt){
     :slug==='aurora'?'/static/team-logos/aurora-current.svg'
     :local.has(slug)?'/static/team-logos/'+slug+'.png':hltvRankingMeta.logo_urls?.[teamData.rank];
   if(!source)return '';
-  return '<img src="'+esc(source)+'" data-club="'+esc(slug)+'" alt="'+esc(alt)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
+  return '<img src="'+esc(source)+'" data-club="'+esc(slug)+'" alt="'+esc(alt)+'" loading="lazy" referrerpolicy="no-referrer" data-img-error="remove">';
 }
 function renderConfigTeams(){
   const query=$('configSearch').value.trim().toLocaleLowerCase('tr'); const teams=hltvTeams.filter(team=>!query||team.name.toLocaleLowerCase('tr').includes(query)||team.players.some(name=>name.toLocaleLowerCase('tr').includes(query)));
@@ -371,7 +380,7 @@ async function showSquad(team){
      const picture=typeof p.image_url==='string'&&/^https:\/\/cdn-api\.pandascore\.co\//i.test(p.image_url)?p.image_url:'';
      const name=p.name.trim();
      const photo=picture||playerPhotoEntry(name,team.rank)?.file;
-     return '<button type="button" data-no-translate data-squad-player="'+esc(name)+'">'+(photo?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(photo)+'" alt="" onerror="this.remove()">':'')+esc(name)+'</button>';
+     return '<button type="button" data-no-translate data-squad-player="'+esc(name)+'">'+(photo?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(photo)+'" alt="" data-img-error="remove">':'')+esc(name)+'</button>';
    }).join('');
    box.innerHTML='<header><b data-no-translate>PandaScore · '+esc(club.name)+'</b><small data-no-translate>'+esc(stamp)+'</small></header>'+
      (response.stale||response.status!=='ok'?'<p>Güncelleme başarısız</p>':'')+
@@ -388,12 +397,12 @@ function openConfigTeam(team){
   const teamData=hltvTeams.find(item=>item.name===team);if(!teamData)return;const players=teamData.players;
   showSquad(teamData);
   $('vtArchiveDate').textContent=hltvRankingMeta.ranking_date||'';
-  $('configSelectedTeam').textContent=`#${teamData.rank} ${team}`; $('configPlayersGrid').innerHTML=players.map(name=>{const initials=String(name||'?').slice(0,2).toUpperCase();const photo=playerPhotoUrl(name,teamData.rank);return `<button type="button" class="config-player-card" data-config-player="${esc(name)}"><span class="config-player-photo"><span>${esc(initials)}</span><img src="${esc(photo)}" alt="${esc(name)} profil fotoğrafı" loading="lazy" referrerpolicy="no-referrer" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='${esc(playerPhotoFallbackUrl(name))}'}else{this.remove()}"></span><b>${esc(name)}</b><small>${esc(proConfigItems.find(item=>configKey(item.name)===configKey(name))?.role||'Oyuncu')}</small></button>`}).join('');
+  $('configSelectedTeam').textContent=`#${teamData.rank} ${team}`; $('configPlayersGrid').innerHTML=players.map(name=>{const initials=String(name||'?').slice(0,2).toUpperCase();const photo=playerPhotoUrl(name,teamData.rank);return `<button type="button" class="config-player-card" data-config-player="${esc(name)}"><span class="config-player-photo"><span>${esc(initials)}</span><img src="${esc(photo)}" alt="${esc(name)} profil fotoğrafı" loading="lazy" referrerpolicy="no-referrer" data-img-error="remove" data-img-fallback="${esc(playerPhotoFallbackUrl(name))}"></span><b>${esc(name)}</b><small>${esc(proConfigItems.find(item=>configKey(item.name)===configKey(name))?.role||'Oyuncu')}</small></button>`}).join('');
   $('configTeamsView').hidden=true;$('configProfileView').hidden=true;$('configPlayersView').hidden=false;
 }
 function configImageSlug(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,50)}
 function configTeamImageSlug(value){const key=String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,'');const aliases={'teamspirit':'spirit','teamvitality':'vitality','natusvincere':'navi','fazeclan':'faze','falconsesports':'falcons','teamfalcons':'falcons','ninjasinpyjamas':'nip'};return aliases[key]||configImageSlug(value)}
-function configAvatar(url,alt,initials,team=false,fallbackUrl=''){const fallback=fallbackUrl?`if(!this.dataset.fallback){this.dataset.fallback='1';this.src='${esc(fallbackUrl)}'}else{this.remove()}`:'this.remove()';return `<div class="config-avatar-wrap ${team?'team-avatar':''}"><span aria-hidden="true">${esc(initials)}</span>${url?`<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" onerror="${fallback}">`:''}</div>`}
+function configAvatar(url,alt,initials,team=false,fallbackUrl=''){return `<div class="config-avatar-wrap ${team?'team-avatar':''}"><span aria-hidden="true">${esc(initials)}</span>${url?`<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" data-img-error="remove"${fallbackUrl?` data-img-fallback="${esc(fallbackUrl)}"`:''}>`:''}</div>`}
 function playerPhotoEntry(name,rank){return playerPhotoFiles.find(item=>configKey(item.player)===configKey(name)&&Number(item.rank)===Number(rank))||playerPhotoFiles.find(item=>configKey(item.player)===configKey(name))||null}
 function mergeProConfigItems(apiItems,localItems){const merged=new Map();for(const item of [...(apiItems||[]),...(localItems||[])]){if(!item?.name)continue;const key=configKey(item.name);const current=merged.get(key)||{};
   // Do not pair one source's sensitivity with a different snapshot's DPI.
@@ -632,7 +641,7 @@ function renderSteamProfile(data){
     return unit(Math.floor(minutes/60),'hour')+' '+unit(Math.floor(minutes%60),'minute');
   };
   const name=profile.persona_name||'Steam';
-  const photo=/^https:\/\//i.test(profile.avatar_url||'')?'<img src="'+esc(profile.avatar_url)+'" alt="" onerror="this.hidden=true">':'';
+  const photo=/^https:\/\//i.test(profile.avatar_url||'')?'<img src="'+esc(profile.avatar_url)+'" alt="" data-img-error="hide">':'';
   const link=/^https:\/\/steamcommunity\.com\//i.test(profile.profile_url||'')?'<a href="'+esc(profile.profile_url)+'" target="_blank" rel="noopener noreferrer">Steam profilini aç ↗</a>':'';
   const stats=cs2.stats||[];
   const labels={total_kills:'Kills',total_deaths:'Deaths',total_rounds_played:'Round',total_kills_headshot:'Headshots',total_damage_done:'Damage',total_mvps:'MVP'};

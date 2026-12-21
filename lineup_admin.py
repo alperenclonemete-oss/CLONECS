@@ -5,13 +5,13 @@ import os
 import re
 import uuid
 from pathlib import Path
-from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Literal
-from account_store import connection, db_cursor, DATABASE_URL, get_user_for_session, persistent_storage_configured
+from account_store import connection, db_cursor, DATABASE_URL, get_user_for_session, persistent_storage_configured, protect_tables
+from security import trusted_origin
 
 router = APIRouter()
 ROOT = Path(__file__).parent
@@ -31,6 +31,7 @@ def init_lineups():
     with connection() as db, db_cursor(db) as cur:
         cur.execute("CREATE TABLE IF NOT EXISTS lineup_edits (id TEXT PRIMARY KEY, draft TEXT NOT NULL, published TEXT)")
         cur.execute(f"CREATE TABLE IF NOT EXISTS lineup_videos (id TEXT PRIMARY KEY, mime TEXT NOT NULL, body {binary} NOT NULL)")
+        protect_tables(cur, "lineup_edits", "lineup_videos")
 
 
 async def require_admin(request, mutation=False):
@@ -43,9 +44,7 @@ async def require_admin(request, mutation=False):
     if mutation:
         if request.headers.get("x-lineup-editor") != "1":
             raise HTTPException(403, "Düzenleyici isteği gerekli.")
-        origin = request.headers.get("origin")
-        public = os.getenv("PUBLIC_BASE_URL", str(request.base_url)).rstrip("/")
-        if origin and urlsplit(origin).netloc != urlsplit(public).netloc:
+        if not trusted_origin(request.headers):
             raise HTTPException(403, "Geçersiz istek kaynağı.")
         if not persistent_storage_configured():
             raise HTTPException(503, "Kalıcı veritabanı ayarlanmadan video veya taslak kaydedilemez.")

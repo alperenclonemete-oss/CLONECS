@@ -3,7 +3,7 @@ import json
 import os
 import re
 import time
-from account_store import connection, db_cursor, DATABASE_URL
+from account_store import connection, db_cursor, DATABASE_URL, protect_tables
 
 SHARE = re.compile(r"CSGO(?:-[A-Za-z0-9]{5}){5}\Z")
 AUTH = re.compile(r"[A-Za-z0-9]{4}-[A-Za-z0-9]{5}-[A-Za-z0-9]{4}\Z")
@@ -33,6 +33,7 @@ def init_tracking():
             result_json TEXT, error TEXT NOT NULL DEFAULT '', created_at BIGINT NOT NULL,
             attempts INTEGER NOT NULL DEFAULT 0, retry_at BIGINT NOT NULL DEFAULT 0,
             PRIMARY KEY(user_id, share_code))""")
+        protect_tables(cur, "cs2_tracking", "cs2_matches")
 
 
 def connect_tracking(user_id, steam_id, auth, code):

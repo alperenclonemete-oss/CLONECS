@@ -6,18 +6,20 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 from urllib.parse import quote, unquote, urlencode, urlsplit
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Path as PathParam, Query, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 load_dotenv()
 
 from account_store import authenticate_user, consume_steam_login_state, create_session, create_steam_login_state, create_user, delete_session, get_user_for_session, init_database, link_steam_account, persistent_storage_configured, save_faceit_nickname, unlink_steam_account, upsert_steam_user, list_favorites, set_favorite
+from security import TOO_MANY, SecurityMiddleware, limiter, secure_cookies
 
 BASE_DIR = Path(__file__).resolve().parent
 FACEIT_API_KEY = os.getenv("FACEIT_API_KEY", "").strip()
@@ -28,7 +30,9 @@ STEAM_API_BASE = "https://api.steampowered.com"
 STEAM_OPENID_URL = "https://steamcommunity.com/openid/login"
 STEAM_APP_ID = 730
 
-app = FastAPI(title="Vantap GG", version="2.5.0")
+# API documentation is not published: it lists every endpoint for attackers.
+app = FastAPI(title="Vantap GG", version="2.5.0", docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(SecurityMiddleware)
 from match_routes import router as match_router
 from match_tracking import init_tracking
 app.include_router(match_router)
@@ -67,6 +71,33 @@ async def home():
 @app.get("/sw.js", include_in_schema=False)
 async def service_worker():
     return FileResponse(BASE_DIR / "static" / "sw.js", media_type="application/javascript", headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+
+# Provider requests spend our API quota, so only signed-in visitors may start them.
+# Remember valid sessions briefly: one profile page starts several requests at once.
+_session_checks: dict[str, float] = {}
+
+
+async def require_session(request: Request) -> None:
+    token = request.cookies.get("cs2coach_session")
+    now = time.monotonic()
+    if token and _session_checks.get(token, 0) > now:
+        return
+    if not await asyncio.to_thread(get_user_for_session, token):
+        raise HTTPException(status_code=401, detail="Önce giriş yap.")
+    if len(_session_checks) >= 5000:
+        _session_checks.clear()
+    _session_checks[token] = now + 60
+
+
+async def end_session(token: str | None) -> None:
+    await asyncio.to_thread(delete_session, token)
+    _session_checks.pop(token or "", None)
+
+
+SIGNED_IN = [Depends(require_session)]
+# Identifiers become part of a provider URL. Never allow separators such as / ? or #.
+ProviderId = Annotated[str, PathParam(pattern=r"^[A-Za-z0-9_-]{1,100}$")]
 
 
 async def faceit_get(path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -212,7 +243,7 @@ def _steam_redirect(request: Request, result: str, reason: str | None = None, to
     if reason:
         query["reason"] = reason
     response = RedirectResponse(f"{base}/?{urlencode(query)}", status_code=303)
-    response.delete_cookie("steam_oauth_state", path="/api/auth/steam", httponly=True, secure=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes"), samesite="lax")
+    response.delete_cookie("steam_oauth_state", path="/api/auth/steam", httponly=True, secure=secure_cookies(), samesite="lax")
     if token:
         set_session_cookie(response, token)
     return response
@@ -269,7 +300,7 @@ async def steam_auth_start(request: Request, intent: str = Query(default="login"
         "openid.claimed_id": "http://specs.openid.net/auth/2.0/identifier_select",
     }
     response = RedirectResponse(f"{STEAM_OPENID_URL}?{urlencode(params)}", status_code=303)
-    response.set_cookie("steam_oauth_state", state, max_age=600, path="/api/auth/steam", httponly=True, secure=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes"), samesite="lax")
+    response.set_cookie("steam_oauth_state", state, max_age=600, path="/api/auth/steam", httponly=True, secure=secure_cookies(), samesite="lax")
     return response
 
 
@@ -297,6 +328,10 @@ async def steam_auth_callback(request: Request):
     match = re.fullmatch(r"https://steamcommunity\.com/openid/id/(\d{17})", claimed_id)
     if not match or identity != claimed_id:
         return _steam_redirect(request, "error", "identity")
+    # Steam only vouches for the fields it signed. All identity fields must be among them.
+    signed = set(query.get("openid.signed", "").split(","))
+    if not {"op_endpoint", "claimed_id", "identity", "return_to", "response_nonce"} <= signed:
+        return _steam_redirect(request, "error", "verify")
     verification = {key: value for key, value in query.items() if key.startswith("openid.")}
     verification["openid.mode"] = "check_authentication"
     try:
@@ -425,10 +460,22 @@ def faceit_nickname(value: str) -> str:
     return value
 
 
+WEAK_PASSWORD = "Bu parola çok kolay tahmin edilir. Başka bir parola seç."
+COMMON_PASSWORDS = {"password", "parola", "sifre", "qwerty", "qwertyuiop", "asdfghjkl", "iloveyou", "counterstrike",
+                    "csgo", "faceit", "steam", "vantap", "admin", "galatasaray", "fenerbahce", "besiktas", "trabzonspor"}
+
+
+def weak_password(password: str, username: str) -> bool:
+    lowered = password.casefold()
+    base = re.sub(r"[\d\W_]+$", "", lowered)  # "password123!" is as easy to guess as "password".
+    return (lowered == username.casefold() or base in COMMON_PASSWORDS or len(set(lowered)) < 4
+            or lowered in "01234567890123456789" or lowered in "98765432109876543210")
+
+
 def set_session_cookie(response: Response, token: str) -> None:
     response.set_cookie(
         "cs2coach_session", token, max_age=60 * 60 * 24 * 30, path="/",
-        httponly=True, secure=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes"),
+        httponly=True, secure=secure_cookies(),
         samesite="strict",
     )
 
@@ -441,11 +488,13 @@ async def register_account(payload: dict[str, Any], request: Request, response: 
         raise HTTPException(status_code=400, detail="3–32 karakterlik, ayrılmamış bir kullanıcı adı gir. Harf, rakam, nokta, tire veya alt çizgi kullan.")
     if len(password) < 8 or len(password) > 128:
         raise HTTPException(status_code=400, detail="Parola 8-128 karakter arasında olmalı.")
+    if weak_password(password, username):
+        raise HTTPException(status_code=400, detail=WEAK_PASSWORD)
     try:
         user = await asyncio.to_thread(create_user, username, password)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    await asyncio.to_thread(delete_session, request.cookies.get("cs2coach_session"))
+    await end_session(request.cookies.get("cs2coach_session"))
     token = await asyncio.to_thread(create_session, user["user_id"])
     set_session_cookie(response, token)
     return account_payload(user)
@@ -455,10 +504,16 @@ async def register_account(payload: dict[str, Any], request: Request, response: 
 async def login_account(payload: dict[str, Any], request: Request, response: Response):
     username = str(payload.get("username", "")).strip()
     password = str(payload.get("password", ""))
-    user = await asyncio.to_thread(authenticate_user, username, password)
+    # The per-address limit lives in the middleware. This one stops guesses spread over many addresses.
+    attempts = ("login-name", username[:64].casefold())
+    retry = limiter.hit(attempts, 30, 900)
+    if retry:
+        raise HTTPException(status_code=429, detail=TOO_MANY, headers={"Retry-After": str(retry)})
+    user = await asyncio.to_thread(authenticate_user, username, password) if len(username) <= 64 and len(password) <= 128 else None
     if not user:
         raise HTTPException(status_code=401, detail="Kullanıcı adı veya parola hatalı.")
-    await asyncio.to_thread(delete_session, request.cookies.get("cs2coach_session"))
+    limiter.clear(attempts)
+    await end_session(request.cookies.get("cs2coach_session"))
     token = await asyncio.to_thread(create_session, user["user_id"])
     set_session_cookie(response, token)
     return account_payload(user)
@@ -466,8 +521,8 @@ async def login_account(payload: dict[str, Any], request: Request, response: Res
 
 @app.post("/api/account/logout")
 async def logout_account(request: Request, response: Response):
-    await asyncio.to_thread(delete_session, request.cookies.get("cs2coach_session"))
-    response.delete_cookie("cs2coach_session", path="/", httponly=True, secure=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes"), samesite="strict")
+    await end_session(request.cookies.get("cs2coach_session"))
+    response.delete_cookie("cs2coach_session", path="/", httponly=True, secure=secure_cookies(), samesite="strict")
     return {"authenticated": False, "persistent_storage": persistent_storage_configured()}
 
 
@@ -509,6 +564,8 @@ async def disconnect_steam(payload: dict[str, Any], request: Request):
         username = username.strip() if isinstance(username, str) else ""
         if not valid_local_username(username):
             raise HTTPException(400, "Vantap GG için geçerli bir kullanıcı adı belirle.")
+        if weak_password(password, username):
+            raise HTTPException(400, WEAK_PASSWORD)
     else:
         username = None
     try:
@@ -548,7 +605,7 @@ async def update_account_favorite(payload: dict[str, Any], request: Request):
     await asyncio.to_thread(set_favorite, user["user_id"], name, team, saved)
     return {"items": await asyncio.to_thread(list_favorites, user["user_id"])}
 
-@app.get("/api/player")
+@app.get("/api/player", dependencies=SIGNED_IN)
 async def player(nickname: str = Query(min_length=2, max_length=40)):
     nickname = nickname.strip()
     if not re.fullmatch(r"[\w .-]+", nickname, flags=re.UNICODE):
@@ -568,8 +625,8 @@ async def player(nickname: str = Query(min_length=2, max_length=40)):
     }
 
 
-@app.get("/api/player/{player_id}/matches")
-async def matches(player_id: str, limit: int = Query(default=20, ge=1, le=50)):
+@app.get("/api/player/{player_id}/matches", dependencies=SIGNED_IN)
+async def matches(player_id: ProviderId, limit: int = Query(default=20, ge=1, le=50)):
     result = await faceit_get(f"/players/{player_id}/history", {"game": FACEIT_GAME_ID, "limit": limit})
     items = result.get("items", [])
     normalized = []
@@ -602,18 +659,18 @@ async def matches(player_id: str, limit: int = Query(default=20, ge=1, le=50)):
     return {"items": normalized, "count": len(normalized)}
 
 
-@app.get("/api/player/{player_id}/stats")
-async def stats(player_id: str):
+@app.get("/api/player/{player_id}/stats", dependencies=SIGNED_IN)
+async def stats(player_id: ProviderId):
     return await faceit_get(f"/players/{player_id}/stats/{FACEIT_GAME_ID}")
 
 
-@app.get("/api/match/{match_id}")
-async def match_details(match_id: str):
+@app.get("/api/match/{match_id}", dependencies=SIGNED_IN)
+async def match_details(match_id: ProviderId):
     return await faceit_get(f"/matches/{match_id}")
 
 
-@app.get("/api/match/{match_id}/stats")
-async def match_stats(match_id: str):
+@app.get("/api/match/{match_id}/stats", dependencies=SIGNED_IN)
+async def match_stats(match_id: ProviderId):
     return await faceit_get(f"/matches/{match_id}/stats")
 
 
@@ -629,8 +686,8 @@ def numeric(stats: dict[str, Any], *keys: str) -> float | None:
     return None
 
 
-@app.get("/api/player/{player_id}/match-stats")
-async def player_match_stats(player_id: str, limit: int = Query(default=20, ge=1, le=100)):
+@app.get("/api/player/{player_id}/match-stats", dependencies=SIGNED_IN)
+async def player_match_stats(player_id: ProviderId, limit: int = Query(default=20, ge=1, le=100)):
     """Return FACEIT's per-match stats without discarding provider fields."""
     response = await faceit_get(
         f"/players/{player_id}/games/{FACEIT_GAME_ID}/stats",
@@ -719,7 +776,7 @@ async def player_match_stats(player_id: str, limit: int = Query(default=20, ge=1
         "series": series,
     }
 
-@app.post("/api/coach-report")
+@app.post("/api/coach-report", dependencies=SIGNED_IN)
 async def coach_report(payload: dict[str, Any]):
     """Explain available FACEIT stats with transparent, simple heuristics; no invented demo insights."""
     stats_data = payload.get("stats") or {}
