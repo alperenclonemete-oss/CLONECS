@@ -169,12 +169,12 @@ async function open(browser, mode) {
     assert(await p.locator('#faceitEmpty').isVisible());
     const stats=await p.evaluate(()=>{
       showProfile({nickname:'Test',elo:1845});
-      document.getElementById('results').insertAdjacentHTML('beforeend',buildDashboard({},[],{
-        items:[{stats:{'K/D Ratio':'1.20',ADR:'84.7'}}]
-      }));
-      return [...document.querySelectorAll('[data-metric-value]')].map(e=>e.textContent);
+      const items=[{stats:{'K/D Ratio':'1.20',ADR:'84.7'}}];
+      document.getElementById('results').insertAdjacentHTML('beforeend',buildDashboard({},[],{items}));
+      window.dispatchEvent(new CustomEvent('clone:faceit-analysis',{detail:{items,history:[]}}));
+      return [...document.querySelectorAll('[data-metric-value]')].map(e=>[e.dataset.metricValue,e.textContent]);
     });
-    assert.deepEqual(stats,['1845','—','1.20','84.7','—','—']);
+    assert.deepEqual(Object.fromEntries(stats),{elo:'1845','K/D':'1.20',ADR:'84.70','HS %':'—','K/R':'—','K/D/A':'— / — / —'});
     const numbers=await p.evaluate(async()=>{
       const root=document.getElementById('results');
       root.innerHTML='<strong data-metric-value="elo">1.845</strong><strong data-metric-value="K/D">1,20</strong><strong data-metric-value="ADR">84.7</strong><strong data-metric-value="K/D">—</strong>';

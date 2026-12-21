@@ -1,0 +1,317 @@
+/* Player workspace. Scoped to the authenticated shell and its panels. */
+body:has(#appTabs:not([hidden])) {
+  --panel-gap:clamp(16px,1.5vw,24px);
+  --panel-pad:clamp(18px,1.8vw,30px);
+  --surface:linear-gradient(130deg,#242a34,#1d2129 90%);
+  --hairline:1px solid #b7c8ef22;
+  --sub:#becada;
+  background:#14171d;
+}
+body:has(#appTabs:not([hidden])) #portalWatermark{opacity:.024;filter:grayscale(1)}
+body:has(#appTabs:not([hidden])) #appTabs{
+  background:linear-gradient(170deg,#1d222b,#16191f 68%);border-right:var(--hairline);
+  gap:6px;padding-inline:14px
+}
+body:has(#appTabs:not([hidden])) #appTabs .app-tab{
+  color:#bfcbdc;min-height:48px;border:1px solid transparent;
+  border-radius:var(--vt-control)!important;corner-shape:squircle;
+  font-family:var(--vt-type);font-weight:700;transition:background .16s,color .16s
+}
+body:has(#appTabs:not([hidden])) #appTabs .app-tab svg{width:19px;height:19px;flex:none}
+body:has(#appTabs:not([hidden])) #appTabs .app-tab:hover{background:#ffffff0b;color:#fff}
+body:has(#appTabs:not([hidden])) #appTabs .app-tab[aria-selected=true]{
+  background:linear-gradient(110deg,#3a5270a3,#2b374899);
+  color:#c9e6ff;border-color:#86c4ff47;box-shadow:inset 0 1px #cce6ff0d
+}
+body:has(#appTabs:not([hidden])) #appTabs .app-tab[aria-selected=true] svg{color:#a2d2ff}
+body:has(#appTabs:not([hidden])) .site-header{
+  padding-block:8px;min-height:64px;background:#14171de6;border-bottom:var(--hairline);
+  backdrop-filter:blur(16px)
+}
+body:has(#appTabs:not([hidden])) .tab-panel{
+  max-width:1540px;margin-inline:auto;color:#f2f0e9;
+  font-family:var(--vt-type);min-width:0
+}
+body .tab-panel .workspace-heading{
+  align-items:center;margin-block:0 var(--panel-gap);padding-block:14px 0;border:0;gap:12px
+}
+body .tab-panel :is(.workspace-heading,.server-heading,.esports-heading,.settings-hero) h1{
+  color:#f2f0e9;font:800 clamp(29px,2.7vw,44px)/1.15 var(--vt-type);letter-spacing:-.046em;text-transform:none
+}
+body .tab-panel .workspace-heading p{font-size:15px;color:var(--sub);line-height:1.45}
+body .tab-panel :is(.steam-shell,.server-shell,.esports-shell,.training-shell,.config-shell,.settings-connection,.workspace-empty){
+  border:var(--hairline);background:var(--surface);border-radius:var(--vt-radius);corner-shape:squircle;box-shadow:var(--vt-shine)
+}
+body .tab-panel :is(.settings-connection-grid,.practice-grid,.server-results,.esports-grid,.steam-metrics,.config-metrics,.tactic-roles){gap:16px}
+body .tab-panel :is(.chart-card,.exercise-card,.tactic-card,.server-card,.esports-card,.config-metric,.steam-metrics>div,.practice-grid article){
+  border:var(--hairline);background:var(--surface);box-shadow:var(--vt-shine)
+}
+body .tab-panel :is(button,a,input,select,summary):focus-visible{outline:3px solid #95ccff;outline-offset:3px}
+body .tab-panel .workspace-empty{padding:clamp(28px,6vw,88px);text-align:center;background:radial-gradient(ellipse at 50% 0,#263955,transparent 65%),#1e222a}
+body .tab-panel .workspace-empty :is(p,h2){margin:0 auto 16px}
+body .tab-panel .workspace-empty button,body #coachStart{background:#97caff;color:#14243a;border:0;padding:13px 20px;font-weight:800}
+body .tab-panel .workspace-empty button:hover,body #coachStart:hover{background:#c6e3ff}
+body #faceitTab #status:empty,body #faceitTab #error:empty{display:none}
+body #faceitTab .workspace-heading:has(+ #faceitEmpty[hidden]) p{display:none}
+body #faceitTab #results{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--panel-gap);margin:0;padding:0;container-type:inline-size}
+#faceitTab #results>*{margin:0;grid-column:1/-1;min-width:0}
+#faceitTab #results :is(.card,.arena-main,.arena-extra,.arena-maps){
+  border:var(--hairline);border-radius:var(--vt-radius);corner-shape:squircle;
+  background:var(--surface);box-shadow:var(--vt-shine);padding:var(--panel-pad)
+}
+#faceitTab #results h2{font:800 clamp(20px,1.55vw,26px)/1.25 var(--vt-type);letter-spacing:-.03em;color:#f2f0e9;margin:0;text-transform:none}
+#faceitTab #results .notice{font-size:13px;line-height:1.55;color:var(--sub);margin:12px 0 0}
+#faceitTab #results :is(a,summary){color:#b8dafa;font-size:14px;font-weight:700}
+#faceitTab #results summary{cursor:pointer;line-height:1.45}
+#faceitTab #results :is(a,summary):hover{color:white}
+#faceitTab #results .profile{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+  gap:20px;flex-wrap:nowrap;min-height:126px;padding:22px clamp(20px,2.2vw,36px);
+  background:linear-gradient(115deg,#273e5c,#242d42 64%,#32304c)
+}
+#results .profile>.arena-art,.arena-match-title>.arena-art,.arena-tile>.arena-art{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;
+  filter:grayscale(1);mix-blend-mode:luminosity
+}
+#results .profile>.arena-art{opacity:.36;mask-image:linear-gradient(115deg,#0006,#000 31%,transparent 76%);object-position:50% 47%}
+#results .arena-avatar{position:relative;display:grid;place-items:center;width:76px;aspect-ratio:1;flex:none;
+  color:#cce8ff;background:linear-gradient(145deg,#37567d,#273343);font-size:26px;font-weight:800;
+  border-radius:40%;corner-shape:squircle;border:2px solid #c9e3ff87;overflow:hidden}
+#results .arena-avatar .avatar{position:absolute;inset:0;border:none;object-fit:cover;width:100%;height:100%;border-radius:0}
+#results .arena-name{min-width:0;flex:1;color:#d9e8f7;font-weight:650;font-size:14px;text-shadow:0 1px 4px #07101e}
+#faceitTab #results .arena-name a{margin-inline-start:8px;color:#e5f3ff}
+#results .profile .name{font:800 clamp(24px,2.35vw,40px)/1.15 var(--vt-type);overflow-wrap:anywhere;letter-spacing:-.035em;margin-bottom:7px}
+#results .profile .metrics{display:flex;gap:26px;flex:none;padding:0;margin:0}
+#results .profile .metrics>div,#results .arena-rating>div{display:grid;gap:6px}
+#results .profile label{display:block;font:650 13px/1.4 var(--vt-type);color:#d3deec;margin:0;text-transform:none;letter-spacing:0}
+#results .profile .metrics strong{font:750 17px/1.3 var(--vt-type)}
+.arena-rating{display:flex;gap:16px;align-items:center;border-inline-start:1px solid #ffffff29;padding-inline-start:26px}
+.arena-rating strong{color:#abd7ff;font:800 32px/1.05 var(--vt-type);font-variant-numeric:tabular-nums}
+.arena-level{border-radius:50%;width:60px;height:60px;place-items:center;background:conic-gradient(from 210deg,#9bd6ff,#bdadff calc(var(--level)*.84),#ffffff30 0 84%,transparent 0)}
+.arena-level b{display:grid;place-items:center;width:50px;height:50px;background:#1f2637;border-radius:50%;font-size:22px}
+#faceitTab #results .dashboard:not(.loading-card),#faceitTab #results #faceitPerformanceLab{
+  display:grid;grid-template-columns:minmax(0,1fr);padding:0;margin:0;gap:var(--panel-gap);background:none;border:none;box-shadow:none;overflow:visible
+}
+#faceitTab #results .season-head{display:grid;grid-template-columns:minmax(180px,1fr) minmax(410px,1.8fr);gap:30px;
+  align-items:center;padding:20px var(--panel-pad);background:#20252d;border:var(--hairline);margin:0;min-width:0}
+#faceitTab #results .season-title{font-size:19px}
+#faceitTab #results .season-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;text-align:center;margin:0}
+#faceitTab #results .season-summary>div{padding:0;display:grid;gap:4px;min-width:0;align-content:start}
+#results .season-summary>div+div{border-inline-start:var(--hairline)}
+#faceitTab #results .season-summary b{font:800 clamp(21px,2vw,30px)/1.2 var(--vt-type);color:#f2f0e9}
+#faceitTab #results .season-summary .positive{color:#9fd5ff}
+#faceitTab #results .season-summary .negative{color:#d2bafe}
+#faceitTab #results .season-summary span{font:600 13px/1.35 var(--vt-type);color:var(--sub);overflow-wrap:anywhere}
+.form-strip{display:flex;gap:3px;margin-top:12px}
+.form-strip i{display:block;flex:1;max-width:14px;background:#636d79;height:16px;border-radius:3px}
+.form-strip [data-result=w]{background:#90caff}
+.form-strip [data-result=l]{background:#b7a3ed;height:11px;align-self:end}
+.arena-headline,.arena-chart-heading,.arena-range{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.arena-headline>span,.arena-range>span{font-size:14px;font-weight:600;color:var(--sub)}
+#faceitTab #faceitPerformanceLab .performance-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:0;margin:0}
+#faceitTab #faceitPerformanceLab .performance-kpis article{display:flex;padding:0;background:none;border:none;border-radius:0;box-shadow:none;min-width:0}
+#faceitTab .performance-kpis button[data-metric]{
+  display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:8px;
+  width:100%;min-width:0;padding:18px;text-align:start;background:var(--surface);border:var(--hairline);font-family:var(--vt-type);
+  color:#f2f0e9;box-shadow:none;border-radius:var(--vt-inner)!important;white-space:normal;overflow-wrap:anywhere;transition:background .15s,border-color .15s
+}
+#faceitTab .performance-kpis button[data-metric]:hover{border-color:#8ab1e7}
+#faceitTab .performance-kpis button[data-metric][aria-pressed=true]{border-color:#88c4ffb8;background:linear-gradient(140deg,#334965,#212d40);box-shadow:0 4px 24px #4484dd11}
+#faceitTab #faceitPerformanceLab .performance-kpis article :is(small,span){font:650 13px/1.4 var(--vt-type);color:#c5d3e4;margin:0}
+#faceitTab #faceitPerformanceLab .performance-kpis article small{color:#c5dcff;font-size:14px}
+#faceitTab #faceitPerformanceLab .performance-kpis article strong{font:800 clamp(23px,2vw,32px)/1.15 var(--vt-type);color:#f3f7ff;letter-spacing:-.04em;margin:0;font-variant-numeric:tabular-nums}
+#faceitTab .performance-kpis article:last-child strong{font-size:clamp(17px,1.6vw,24px)!important}
+#faceitTab .performance-kpis svg{display:block;width:100%;height:28px;max-width:none}
+#faceitTab .performance-kpis svg path{stroke:#b8a5f7;fill:none;stroke-width:1.65;stroke-linejoin:round}
+#faceitTab .performance-kpis [aria-pressed=true] path{stroke:#a6d6ff}
+#results .arena-main .arena-range{gap:6px;justify-content:flex-start}
+#results .arena-range span{margin-inline-end:6px}
+#results .arena-range button{min-height:40px;min-width:42px;padding:7px 12px;border:1px solid #ffffff20;background:#181f28;color:#c9d7e7;font-family:inherit}
+#results .arena-range button[aria-pressed=true]{color:#14283c;background:#9acfff}
+#results .arena-range button:hover{border-color:#a4d1ff}
+#results .arena-chart-heading h2 b{color:#a5cfff;margin-inline-start:8px}
+.arena-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,29%);align-items:start;gap:22px;margin-top:24px}
+.arena-workbench:has(aside[hidden]){grid-template-columns:1fr}
+body #faceitTab #results .arena-main .performance-chart,body #steamPerformanceLab .performance-chart{
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:8px;min-width:0;max-width:none;padding:0;margin:0;background:none;border:0
+}
+body .tab-panel .performance-chart>.notice{grid-column:1/-1}
+.arena-axis{display:flex;flex-direction:column;justify-content:space-between;align-items:end;font-size:12px;line-height:1.2;color:#b7c7dc;direction:ltr;font-variant-numeric:tabular-nums}
+body .tab-panel .performance-chart svg.performance-plot{display:block;min-width:0;width:100%;height:clamp(160px,15vw,225px);margin:0;cursor:crosshair;overflow:visible;touch-action:pan-y}
+body .tab-panel svg.performance-plot circle{transform-box:fill-box;transform-origin:center;transform:scaleX(var(--marker-ratio,1))}
+body .tab-panel .performance-plot .plot-grid{fill:none;stroke:#b7d7ff26;stroke-width:1;stroke-dasharray:4 5}
+body .tab-panel .performance-plot .plot-line{stroke:#91caff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+body .tab-panel .performance-chart .plot-reader{grid-column:1/-1;padding:6px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+body .tab-panel .performance-chart .plot-reader output{grid-column:1/-1;min-height:0;color:#e0eaff;font-weight:650}
+body .tab-panel .performance-chart .plot-reader .plot-pop{grid-column:1/-1}
+body .tab-panel .plot-controls{grid-template-columns:42px minmax(0,1fr) 42px;gap:10px}
+body .tab-panel .plot-controls button,body .tab-panel .plot-details{min-height:42px;background:#303948;border:1px solid #93aace4d;padding:7px 13px;color:#f2f6ff}
+body .tab-panel .plot-controls button:not(:disabled):hover,body .tab-panel .plot-details:hover{background:#3c506a}
+.arena-selection{background:#171d27;border:var(--hairline);border-radius:var(--vt-inner);corner-shape:squircle;overflow:hidden;min-width:0;align-self:stretch}
+.arena-match-title{position:relative;isolation:isolate;min-height:112px;background:linear-gradient(135deg,#395278,#34324d);display:flex;gap:12px;justify-content:space-between;align-items:end;padding:17px;text-shadow:0 1px 5px #000}
+.arena-match-title>.arena-art{opacity:.5;mask-image:linear-gradient(black,#0001)}
+.arena-match-title strong,.arena-match-title span{display:block}
+.arena-match-title strong{font:800 clamp(18px,1.4vw,24px)/1.3 var(--vt-type);overflow-wrap:anywhere}
+.arena-match-title span{font-size:13px;color:#eff3ff;margin-top:4px}
+.arena-match-title div:last-child{text-align:end;flex:none}
+.arena-selection dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px;margin:0;padding:19px 14px}
+.arena-selection :is(dt,dd){margin:0;text-align:center;font-variant-numeric:tabular-nums}
+.arena-selection dt{color:var(--sub);font-size:12px}
+.arena-selection dd{font-size:17px;font-weight:800}
+.arena-selection a{display:block;text-align:center;padding:10px 10px 15px}
+#results .arena-data{margin-top:18px;padding-top:14px;border-top:var(--hairline)}
+#faceitTab #results .arena-extra{padding-block:18px}
+#faceitTab #results .arena-extra .faceit-trends{margin-top:22px;align-items:stretch}
+#faceitTab #results .faceit-trends .chart-card{margin:0;min-width:0}
+.arena-map-layout{display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.38fr);align-items:center;gap:24px;margin-top:20px}
+.arena-map-layout.solo{grid-template-columns:minmax(0,1fr)}
+#faceitTab #results .arena-maps .radar-card{padding:12px;min-width:0;margin:0}
+#faceitTab .arena-maps .radar-card svg{width:100%;max-height:none;height:auto}
+#faceitTab .arena-maps .radar-card .chart-head,#faceitTab .arena-maps .radar-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px}
+.arena-table{min-width:0;overflow:auto;max-width:100%;scrollbar-width:thin}
+.arena-mobile-key{display:none}
+.arena-table table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.arena-table :is(td,th){padding:10px 7px;text-align:center;border-bottom:var(--hairline);color:#e8edf6}
+.arena-table th:first-child{text-align:start;padding-inline-start:0}
+.arena-table thead th{font-size:12px;color:var(--sub)}
+.arena-tile{display:inline-flex;align-items:center;isolation:isolate;position:relative;overflow:hidden;border-radius:10px;padding:8px 12px;min-width:96px;color:#fff;background:#293548;text-shadow:0 1px 3px #000}
+.arena-tile>.arena-art{opacity:.38;mask-image:linear-gradient(95deg,transparent 0%,#000)}
+.arena-table meter{width:44px;height:12px;accent-color:#93c9ff}
+.arena-table meter::-webkit-meter-bar{border:none;background:#3b4858}
+.arena-table meter::-webkit-meter-optimum-value{background:#91c9ff}
+#results .arena-maps small{font-size:13px;display:block;color:var(--sub);margin-top:6px}
+#results .faceit-section h2{margin-bottom:16px}
+#results .faceit-match-info{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#results .faceit-match{padding:16px 0;gap:14px;align-items:center}
+#results .faceit-match time{font-size:14px;color:var(--sub)}
+#results .faceit-match .faceit-result[data-outcome=win]{color:#a2d6ff}
+#results .faceit-match .faceit-result[data-outcome=loss]{color:#cfbbff}
+#results #coach{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;margin-top:18px}
+#results #coach .recommendation{background:#191f29;border:var(--hairline);margin:0;padding:20px;border-radius:var(--vt-inner);corner-shape:squircle}
+#results #coach .recommendation:has(#coachStart){background:linear-gradient(115deg,#243752,#252a3d);border-color:#719ede57}
+#results #coach p{color:var(--sub);line-height:1.6;font-size:14px}
+#results #coach .notice{grid-column:1/-1;margin-top:0}
+#results .life-grid{gap:14px;margin-top:18px}
+@container (max-width:1060px){
+ .arena-map-layout{grid-template-columns:minmax(0,1fr)}
+ #faceitTab #results .arena-maps .radar-card{padding:16px;display:grid;justify-items:center}
+ #faceitTab .arena-maps .radar-card svg{max-width:570px}
+}
+@container (max-width:880px){
+ #faceitTab #results .profile{flex-wrap:wrap}
+ #faceitTab #results .profile .metrics{order:3;flex:1 0 100%;gap:18px;justify-content:space-between}
+ #results .profile .metrics>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+ #faceitTab #results .season-head{grid-template-columns:minmax(0,1fr);gap:18px}
+ #results .form-strip{max-width:100%}
+ #results .form-strip i{max-width:none}
+ .arena-workbench{grid-template-columns:minmax(0,1fr)}
+ #faceitTab .arena-selection:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 1fr;align-items:center}
+ #faceitTab .arena-selection a{grid-column:1/-1}
+ #faceitTab #faceitPerformanceLab .performance-kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+ #faceitTab #faceitPerformanceLab .performance-kpis article{grid-column:span 2}
+ #faceitTab #faceitPerformanceLab .performance-kpis article:nth-child(n+4){grid-column:span 3}
+}
+@container (max-width:610px){
+ #faceitTab #results .profile{gap:12px;padding:16px}
+ #results .arena-avatar{width:52px}
+ #results .arena-name{flex-basis:56%}
+ #results .arena-rating{border:0;padding:0;width:100%;gap:10px}
+ .arena-rating strong{font-size:25px}
+ .arena-level{width:46px;height:46px}
+ .arena-level b{width:38px;height:38px;font-size:17px}
+ #faceitTab #results .profile .metrics{border-top:var(--hairline);padding-top:12px;gap:10px}
+ #results .profile .metrics strong{font-size:14px}
+ #faceitTab #results .season-summary{grid-template-columns:1fr 1fr;gap:14px}
+ #results .season-summary>div:nth-child(3){border:none}
+ #faceitTab #faceitPerformanceLab .performance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #faceitTab #faceitPerformanceLab .performance-kpis article{grid-column:span 1!important}
+ #faceitTab #faceitPerformanceLab .performance-kpis article:last-child{grid-column:1/-1!important}
+ #faceitTab .performance-kpis button[data-metric]{padding:13px;gap:5px}
+ #faceitTab #faceitPerformanceLab .performance-kpis article strong{font-size:23px}
+ #faceitTab #faceitPerformanceLab .performance-kpis article span{font-size:12px}
+ #faceitTab #faceitPerformanceLab .performance-kpis article:last-child button{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:12px}
+ #faceitTab .performance-kpis article:last-child svg{grid-column:2;grid-row:1/3}
+ #faceitTab .performance-kpis article:last-child span{grid-column:1/-1}
+ #faceitTab #results .arena-main .plot-reader{grid-template-columns:minmax(0,1fr)}
+ #faceitTab #results .arena-main .plot-reader .plot-details{justify-self:start}
+ #faceitTab .arena-selection:not([hidden]){display:block}
+ #results .arena-range{width:100%;justify-content:space-between}
+ #results .arena-range span{font-size:13px}
+ #results .faceit-match-info{gap:8px}
+ #results .faceit-match time{font-size:12px}
+ #results .arena-maps .radar-legend{justify-content:center}
+}
+@media(max-width:760px){
+ body:has(#appTabs:not([hidden])){--panel-pad:14px;--panel-gap:16px}
+ body:has(#appTabs:not([hidden])) .site-header{padding-block:6px;min-height:60px}
+ body .tab-panel .workspace-heading{padding-top:10px}
+ body #steamPerformanceLab .performance-chart .plot-reader{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){body #appTabs .app-tab{transition:none}}
+
+/* Keep labels aligned even when a delta wraps onto a second line. */
+#faceitTab #faceitPerformanceLab .performance-kpis article button{justify-content:flex-start}
+#faceitTab #faceitPerformanceLab .performance-kpis article button span{margin-top:auto;min-height:2.8em}
+#faceitTab #faceitPerformanceLab .performance-kpis article button strong{min-height:1.15em}
+#faceitTab .performance-kpis article:last-child strong{min-height:clamp(27px,2.3vw,37px)!important}
+#faceitTab #results .profile{background:linear-gradient(110deg,#2e4971,#23344f 51%,#302b4a)!important}
+#faceitTab #results .profile>.arena-art{mix-blend-mode:luminosity;opacity:.29}
+#faceitTab #results .profile:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#111c2bb0,transparent 54%,#1a2039a3);z-index:-1}
+#faceitTab #results .radar-card .radar-name{font-size:16px;fill:#e8eff9;letter-spacing:0}
+#faceitTab #results .radar-card .radar-meta{font-size:15px;fill:#c3d5ed}
+#faceitTab #results .radar-card .radar-win{stroke:#8bc7ff;stroke-width:2.5;fill:#77b7fe33}
+#faceitTab #results .radar-card .radar-count{stroke:#ccbbfa;stroke-width:2;fill:#ab92f521}
+#faceitTab #results .radar-card .legend-count{background:#ccbbfa}
+#faceitTab #results .radar-card .legend-win{background:#8bc7ff}
+#faceitTab #results .radar-card .radar-legend{justify-content:center}
+#results #coach:has(.recommendation:nth-last-child(3):first-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+#faceitTab #inlineFaceit{max-width:610px;margin:24px auto 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+#inlineFaceit :is(label,div){grid-column:1/-1;text-align:start;font-weight:650;color:#e1eafa}
+#inlineFaceit input{width:100%;min-width:0;margin:0;min-height:50px;background:#171f2b;border:1px solid #587295;padding:12px;color:white}
+#inlineFaceit button{min-height:50px}
+#inlineFeedback:not(:empty){padding:12px;border-radius:12px;background:#191e28}
+#faceitTab #faceitEmpty{position:relative;isolation:isolate;overflow:hidden}
+#faceitTab #faceitEmpty:before{content:"";position:absolute;inset:0;background:url('/static/radars/de_mirage_radar_psd.png') 96% 50%/auto 125% no-repeat;opacity:.13;pointer-events:none;z-index:-1;filter:grayscale(1)}
+#faceitTab .workspace-heading:has(+ #faceitEmpty) p{display:none}
+#faceitTab .workspace-heading #faceitRefresh,#steamTab .workspace-heading #steamRefresh{display:inline-flex;gap:10px;align-items:center;padding:10px 16px;min-height:44px}
+#faceitTab #faceitRefresh:before,#steamTab #steamRefresh:before{content:"↻";font:20px/1 sans-serif;color:#a9d7ff}
+#faceitTab #faceitRefresh[hidden],#steamTab #steamRefresh[hidden]{display:none}
+body .tab-panel :is(.settings-overview,.settings-section,.connection-card,.server-filters,.config-shell,.practice-controls,.server-providers article,.esports-filters,.exercise-actions,.atlas-filters){
+  background:#202631;border:var(--hairline);border-radius:var(--vt-inner);corner-shape:squircle
+}
+#configsTab .config-shell{padding:var(--panel-pad);background:var(--surface);border:var(--hairline)}
+body .tab-panel :is(.config-shell,.nade-atlas-head,.esports-heading,.server-heading) h1{font:800 clamp(29px,2.7vw,44px)/1.18 var(--vt-type)!important;letter-spacing:-.045em;margin:8px 0 12px}
+body .tab-panel .eyebrow{color:#a6d3ff;font-weight:800;letter-spacing:.115em}
+body .tab-panel .connection-card{background:#191f28;padding:18px}
+body .tab-panel :is(.settings-saved-grid,.settings-connection-grid,.server-providers,.practice-grid,.exercise-grid,.esports-grid,.config-teams-grid){gap:16px}
+body .tab-panel :is(.nade-atlas-head,.esports-heading,.server-heading){gap:18px;border-bottom:var(--hairline);padding-bottom:22px}
+body .tab-panel :is(.server-filters,.esports-filters,.practice-controls){padding:16px}
+body #lineupsTab .nade-atlas{padding-top:8px}
+body #lineupsTab .nade-atlas-head{margin-top:0}
+body :is(#lineupsTab,#tacticsTab,#serversTab,#esportsTab,#trainingTab,#settingsTab) :is(.settings-section,.practice-workspace,.tactics-workspace,.server-shell,.esports-shell){min-width:0}
+body .tab-panel .workspace-heading h1:after{content:"";display:block;width:32px;height:3px;margin-top:10px;border-radius:8px;background:linear-gradient(90deg,#8ecaff,#b4a2eb)}
+body .tab-panel .workspace-heading p{margin-top:10px}
+@container(max-width:750px){
+ #results #coach:has(.recommendation:nth-last-child(3):first-child){grid-template-columns:minmax(0,1fr)}
+ #results .arena-table table,#results .arena-table tbody{display:grid;gap:12px;white-space:normal}
+ #results .arena-table tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px;gap:12px 4px;border:var(--hairline);border-radius:16px;background:#191f29}
+ #results .arena-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #results .arena-table tbody th{grid-column:1/-1;padding:0;border:0}
+ #results .arena-table .arena-tile{width:100%}
+ #results .arena-table tbody td{padding:0;border:0;font-size:14px;font-weight:700}
+ #results .arena-table td .arena-mobile-key{color:var(--sub);font-size:12px;display:block;font-weight:600;margin-bottom:3px;overflow-wrap:anywhere}
+ #results .arena-table meter{display:none}
+}
+@container (min-width:625px) and (max-width:750px){
+ #results .arena-table tbody{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container(max-width:610px){
+ #faceitTab #faceitPerformanceLab .performance-kpis article button span{min-height:0}
+ #faceitTab .performance-kpis article:last-child strong{min-height:0!important}
+ #faceitTab #results .arena-maps .radar-card{padding:10px 4px}
+ #faceitTab #results .arena-maps .radar-card .chart-head{padding:0 10px}
+ #faceitTab #results .arena-maps .radar-name{font-size:18px}
+ #faceitTab #results .arena-maps .radar-meta{font-size:17px}
+ #faceitTab #results .arena-range{display:grid;grid-template-columns:1fr repeat(3,auto)}
+}
+@media (max-width:700px){#faceitTab #inlineFaceit{grid-template-columns:minmax(0,1fr)}}

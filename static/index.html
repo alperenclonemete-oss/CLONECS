@@ -20,6 +20,7 @@
 <link rel="preload" href="/static/vendor/manrope/latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/vendor/manrope/latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/vantap.css?v=vt4">
+<link rel="stylesheet" href="/static/portal.css?v=vt5">
 </head>
 <body>
 <div class="wrap">
@@ -274,7 +275,16 @@
     <div id="portalWatermark" aria-hidden="true"></div><div id="appBranding" class="app-branding" hidden></div>
     <section id="faceitTab" class="tab-panel provider-page" hidden>
       <header class="workspace-heading"><div><h1>FACEIT Analiz</h1><p>Maç geçmişin ve performansın.</p></div><button id="faceitRefresh" class="secondary" type="button" hidden>Yenile</button></header>
-      <div id="faceitEmpty" class="workspace-empty" hidden><h2>FACEIT profili bağlı değil</h2><p>Analizini açmak için FACEIT profilini ayarlardan ekle.</p><button type="button" data-open-connections class="secondary">Bağlantı ayarları</button></div>
+      <div id="faceitEmpty" class="workspace-empty" hidden>
+        <h2>FACEIT profilini bağla</h2>
+        <p>Maç geçmişin ve performansın.</p>
+        <form id="inlineFaceit">
+          <label for="inlineNickname">Kullanıcı adı veya profil URL’si</label>
+          <input id="inlineNickname" name="nickname" type="text" placeholder="Nickname veya faceit.com/…/players/Nickname" required minlength="2" maxlength="200" autocomplete="off">
+          <button type="submit">Bağla ve analiz et</button>
+          <div id="inlineFeedback" role="status"></div>
+        </form>
+      </div>
       <div id="status" class="provider-status" role="status"></div>
       <div id="error" class="error" role="alert"></div>
       <div id="results" class="grid"></div>
@@ -344,16 +354,16 @@
 <script src="/static/lineup-catalog.js?v=vt1" defer></script>
 
 <script src="/static/practice-servers.js?v=vt3" defer></script>
-<script src="/static/app.js?v=vt4" defer></script>
+<script src="/static/app.js?v=vt5" defer></script>
   <script src="/static/tour.js?v=vt4" defer></script>
   <script src="/static/landing-motion.js?v=vt4" defer></script>
 <script src="/static/ui-motion.js?v=vt1" defer></script>
-<script src="/static/performance-model.js?v=vt2" defer></script><script src="/static/performance-lab.js?v=vt2" defer></script><script src="/static/tracking-ui.js?v=vt1" defer></script>
+<script src="/static/performance-model.js?v=vt5" defer></script><script src="/static/performance-lab.js?v=vt5" defer></script><script src="/static/tracking-ui.js?v=vt1" defer></script>
 <script src="/static/nade-lineups.js?v=vt1" defer></script>
 <script src="/static/server-browser.js?v=vt1" defer></script>
 <script src="/static/training.js?v=vt1" defer></script><script src="/static/tactics.js?v=vt1" defer></script>
 <script src="/static/settings-ui.js?v=vt1" defer></script>
-<script src="/static/i18n-extra.js?v=vt4" defer></script>
+<script src="/static/i18n-extra.js?v=vt5" defer></script>
 <script src="/static/i18n.js?v=vt1" defer></script>
 <script src="/static/admin-link.js?v=vt1" defer></script>
 <script src="/static/esports.js?v=vt1" defer></script><script src="/static/tactical-board.js?v=vt1" defer></script><script src="/static/pwa.js?v=vt1" defer></script><script src="/static/mobile.js?v=vt1" defer></script></body>

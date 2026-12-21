@@ -97,6 +97,17 @@ async function run(browser,mode){
   await p.waitForTimeout(300);
   assert.equal(await p.locator('#results .dashboard').evaluate(e=>getComputedStyle(e).opacity),'1');
   assert.equal(await p.locator('.faceit-trends').evaluate(t=>getComputedStyle(t).gridTemplateColumns.split(' ').length),touch?1:2);
+  await act('#faceitPerformanceLab [data-limit="10"]');
+  assert.equal(await p.locator('#faceitPerformanceLab .performance-plot [data-row]').count(),10);
+  assert.equal(await p.locator('#faceitPerformanceLab tbody tr').count(),10);
+  await p.locator('#faceitPerformanceLab input[type=range]').press('ArrowLeft');
+  const selected=await p.locator('#faceitPerformanceLab').getAttribute('data-selected');
+  assert(selected);
+  await act('#faceitPerformanceLab button[data-metric="kd"]');
+  assert.match(await text('#faceitPerformanceLab output'),/K\/D 1\.25/);
+  assert.equal(await p.locator('#faceitPerformanceLab').getAttribute('data-selected'),selected);
+  await act('#faceitPerformanceLab [data-limit="30"]');
+  assert.equal(await p.locator('#faceitPerformanceLab tbody tr').count(),30);
   await shot('analysis');
   const timing=await p.evaluate(()=>{
     const root=document.createElement('section');
