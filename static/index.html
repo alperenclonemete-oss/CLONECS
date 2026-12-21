@@ -328,6 +328,32 @@
           <p id="accountPersistenceNote" class="account-copy" hidden></p>
           <p id="profileMessage" class="profile-message" role="status"></p>
         </section>
+        <section class="settings-section" id="accountSecurity" aria-labelledby="securityTitle">
+          <h2 id="securityTitle">Güvenlik</h2>
+          <div class="connection-list">
+            <article class="connection-card">
+              <div class="connection-head"><div><h3>Parola</h3><p id="passwordCopy"></p></div>
+                <button id="passwordToggle" class="secondary" type="button" aria-expanded="false" aria-controls="passwordForm">Parolayı değiştir</button>
+              </div>
+              <form id="passwordForm" class="connection-form" hidden>
+                <input name="username" autocomplete="username" readonly hidden>
+                <label>Şu anki parolan<input name="current_password" type="password" autocomplete="current-password" maxlength="128" required></label>
+                <label>Yeni parola<input name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+                <label>Yeni parola (tekrar)<input name="repeat_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+                <button type="submit" class="button-cta">Yeni parolayı kaydet</button>
+              </form>
+            </article>
+            <article class="connection-card">
+              <div class="connection-head"><div><h3>Oturumlar</h3><p>Hesabının açık olduğu bütün telefon ve bilgisayarlarda oturumu kapatır. Bu cihaz da dahildir.</p></div>
+                <button id="logoutAllToggle" class="secondary" type="button" aria-expanded="false" aria-controls="logoutAllForm">Tüm cihazlardan çık</button>
+              </div>
+              <form id="logoutAllForm" class="connection-form" hidden>
+                <button type="submit" class="disconnect-button">Evet, hepsinden çık</button>
+              </form>
+            </article>
+          </div>
+          <p id="securityMessage" class="profile-message" role="status"></p>
+        </section>
         <div id="trackingSettings"></div>
         <section class="settings-section"><div class="settings-section-head"><h2>Kaydedilenler</h2><button id="settingsRefreshSaved" class="secondary" type="button">Yenile</button></div><div id="settingsSaved" class="settings-saved-grid"></div></section>
       </div>
@@ -365,7 +391,7 @@
 <script src="/static/lineup-catalog.js?v=vt7" defer></script>
 
 <script src="/static/practice-servers.js?v=vt8" defer></script>
-<script src="/static/app.js?v=vt10" defer></script>
+<script src="/static/app.js?v=vt11" defer></script>
   <script src="/static/tour.js?v=vt7" defer></script>
   <script src="/static/landing-motion.js?v=vt4" defer></script>
 <script src="/static/ui-motion.js?v=vt1" defer></script>
@@ -375,7 +401,7 @@
 <script src="/static/server-browser.js?v=vt8" defer></script>
 <script src="/static/training.js?v=vt1" defer></script><script src="/static/tactics.js?v=vt1" defer></script>
 <script src="/static/settings-ui.js?v=vt1" defer></script>
-<script src="/static/i18n-extra.js?v=vt10" defer></script>
+<script src="/static/i18n-extra.js?v=vt11" defer></script>
 <script src="/static/i18n.js?v=vt1" defer></script>
 <script src="/static/admin-link.js?v=vt1" defer></script>
 <script src="/static/esports.js?v=vt1" defer></script><script src="/static/tactical-board.js?v=vt1" defer></script><script src="/static/pwa.js?v=vt1" defer></script><script src="/static/mobile.js?v=vt1" defer></script></body>

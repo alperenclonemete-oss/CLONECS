@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 load_dotenv()
 
-from account_store import authenticate_user, consume_steam_login_state, create_session, create_steam_login_state, create_user, delete_session, get_user_for_session, init_database, link_steam_account, persistent_storage_configured, save_faceit_nickname, unlink_steam_account, upsert_steam_user, list_favorites, set_favorite
+from account_store import authenticate_user, change_password, consume_steam_login_state, create_session, create_steam_login_state, create_user, delete_session, delete_user_sessions, get_user_for_session, init_database, link_steam_account, persistent_storage_configured, save_faceit_nickname, unlink_steam_account, upsert_steam_user, list_favorites, set_favorite
 from security import TOO_MANY, SecurityMiddleware, limiter, secure_cookies
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -75,24 +75,30 @@ async def service_worker():
 
 # Provider requests spend our API quota, so only signed-in visitors may start them.
 # Remember valid sessions briefly: one profile page starts several requests at once.
-_session_checks: dict[str, float] = {}
+_session_checks: dict[str, tuple[float, str]] = {}  # token: (valid until, user id)
 
 
 async def require_session(request: Request) -> None:
     token = request.cookies.get("cs2coach_session")
     now = time.monotonic()
-    if token and _session_checks.get(token, 0) > now:
+    if token and _session_checks.get(token, (0, ""))[0] > now:
         return
-    if not await asyncio.to_thread(get_user_for_session, token):
+    user = await asyncio.to_thread(get_user_for_session, token)
+    if not user:
         raise HTTPException(status_code=401, detail="Önce giriş yap.")
     if len(_session_checks) >= 5000:
         _session_checks.clear()
-    _session_checks[token] = now + 60
+    _session_checks[token] = (now + 60, user["user_id"])
 
 
 async def end_session(token: str | None) -> None:
     await asyncio.to_thread(delete_session, token)
     _session_checks.pop(token or "", None)
+
+
+def forget_user_sessions(user_id: str) -> None:
+    for token in [token for token, (_, owner) in _session_checks.items() if owner == user_id]:
+        _session_checks.pop(token, None)
 
 
 SIGNED_IN = [Depends(require_session)]
@@ -524,6 +530,47 @@ async def logout_account(request: Request, response: Response):
     await end_session(request.cookies.get("cs2coach_session"))
     response.delete_cookie("cs2coach_session", path="/", httponly=True, secure=secure_cookies(), samesite="strict")
     return {"authenticated": False, "persistent_storage": persistent_storage_configured()}
+
+
+@app.post("/api/account/logout-all")
+async def logout_everywhere(request: Request, response: Response):
+    user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
+    if not user:
+        raise HTTPException(401, "Önce giriş yap.")
+    await asyncio.to_thread(delete_user_sessions, user["user_id"])
+    forget_user_sessions(user["user_id"])
+    response.delete_cookie("cs2coach_session", path="/", httponly=True, secure=secure_cookies(), samesite="strict")
+    return {"authenticated": False, "persistent_storage": persistent_storage_configured()}
+
+
+@app.post("/api/account/password")
+async def update_password(payload: dict[str, Any], request: Request, response: Response):
+    user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
+    if not user:
+        raise HTTPException(401, "Önce giriş yap.")
+    if account_payload(user)["steam_only_login"]:
+        raise HTTPException(409, "Bu hesap Steam ile giriş yapıyor. Değiştirilecek bir parola yok.")
+    current, new = payload.get("current_password"), payload.get("new_password")
+    if not isinstance(current, str) or not isinstance(new, str) or len(current) > 128 or not 8 <= len(new) <= 128:
+        raise HTTPException(400, "Parola 8-128 karakter arasında olmalı.")
+    if new == current:
+        raise HTTPException(400, "Yeni parola eskisinden farklı olmalı.")
+    if weak_password(new, user["username"]):
+        raise HTTPException(400, WEAK_PASSWORD)
+    # A stolen session must not become a way to guess the password from many addresses.
+    attempts = ("password-user", user["user_id"])
+    retry = limiter.hit(attempts, 10, 900)
+    if retry:
+        raise HTTPException(429, TOO_MANY, headers={"Retry-After": str(retry)})
+    try:
+        await asyncio.to_thread(change_password, user["user_id"], current, new)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    limiter.clear(attempts)
+    forget_user_sessions(user["user_id"])
+    # Only this browser stays signed in, with a new token.
+    set_session_cookie(response, await asyncio.to_thread(create_session, user["user_id"]))
+    return account_payload(user)
 
 
 @app.post("/api/account/faceit")

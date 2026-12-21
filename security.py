@@ -88,6 +88,7 @@ limiter = RateLimiter()
 RULES = (
     ("login", {"POST"}, re.compile(r"/api/account/login"), 30, 900),
     ("register", {"POST"}, re.compile(r"/api/account/register"), 10, 3600),
+    ("password", {"POST"}, re.compile(r"/api/account/password"), 10, 900),
     ("disconnect", {"POST"}, re.compile(r"/api/account/steam/disconnect"), 10, 900),
     ("steam", None, re.compile(r"/api/auth/steam(?:/callback)?"), 40, 600),
     ("faceit-link", {"POST"}, re.compile(r"/api/account/faceit"), 20, 600),

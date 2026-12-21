@@ -267,6 +267,31 @@ def delete_session(token: str | None) -> None:
             cur.execute("DELETE FROM coach_sessions WHERE token_hash=%s" if DATABASE_URL else "DELETE FROM coach_sessions WHERE token_hash=?", (token_hash,))
 
 
+def delete_user_sessions(user_id: str) -> None:
+    marker = "%s" if DATABASE_URL else "?"
+    with connection() as conn, db_cursor(conn) as cur:
+        cur.execute(f"DELETE FROM coach_sessions WHERE user_id={marker}", (user_id,))
+        # A half-finished Steam link belongs to the browser that started it.
+        cur.execute(f"DELETE FROM steam_login_states WHERE user_id={marker}", (user_id,))
+
+
+def change_password(user_id: str, current: str, new: str) -> None:
+    """Replace the password and end every session, including a thief's, in one transaction."""
+    marker = "%s" if DATABASE_URL else "?"
+    encoded = hash_password(new)
+    with connection() as conn, db_cursor(conn) as cur:
+        if not DATABASE_URL:
+            cur.execute("BEGIN IMMEDIATE")
+        lock = " FOR UPDATE" if DATABASE_URL else ""
+        cur.execute(f"SELECT password_hash FROM coach_users WHERE user_id={marker}{lock}", (user_id,))
+        row = cur.fetchone()
+        if not row or not verify_password(current, row["password_hash"]):
+            raise ValueError("Şu anki parolan yanlış.")
+        cur.execute(f"UPDATE coach_users SET password_hash={marker} WHERE user_id={marker}", (encoded, user_id))
+        cur.execute(f"DELETE FROM coach_sessions WHERE user_id={marker}", (user_id,))
+        cur.execute(f"DELETE FROM steam_login_states WHERE user_id={marker}", (user_id,))
+
+
 def save_faceit_nickname(user_id: str, nickname: str | None) -> None:
     with connection() as conn:
         with db_cursor(conn) as cur:

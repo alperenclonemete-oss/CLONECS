@@ -647,6 +647,7 @@ async function setAccountState(data,openSavedProfile=false){
     favoriteConfigs=[];favoriteOwner='';renderFavoriteConfigs();
     $('steamDisconnectForm').reset();$('steamDisconnectForm').hidden=true;
     $('steamDisconnectToggle').setAttribute('aria-expanded','false');
+    closeSecurityForms();securityMessage('');
     for(const panel of document.querySelectorAll('.tab-panel'))panel.hidden=true;
     document.getElementById('steamPerformanceLab')?.remove();
   }
@@ -685,6 +686,9 @@ async function setAccountState(data,openSavedProfile=false){
   steamForm.elements.password.autocomplete=data.steam_only_login?'new-password':'current-password';
   $('steamPasswordLabel').textContent=data.steam_only_login?'Yeni Vantap GG parolan':'Vantap GG parolan';
   $('steamDisconnectCopy').textContent=data.steam_only_login?'Önce Vantap GG giriş bilgilerini belirle. Böylece Steam bağlantısını kaldırdıktan sonra hesabına erişebilirsin.':'Parolanı doğrula. Steam maç takibi de durdurulacak.';
+  $('passwordToggle').hidden=Boolean(data.steam_only_login);
+  $('passwordForm').elements.username.value=data.username||'';
+  $('passwordCopy').textContent=data.steam_only_login?'Bu hesap Steam ile giriş yapıyor. Değiştirilecek bir parola yok.':'Parolanı değiştirince diğer cihazlardaki oturumların kapanır.';
   const persistenceNote=$('accountPersistenceNote');
   persistenceNote.hidden=Boolean(data.persistent_storage);
   persistenceNote.textContent=data.persistent_storage?'':'Sunucuda kalıcı depolama etkin değil. Hesap değişiklikleri yeniden başlatmada kaybolabilir.';
@@ -693,6 +697,13 @@ async function setAccountState(data,openSavedProfile=false){
   if(newSession||openSavedProfile)await selectMainTab(data.faceit_nickname?'faceit':data.steam_id?'steam':'settings');
   try{await syncAccountFavorites();if(activeAccountData===data)window.renderPlayerCenter?.()}
   catch(error){if(activeAccountData===data){favoriteConfigs=readLocalFavorites(favoritesCacheKey(data.account_id));renderFavoriteConfigs();accountMessage('Favoriler eşitlenemedi: '+error.message,'error')}}
+}
+function securityMessage(text,type=''){const el=$('securityMessage');el.textContent=text;el.className='profile-message'+(type?' '+type:'')}
+function closeSecurityForms(){
+  for(const name of ['password','logoutAll']){
+    $(name+'Form').hidden=true;$(name+'Toggle').setAttribute('aria-expanded','false');
+    for(const input of $(name+'Form').querySelectorAll('[type=password]'))input.value='';
+  }
 }
 function accountMessage(text,type=''){
   const el=$('authMessage');el.textContent=text;el.className='account-message'+(type?' '+type:'');const profile=$('profileMessage');profile.textContent=text;profile.className='profile-message'+(type?' '+type:'');
@@ -833,6 +844,35 @@ $('steamDisconnectForm').addEventListener('submit',async event=>{
     accountMessage('Steam bağlantısı kaldırıldı ve otomatik takip durduruldu.','success');
     $('steamConnectSetting').focus();
   }catch(error){accountMessage(error.message,'error')}
+  finally{button.disabled=false}
+});
+for(const name of ['password','logoutAll'])$(name+'Toggle').addEventListener('click',event=>{
+  const open=$(name+'Form').hidden;
+  closeSecurityForms();securityMessage('');
+  if(!open)return;
+  $(name+'Form').hidden=false;event.currentTarget.setAttribute('aria-expanded','true');
+  $(name+'Form').querySelector('[type=password],button').focus();
+});
+$('passwordForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,button=form.querySelector('button'),fields=form.elements,owner=activeAccountData.account_id;
+  if(fields.new_password.value!==fields.repeat_password.value){securityMessage('Yeni parolalar aynı değil.','error');fields.repeat_password.focus();return}
+  button.disabled=true;
+  try{
+    await api('/api/account/password',{method:'POST',body:JSON.stringify({current_password:fields.current_password.value,new_password:fields.new_password.value})});
+    if(owner!==activeAccountData.account_id)return;
+    closeSecurityForms();
+    securityMessage('Parolan değişti. Diğer cihazlardaki oturumlar kapatıldı.','success');
+    $('passwordToggle').focus();
+  }catch(error){if(owner===activeAccountData.account_id)securityMessage(error.message,'error')}
+  finally{button.disabled=false}
+});
+$('logoutAllForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=event.currentTarget.querySelector('button');
+  button.disabled=true;
+  try{await setAccountState(await api('/api/account/logout-all',{method:'POST'}));accountMessage('Tüm cihazlarda oturum kapatıldı.')}
+  catch(error){securityMessage(error.message,'error')}
   finally{button.disabled=false}
 });
 $('logoutButton').addEventListener('click',async()=>{

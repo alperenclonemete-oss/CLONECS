@@ -121,6 +121,66 @@ class SecurityTests(unittest.TestCase):
             self.client.cookies.set("cs2coach_session", token)
             self.assertEqual(self.client.get("/api/match/m1").status_code, 401)
 
+    def other_device(self, user):
+        token = store.create_session(user["user_id"])
+        self.assertIsNotNone(store.get_user_for_session(token))
+        return token
+
+    def change(self, current, new):
+        return self.client.post("/api/account/password", json={"current_password": current, "new_password": new})
+
+    def test_password_change_ends_other_sessions(self):
+        self.assertEqual(self.change(PASSWORD, "Another-pass-9").status_code, 401)
+        user = self.sign_in()
+        bystander = self.other_device(store.create_user("player_two", PASSWORD))
+        thief, old = self.other_device(user), self.client.cookies["cs2coach_session"]
+        with patch("main.faceit_get", AsyncMock(return_value={})):
+            self.assertEqual(self.client.get("/api/match/m1").status_code, 200)  # Fills the short session cache.
+        changed = self.change(PASSWORD, "Another-pass-9")
+        self.assertEqual(changed.status_code, 200)
+        self.assertNotIn("password", changed.text)
+        fresh = changed.cookies["cs2coach_session"]
+        self.assertNotIn(old, main._session_checks)
+        self.assertIsNone(store.get_user_for_session(thief))
+        self.assertIsNone(store.get_user_for_session(old))
+        self.assertEqual(store.get_user_for_session(fresh)["user_id"], user["user_id"])
+        self.assertIsNotNone(store.get_user_for_session(bystander))
+        self.assertEqual(self.login("player_one", PASSWORD).status_code, 401)
+        self.assertEqual(self.login("player_one", "Another-pass-9").status_code, 200)
+
+    def test_refused_password_change_keeps_everything(self):
+        thief = self.other_device(self.sign_in())
+        for current, new in (("wrong-pass", "Another-pass-9"), (PASSWORD, PASSWORD), (PASSWORD, "password123"),
+                             (PASSWORD, "short"), (None, "Another-pass-9"), (PASSWORD, 12345678)):
+            self.assertEqual(self.change(current, new).status_code, 400, (current, new))
+        self.assertIsNotNone(store.get_user_for_session(thief))
+        self.assertIsNotNone(store.authenticate_user("player_one", PASSWORD))
+
+    def test_current_password_cannot_be_guessed(self):
+        self.sign_in()
+        codes = [self.change("wrong-pass", "Another-pass-9").status_code for _ in range(11)]
+        self.assertEqual(codes, [400] * 10 + [429])
+
+    def test_steam_only_account_has_no_password_to_change(self):
+        user = store.upsert_steam_user(STEAM_ID, "Steam Player", None)
+        self.client.cookies.set("cs2coach_session", store.create_session(user["user_id"]))
+        self.assertEqual(self.change(PASSWORD, "Another-pass-9").status_code, 409)
+
+    def test_logout_everywhere(self):
+        self.assertEqual(self.client.post("/api/account/logout-all").status_code, 401)
+        user = self.sign_in()
+        bystander = self.other_device(store.create_user("player_two", PASSWORD))
+        phone, here = self.other_device(user), self.client.cookies["cs2coach_session"]
+        with patch("main.faceit_get", AsyncMock(return_value={})):
+            self.client.cookies.set("cs2coach_session", phone)
+            self.assertEqual(self.client.get("/api/match/m1").status_code, 200)
+            self.client.cookies.set("cs2coach_session", here)
+            self.assertFalse(self.client.post("/api/account/logout-all").json()["authenticated"])
+            self.client.cookies.set("cs2coach_session", phone)
+            self.assertEqual(self.client.get("/api/match/m1").status_code, 401)
+        self.assertIsNone(store.get_user_for_session(here))
+        self.assertIsNotNone(store.get_user_for_session(bystander))
+
     def test_other_sites_cannot_change_state(self):
         for headers in ({"origin": "https://evil.example"}, {"origin": "null"}, {"sec-fetch-site": "cross-site"}):
             self.assertEqual(self.client.post("/api/account/logout", headers=headers).status_code, 403)
