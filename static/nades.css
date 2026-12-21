@@ -1,0 +1,164 @@
+/* Nade Lineups · scoped workspace */
+#lineupsTab{container-type:inline-size}
+.ng{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);padding-top:14px;--ice:#a4d4ff;--dim:#b8c7dc;--line:1px solid #afcbf326;--box:#202630}
+.ng :is(h1,h2,strong,p,small,button,summary,span){font-family:var(--vt-type);letter-spacing:normal}
+.ng :is(h1,h2,p,figure){margin:0}
+.ng .ng-heading h1{font-size:clamp(30px,2.7vw,42px);letter-spacing:-.045em;line-height:1.18;text-transform:none}
+.ng-heading h1 span{color:var(--ice);letter-spacing:inherit}
+.ng .ng-heading,.ng .ng-top,.ng .ng-switch,.ng .ng-filters,.ng .ng-title,#nadeLightbox .ng-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ng .ng-heading{margin-bottom:4px}
+.ng .ng-search,.ng #typeFilters,.ng #teamFilters,.ng .ng-zoom,.ng-switch>div,.ng-floors,.ng-steps,.ng-photo-controls{display:flex;gap:8px;align-items:center}
+.ng h2{font-size:clamp(19px,1.55vw,25px);letter-spacing:-.025em;line-height:1.25;text-transform:none;overflow-wrap:anywhere;font-weight:800}
+.ng p,.ng summary,.ng .ng-top>span,.ng a{font-size:14px;color:var(--dim);line-height:1.55}
+.ng :is(a,summary){color:#b1dbff;cursor:pointer;font-weight:700}
+.ng button,#nadeLightbox button,.ng #nadeSearch,.ng #atlasMapSelect{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 14px/1.3 var(--vt-type);min-width:0;min-height:42px;
+ padding:10px 14px;border-radius:14px!important;corner-shape:squircle;border:var(--line,1px solid #ffffff24);
+ color:#e2eaf6;background:#222934;box-shadow:none;white-space:normal;text-transform:none;letter-spacing:0;transition:background .16s,border-color .16s
+}
+.ng #nadeSearch{cursor:text;max-width:265px;width:100%;background:#181e28;font-weight:550}
+.ng #nadeSearch::placeholder{color:#acbbce}
+.ng .ng-search svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;flex:none}
+.ng .ng-search button{white-space:nowrap}
+.ng #typeFilters button:not([aria-pressed=true]){background:#222934;border-color:#afcbf326;color:#e2eaf6}
+@container(min-width:820px){.ng .ng-search button{flex-shrink:0}.ng .ng-search{min-width:min(100%,532px)}}
+.ng button[aria-pressed=true],.ng #teamFilters button[aria-pressed=true],.ng #typeFilters button[aria-pressed=true]{
+ background:#304766;border-color:#98cfffba;color:#f4f9ff;box-shadow:inset 0 1px #c9e8ff1a
+}
+.ng button:disabled,#nadeLightbox button:disabled{opacity:.45;cursor:default}
+.ng button:focus-visible,.ng input:focus-visible,#nadeLightbox button:focus-visible{outline:3px solid #a7d6ff;outline-offset:2px}
+.ng .ng-maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ng .ng-maps button{position:relative;isolation:isolate;overflow:hidden;justify-content:space-between;align-items:end;min-height:72px;
+ color:white;text-shadow:0 1px 4px #121620;padding:12px 14px;font-size:16px;background:#202936;border-radius:18px!important}
+.ng .ng-maps img,.ng #nadeList img{object-fit:cover}
+.ng .ng-maps img,.ng #nadeList .ng-featured img{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.ng .ng-maps img{filter:saturate(.65);transition:transform .3s}
+.ng .ng-maps button:before,.ng #nadeList .ng-featured:before{
+ content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#101722fa,#101827a6 55%,#0c162b42)
+}
+.ng .ng-maps button[aria-pressed=true]{border-color:#a6d8ff;box-shadow:inset 0 0 0 1px #a6d8ff}
+.ng .ng-maps button[aria-pressed=true]:before{background:linear-gradient(0deg,#254778,#25437193 64%,transparent)}
+.ng .ng-maps small{font-size:12px;background:#101723c9;padding:2px 7px;border-radius:8px;color:#e1efff}
+.ng .ng-select{display:none}
+.ng .ng-filters{padding-block:2px}
+.ng #typeFilters,.ng #teamFilters{width:auto;flex-wrap:wrap}
+.ng #typeFilters button,.ng #teamFilters button{flex-direction:row;padding:9px 12px;gap:7px;min-height:46px}
+.ng #typeFilters small,.ng #teamFilters small{font-size:12px;color:#bfd0e8;opacity:1}
+.ng [data-kind]{--tone:#d5dff3}
+.ng [data-kind=smoke]{--tone:#99d3ff}
+.ng [data-kind=flash]{--tone:#fbe39c}
+.ng [data-kind=molotov]{--tone:#ffa2b8}
+.ng [data-kind=he]{--tone:#ceadff}
+.ng #typeFilters svg,.ng-icon svg,.ng .ng-title svg,.ng .ng-pin svg{flex:none;color:var(--tone);width:25px;height:25px;fill:currentColor;stroke:none}
+.ng .ng-grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:20px;align-items:start;scroll-margin-top:82px}
+.ng .ng-radar,.ng #nadeCards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:clamp(14px,1.5vw,24px);
+ border:var(--line);border-radius:var(--vt-radius,26px);corner-shape:squircle;background:var(--surface);min-width:0;scroll-margin-top:84px}
+.ng .ng-radar{position:sticky;top:82px}
+.ng #nadeCards:focus{outline:none}
+.ng .ng-zoom button,.ng .ng-switch button,.ng .ng-top button{min-height:38px;padding:8px 12px;font-size:13px}
+.ng .ng-zoom button{min-width:38px;background:#141b25;font-size:16px;padding:6px}
+.ng .ng-switch>div:empty{display:none}
+.ng #radarViewport{overflow:auto;background-color:#111824;background-image:linear-gradient(90deg,#91caff0a 1px,transparent 1px),linear-gradient(#91caff0a 1px,transparent 1px);
+ background-size:28px 28px;aspect-ratio:1;width:100%;border-radius:18px;box-shadow:inset 0 0 50px #070b1399;scrollbar-width:thin;scrollbar-color:#6482a3 transparent}
+.ng #radarSurface{position:relative;aspect-ratio:1;isolation:isolate}
+.ng #radarSurface>img,.ng .ng-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ng #radarSurface>img,.ng-sketch image{filter:grayscale(.86) sepia(.25) hue-rotate(170deg) saturate(1.8) brightness(1.35)}
+.ng .ng-route path{stroke:#cbe5ff;stroke-width:2.5;stroke-dasharray:6 5;fill:none;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 2px #10131e)}
+.ng .ng-route circle{stroke:#d3b6ff;stroke-width:.38;fill:#aa96ff38}
+.ng .ng-route .exact-start{stroke:#abdfff;fill:#abdfff}
+.ng #radarSurface .ng-pin,.ng-marker{
+ position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;min-height:0;min-width:0;border-radius:10px!important;
+ display:grid;place-items:center;padding:0;gap:0;border:1px solid var(--tone);background:#142030;box-shadow:0 2px 7px #040712aa;color:var(--tone)
+}
+.ng #radarSurface .ng-pin[aria-pressed=true],.ng #radarSurface .ng-pin:hover{z-index:4;background:#364c6f;outline:2px solid #fff}
+.ng .ng-pin svg{width:22px;height:22px}
+.ng .ng-pin b{position:absolute;inset:-6px -6px auto auto;min-width:15px;font:800 10px/15px var(--vt-type);background:var(--tone);color:#121722;border-radius:8px}
+.ng .ng-marker{background:#b0deff;border-radius:50%!important;color:#101b2b;font-size:15px;font-weight:900;box-shadow:0 0 0 5px #88baff44,0 4px 12px #10141d99}
+.ng .ng-marker[data-kind=target]{background:#d1baff}
+.ng .ng-caption,.ng .ng-foot,.ng .ng-credit{font-size:13px}
+.ng-caption b{color:#addbff}.ng-caption b+b,.ng-caption b:nth-of-type(2){color:#d4bdff}
+.ng #nadeList,.ng-instructions{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.ng #nadeList button,.ng .ng-instructions button{display:flex;justify-content:start;text-align:start;gap:13px;padding:12px;background:#161e2a}
+.ng #nadeList button>span:not(.ng-icon),.ng .ng-instructions button>span{display:grid;min-width:0;gap:4px;overflow-wrap:anywhere}
+.ng #nadeList button>b{font-size:24px;color:var(--ice);margin-inline-start:auto}
+.ng #nadeList strong{font-size:16px;font-weight:750;line-height:1.32}
+.ng #nadeList small,.ng .ng-title small{font-size:12px;color:var(--tone);font-weight:750}
+.ng #nadeList .ng-featured{position:relative;isolation:isolate;overflow:hidden;align-items:end;min-height:180px;padding:18px}
+.ng #nadeList .ng-featured:before{background:linear-gradient(0deg,#0e1420fa,#101827ab 56%,#10182719)}
+.ng #nadeList .ng-featured strong{font-size:22px;color:#fff}
+.ng #nadeList img{width:72px;height:52px;border-radius:9px}
+.ng-icon,.ng .ng-title svg{flex:none;display:grid;place-items:center;width:42px;height:42px;background:#263344;border-radius:12px}
+.ng .ng-title svg{padding:6px;width:48px;height:48px}
+.ng #nadeList button:not(.ng-featured) img+.ng-icon{display:none}
+.ng .ng-title{justify-content:start;flex-wrap:nowrap}
+.ng .ng-steps button{flex:1;padding-inline:6px;font-size:13px}
+.ng .ng-steps button b,.ng .ng-instructions b{font-size:12px;color:#a0d1ff}
+.ng .ng-instructions button{align-items:baseline;font-weight:550;line-height:1.5;color:#d2dae6}
+.ng .ng-instructions button[aria-pressed=true]{border-color:#89c7ff9c;background:#27384e}
+.ng .ng-instructions strong{color:#f4f7ff}
+.ng .ng-media:empty{display:none}
+.ng .ng-media [data-photo],.ng-video,.ng-sketch{padding:0;position:relative;display:block;border:0;width:100%;aspect-ratio:16/9;overflow:hidden;background:#101723;border-radius:16px}
+.ng .ng-media img,.ng-sketch svg{display:block;width:100%;height:100%;object-fit:contain}
+.ng .ng-media button span,.ng-sketch span{position:absolute;bottom:10px;right:10px;padding:6px 10px;background:#091421df;color:#edf6ff;font-size:13px;border-radius:10px}
+.ng .ng-media button span{font-size:22px}
+.ng .ng-sketch span{font-variant-numeric:tabular-nums}
+.ng :is(.ng-command,.ng-out,.vt-alt-guide){padding:14px;border-radius:14px;background:#161d29;display:block}
+.ng details[open] summary{margin-bottom:10px}
+.ng details code{overflow-wrap:anywhere;white-space:normal;font-size:13px}
+.ng details>code{display:block;padding-block:14px}
+.ng .ng-out a,.ng .vt-alt-guide>*{display:block;font-size:14px;margin-top:8px}
+.ng .ng-out small{display:block;color:var(--dim)}
+.ng .ng-none{display:grid;gap:12px}
+.ng .ng-foot{text-align:center}
+#nadeLightbox{background:#161d27;border:1px solid #ffffff24;max-height:96dvh;padding:16px;border-radius:22px;width:min(1380px,96vw);max-width:96vw}
+#nadeLightbox::backdrop{background:#050913e6;backdrop-filter:blur(5px)}
+#nadeLightbox .ng-photo-frame{margin-block:12px;max-height:65dvh;overflow:auto;border-radius:10px;background:#0a0d14}
+#nadeLightbox .ng-photo-frame img{display:block;width:100%;max-height:65dvh;object-fit:contain}
+#nadeLightbox .expanded img{width:200%;max-width:none;max-height:none}
+.ng-photo-controls{justify-content:center}
+@media(hover:hover){
+ .ng button:not(:disabled):hover,.ng #nadeList button:hover,#nadeLightbox button:hover{border-color:#9ccfff;background-color:#314059}
+ .ng-maps button:hover img{transform:scale(1.06)}
+}
+@media(prefers-reduced-motion:reduce){.ng *{transition:none!important}}
+@container(max-width:1020px){
+ .ng .ng-filters{display:grid;grid-template-columns:minmax(0,1fr)}
+ .ng #typeFilters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .ng .ng-search{flex:1 1 460px}
+ .ng #nadeSearch{max-width:none}
+ .ng .ng-maps button{padding:10px;min-height:60px}
+}
+@container(max-width:819px){
+ .ng .ng-grid{grid-template-columns:minmax(0,1fr)}
+ .ng .ng-radar{position:static}
+ .ng .ng-maps{display:flex;overflow:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding-block:4px;scrollbar-color:#537397 transparent}
+ .ng .ng-maps button{min-width:132px;scroll-snap-align:start}
+ .ng .ng-select{display:flex;gap:10px;align-items:center;font-weight:650}
+ .ng #atlasMapSelect{flex:1}
+ .ng .ng-search{flex-wrap:wrap}
+ .ng #nadeSearch{flex:1 1 100%}
+ .ng .ng-search button,.ng #teamFilters button{flex:1;white-space:normal;overflow-wrap:anywhere}
+ .ng #typeFilters button{flex-direction:column;gap:3px;font-size:12px;padding:8px 2px;min-height:74px}
+ .ng #typeFilters svg{width:23px;height:23px}
+ .ng #radarSurface .ng-pin{width:26px;height:26px}
+ .ng .ng-pin svg{width:19px;height:19px}
+ .ng #radarViewport{max-width:560px;justify-self:center}
+ .ng .ng-filters,.ng,.ng #nadeCards,.ng .ng-radar{gap:12px}
+}
+@container(max-width:480px){
+ .ng .ng-search button,.ng #teamFilters button,.ng .ng-steps button,.ng .ng-switch button{padding:8px 6px;font-size:12px}
+ .ng .ng-steps button{gap:4px;overflow-wrap:anywhere}.ng #typeFilters span{overflow-wrap:anywhere;max-width:100%}
+ .ng #typeFilters,.ng #teamFilters{gap:5px}
+ .ng #typeFilters button{font-size:11px}
+ .ng .ng-title h2{font-size:18px}
+ .ng .ng-top,.ng .ng-switch{gap:8px}
+ .ng #nadeCards,.ng .ng-radar{padding:12px}
+ .ng .ng-switch>div:first-child{flex:1}
+ .ng .ng-switch button{flex:1}
+ .ng #nadeList .ng-featured{padding:12px}
+ .ng #nadeList .ng-featured strong{font-size:18px}
+ .ng #nadeList img{width:58px;height:46px}
+ .ng #nadeList button{gap:10px}
+ .ng .ng-zoom button{min-width:32px}
+ .ng .ng-instructions button{font-size:13px}
+}

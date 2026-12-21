@@ -1,5 +1,16 @@
 // Turkish UI source -> en, ru, de, es, fr, pt, zh, hi, ar. Keep the order in sync with i18n.js.
 window.CloneLocaleText = {
+  "Atışlar": ["Lineups", "Раскидки", "Würfe", "Lanzamientos", "Lancers", "Lançamentos", "投掷点位", "लाइनअप", "الرميات"],
+  "Bomba türü": ["Grenade type", "Тип гранаты", "Granatentyp", "Tipo de granada", "Type de grenade", "Tipo de granada", "投掷物类型", "ग्रेनेड प्रकार", "نوع القنبلة"],
+  "Kaynak metni": ["Original notes", "Исходный текст", "Originaltext", "Texto original", "Texte original", "Texto original", "原始说明", "मूल निर्देश", "النص الأصلي"],
+  "Atış": ["Throw", "Бросок", "Wurf", "Lanzar", "Lancer", "Lançar", "投掷", "थ्रो", "الرمي"],
+  "Haritaya dön": ["Back to map", "К карте", "Zur Karte", "Volver al mapa", "Retour à la carte", "Voltar ao mapa", "返回地图", "मैप पर वापस", "للخريطة"],
+  "Şema · Oyun koordinatları": ["Diagram · Game coordinates", "Схема · Координаты игры", "Skizze · Spielkoordinaten", "Esquema · Coordenadas del juego", "Schéma · Coordonnées en jeu", "Esquema · Coordenadas do jogo", "示意图 · 游戏坐标", "आरेख · गेम निर्देशांक", "رسم توضيحي · إحداثيات اللعبة"],
+  "Bu bölgedeki atışlar": ["Lineups in this area", "Раскидки в этой зоне", "Würfe in diesem Bereich", "Lanzamientos en esta zona", "Lancers dans cette zone", "Lançamentos nesta área", "该区域点位", "इस क्षेत्र के लाइनअप", "رميات هذه المنطقة"],
+  "Fotoğrafı büyüt": ["Enlarge photo", "Увеличить фото", "Bild vergrößern", "Ampliar foto", "Agrandir la photo", "Ampliar foto", "放大照片", "फ़ोटो बड़ी करें", "تكبير الصورة"],
+  "Çizgi uçuş yörüngesi değildir.": ["The line connects points without simulating flight.", "Линия соединяет точки и не показывает траекторию.", "Die Linie verbindet Punkte und simuliert keinen Flug.", "La línea une puntos sin simular el vuelo.", "La ligne relie les points sans simuler la trajectoire.", "A linha liga os pontos sem simular a trajetória.", "连线不代表飞行轨迹。", "रेखा उड़ान पथ नहीं दिखाती।", "الخط يصل بين النقطتين ولا يحاكي مسار القنبلة."],
+  "Güncel oyunda tekrar test edilmedi.": ["Not retested on the current patch.", "Не проверено на текущем патче.", "Im aktuellen Patch nicht erneut getestet.", "Sin verificar en el parche actual.", "Non testé sur le patch actuel.", "Sem novo teste no patch atual.", "当前版本尚未复测。", "मौजूदा पैच पर फिर से परीक्षण नहीं हुआ।", "لم تتم إعادة التجربة في التحديث الحالي."],
+  "2024 fotoğraf arşivi · Noktalar yaklaşık.": ["2024 photos · Approximate markers.", "Фото 2024 года · Точки примерные.", "Fotos von 2024 · Ungefähre Markierungen.", "Fotos de 2024 · Marcadores aproximados.", "Photos de 2024 · Repères approximatifs.", "Fotos de 2024 · Pontos aproximados.", "2024 年照片 · 标记为近似位置。", "2024 की तस्वीरें · अनुमानित स्थान।", "صور 2024 · العلامات تقريبية."],
   "Analiz özeti": ["Analysis summary", "Сводка анализа", "Analyseübersicht", "Resumen del análisis", "Résumé de l’analyse", "Resumo da análise", "分析摘要", "विश्लेषण का सारांश", "ملخص التحليل"],
   "Demo analizi": ["Demo analysis", "Разбор демо", "Demoanalyse", "Análisis de la demo", "Analyse de la démo", "Análise da demo", "录像分析", "डेमो विश्लेषण", "تحليل التسجيل"],
   "Headshots": ["Headshots", "Попадания в голову", "Kopftreffer", "Tiros a la cabeza", "Tirs à la tête", "Tiros na cabeça", "爆头", "हेडशॉट", "إصابات الرأس"],

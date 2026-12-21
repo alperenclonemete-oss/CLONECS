@@ -4,6 +4,14 @@ let stored=null;
 const context={window:{dispatchEvent(){}},Event:class{},localStorage:{getItem:()=>stored,setItem:(k,v)=>stored=v},fetch:async()=>({ok:true,json:async()=>seed})};
 vm.createContext(context);vm.runInContext(fs.readFileSync('static/lineup-catalog.js','utf8'),context);
 (async()=>{
+ vm.runInContext(fs.readFileSync('static/nade-notes.js','utf8'),context);
+ const notes=context.window.NadeNotes;
+ for(const r of seed){
+   if(r.coordinateSpace==='world'){
+     if(r.from&&!/^setpos/i.test(r.from))assert(notes.stance[r.from.trim()],r.id);
+     if(r.aim)assert(notes.aim[r.aim.trim()],r.id);
+   }else if(r.aimImage)assert.equal(notes.photos[r.id].split('|').length,3);
+ }
  const C=context.window.LineupCatalog;await C.ready;
  assert.equal(Object.values(C.read().maps).flatMap(m=>m.lineups).length,447);
  for(const m of Object.values(C.read().maps))if(m.radar)assert.ok(fs.existsSync('.'+m.radar));
