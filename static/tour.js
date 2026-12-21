@@ -66,7 +66,24 @@
       frame.setAttribute('aria-hidden',String(i!==n));
     });
   }
-  photoButtons.forEach((btn,i)=>btn.addEventListener('click',()=>{locked.add(1);photo(i)}));
+  photoButtons.forEach((btn,i)=>{
+    btn.addEventListener('click',()=>{locked.add(1);photo(i)});
+    // During the anchor scroll a delayed compatibility click can land outside
+    // the original button. Commit only a stationary single-finger tap.
+    let start=null;
+    btn.addEventListener('touchstart',e=>{
+      start=e.touches.length===1?e.touches[0]:null;
+    },{passive:true});
+    btn.addEventListener('touchcancel',()=>{start=null});
+    btn.addEventListener('touchend',e=>{
+      const first=start,last=e.changedTouches[0];
+      start=null;
+      if(!first||!last||first.identifier!==last.identifier||e.touches.length||
+        Math.hypot(last.clientX-first.clientX,last.clientY-first.clientY)>9)return;
+      if(e.cancelable)e.preventDefault();
+      btn.click();
+    },{passive:false});
+  });
 
   const total = 300000;
   let remaining = total, end = 0, tickId = 0, selected = 0;

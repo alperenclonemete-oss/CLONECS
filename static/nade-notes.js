@@ -365,7 +365,7 @@ photos: {
   "65c6b27d2e0dc09b91ed0b9b": "Long’da dükkân köşesine yaklaş. Bu noktada açıkta kalırsın.|Sol duvarın kenarını, sokak lambasını ve çapraz geçen kabloyu fotoğraftaki gibi hizala.|Kaynak atış tuşunu belirtmiyor.",
   "65c6b2d42e0dc09b91ed0ba1": "Üst tünelde kemerin yanındaki girintiye yaslan.|Kemerin içinden çatıdaki açık kirişlere bak. Işık alan boşluğu ikinci kareyle eşleştir.|j",
   "65c6950a2e0dc09b91ed0969": "B’ye giden sokakta duvar dibindeki çöp torbalarının olduğu köşeye geç.|Soldaki kırmızı halıyla kuleyi kadraja al. Kuledeki pencere sırasını fotoğrafla karşılaştır.|j",
-  "65c6963f2e0dc09b91ed0974": "Aynı sokakta torbaları sağında tut. Saksının yanındaki alçak taş çıkıntıyla hizalan.|A okunun üstündeki ahşap sundurmayı ve arkasındaki kuleyi fotoğraftaki gibi hizala.|j",
+  "65c6963f2e0dc09b91ed0974": "B’ye giden sokakta çöp torbalarını sağında tut. Saksının yanındaki alçak taş çıkıntıyla hizalan.|A okunun üstündeki ahşap sundurmayı ve arkasındaki kuleyi fotoğraftaki gibi hizala.|j",
   "65c6980c2e0dc09b91ed09e4": "T başlangıcındaki metal çöp kutusuna yaslan.|A ve B oklarının üstüne bak. Kırmızı binanın çatısıyla üstten geçen kabloları hizala.|j",
   "65c699cc2e0dc09b91ed0a31": "Top Mid’de kutular arasındaki arabanın yanına geç.|Palmiye solda, kutu sağda kalacak şekilde arabanın üst demirini fotoğraftaki açıya getir.|Normal atış yap.",
   "65c69a312e0dc09b91ed0a35": "Top Mid’de kutuların arasındaki arabanın yanına geç.|Arabadaki varilin üstünü ve metal çubuğu mavi binaya göre hizala. Connector atışından farklı bir açı kullan.|Normal atış yap.",
