@@ -35,7 +35,7 @@ def analyze(path, steam_id):
             "rounds": rounds, "kd": ratio(kills, deaths), "hs_percent": ratio(hs, kills, 100),
             "adr": ratio(values["damage_total"], rounds), "damage": values["damage_total"],
             "premier_rating": None, "competitive_rank": None,
-            "source": "CS2 demo · son round skor tablosu", "parser_version": "0.42.1",
+            "source": "CS2 demo · son round skor tablosu", "parser_version": "0.42.2",
             "note": "Değerler demonun kapsadığı skor tablosudur; kesik demo tam maç olmayabilir. Rank verisi bu analizden çıkarılmıyor."}
 
 

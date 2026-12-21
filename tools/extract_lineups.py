@@ -1,0 +1,339 @@
+"""Find grenade lineups in CS2 demos and prepare them for review.
+
+    python tools/extract_lineups.py match1.dem match2.dem.zst folder/
+    python tools/extract_lineups.py --approve data/lineup-review/approved-dust2.json
+
+The first form writes data/lineup-review/<map>.html (open it in a browser, tick
+the throws you want, save) and the same candidates as JSON. The second form adds
+the approved throws to static/lineup-seed.json. Nothing reaches the site without it.
+
+Player names and Steam IDs are used only in memory to count different throwers.
+"""
+import argparse
+import bz2
+import hashlib
+import html
+import json
+import math
+import re
+import shutil
+import statistics
+import sys
+import tempfile
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "lineup-review"
+SEED = ROOT / "static" / "lineup-seed.json"
+MAX_BYTES = 2 * 1024 ** 3
+
+# World position of each radar image: left edge, top edge, units per pixel (1024 px wide).
+RADARS = {"ancient": (-2953, 2164, 5), "anubis": (-2796, 3328, 5.22), "cache": (-2000, 3250, 5.5), "dust2": (-2476, 3239, 4.4),
+          "inferno": (-2087, 3870, 4.9), "mirage": (-3230, 1713, 5), "nuke": (-3453, 2887, 7), "overpass": (-4831, 1781, 5.2),
+          "train": (-2308, 2078, 4.082077), "vertigo": (-3168, 1762, 4)}
+LOWER = {"vertigo": 11700, "nuke": -495, "train": -50}
+KINDS = {"weapon_smokegrenade": "smoke", "weapon_flashbang": "flash", "weapon_molotov": "molotov", "weapon_incgrenade": "molotov", "weapon_hegrenade": "he"}
+LANDING = {"smoke": "smokegrenade_detonate", "flash": "flashbang_detonate", "he": "hegrenade_detonate", "molotov": "inferno_startburn"}
+MAX_FLIGHT = {"smoke": 14, "flash": 4, "he": 5, "molotov": 5}  # seconds
+START_REACH, LANDING_REACH, ANGLE_REACH = 45, 130, 4  # units, units, degrees
+TICKS = 64
+
+
+def project(map_name, x, y):
+    left, top, scale = RADARS[map_name]
+    return round((x - left) / (scale * 1024) * 100, 3), round((top - y) / (scale * 1024) * 100, 3)
+
+
+def floor_of(map_name, z):
+    return "lower" if z < LOWER.get(map_name, -1e9) else "upper"
+
+
+def angle_gap(a, b):
+    return abs((a - b + 180) % 360 - 180)
+
+
+def pair_landings(throws, landings):
+    """Join each throw to the landing of the same player and grenade type, in order."""
+    waiting = defaultdict(list)
+    for landing in sorted(landings, key=lambda e: e["tick"]):
+        waiting[landing["player"], landing["type"]].append(landing)
+    paired = []
+    for throw in sorted(throws, key=lambda e: e["tick"]):
+        queue = waiting[throw["player"], throw["type"]]
+        while queue and queue[0]["tick"] <= throw["tick"]:
+            queue.pop(0)
+        if queue and queue[0]["tick"] - throw["tick"] <= MAX_FLIGHT[throw["type"]] * TICKS:
+            landing = queue.pop(0)
+            paired.append({**throw, "target": landing["position"], "target_place": landing.get("place", ""), "flight": (landing["tick"] - throw["tick"]) / TICKS})
+    return paired
+
+
+def technique(frames, release):
+    """Describe a throw from the player's own ticks around the release."""
+    before = [f for f in frames if f["tick"] <= release]
+    around = [f for f in frames if release - 12 <= f["tick"] <= release + 8]
+    ground = [f for f in before if not f["air"]]
+    if not ground:
+        return None
+    stand = ground[-1]
+    jump = any(f["air"] for f in around)
+    # Speed on the ground tells a standing throw from a step or a run.
+    speed = max((f["speed"] for f in ground if f["tick"] >= release - 16), default=stand["speed"])
+    # Someone who lined up on purpose stood still at some point shortly before the throw.
+    still = [f for f in ground if f["speed"] < 5]
+    anchor = still[-1] if still else stand
+    strength = next((f["strength"] for f in reversed(before) if f["strength"] is not None), None)
+    return {"position": anchor["position"], "angles": min(around, key=lambda f: abs(f["tick"] - release))["angles"], "place": anchor["place"],
+            "jump": jump, "move": "stand" if speed < 20 else "walk" if speed < 140 else "run", "duck": stand["duck"],
+            "click": "left" if strength is None or strength > .75 else "both" if strength > .25 else "right", "settled": bool(still)}
+
+
+def describe(throw):
+    # These phrases already exist in the site's guide, so they are translated.
+    if throw["click"] == "both":
+        text = "Sol ve sağ tuşu birlikte kullanarak orta kuvvetle " + ("jump throw yap." if throw["jump"] else "at.")
+    elif throw["jump"]:
+        text = {"stand": "Zıplayarak at (jump throw).", "walk": "Bir adım atıp jump throw yap.", "run": "Koşarak jump throw yap."}[throw["move"]]
+    else:
+        text = {"stand": "Sol tıkla at.", "walk": "Adım atarak bırak.", "run": "Koşarak at."}[throw["move"]]
+    if throw["click"] == "right":
+        text = "Sağ tıkla zıplayarak at." if throw["jump"] else "Sağ tıkla at."
+    return text
+
+
+def same_lineup(a, b):
+    return (a["type"] == b["type"] and a["team"] == b["team"] and a["jump"] == b["jump"] and a["click"] == b["click"]
+            and math.dist(a["position"], b["position"]) <= START_REACH and math.dist(a["target"][:2], b["target"][:2]) <= LANDING_REACH
+            and angle_gap(a["angles"][0], b["angles"][0]) <= ANGLE_REACH and angle_gap(a["angles"][1], b["angles"][1]) <= ANGLE_REACH)
+
+
+def cluster(throws):
+    """Group repeated throws. The most central real throw represents each group; averages would miss."""
+    groups = []
+    for throw in throws:
+        group = next((g for g in groups if same_lineup(g[0], throw)), None)
+        if group is None:
+            groups.append([throw])
+        else:
+            group.append(throw)
+    result = []
+    for group in groups:
+        middle = [statistics.median(t["target"][i] for t in group) for i in range(2)]
+        best = min(group, key=lambda t: (math.dist(t["target"][:2], middle), not t["settled"]))
+        result.append({**best, "times": len(group), "players": len({t["player"] for t in group}), "matches": len({t["match"] for t in group})})
+    return sorted(result, key=lambda g: (g["players"], g["matches"], g["times"], g["settled"]), reverse=True)
+
+
+def worth_reviewing(group):
+    """Drop throws nobody could repeat: made on the move, once, with no lined-up start."""
+    return group["players"] > 1 or group["settled"] and (group["times"] > 1 or group["move"] == "stand" and group["type"] != "he")
+
+
+def known_lineup(candidate, seed):
+    """An existing record with nearly the same start and landing."""
+    for row in seed:
+        if row.get("map") == candidate["map"] and row.get("type") == candidate["type"] and row.get("worldStart") and row.get("worldTarget"):
+            if math.dist(row["worldStart"][:2], candidate["position"][:2]) < 70 and math.dist(row["worldTarget"][:2], candidate["target"][:2]) < 200:
+                return row["title"].replace("\n", " ")
+    return None
+
+
+def place_name(raw):
+    return re.sub(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", str(raw or "")).replace("Topof", "Top of").strip()
+
+
+def record(candidate):
+    x, y = project(candidate["map"], *candidate["position"][:2])
+    tx, ty = project(candidate["map"], *candidate["target"][:2])
+    start, target = place_name(candidate["place"]), place_name(candidate["target_place"])
+    key = json.dumps([candidate["map"], candidate["type"], [round(v) for v in candidate["position"] + candidate["target"]], candidate["jump"], candidate["click"]])
+    text = describe(candidate)
+    return {"id": "demo-" + hashlib.sha256(key.encode()).hexdigest()[:24], "map": candidate["map"], "title": f"{start or '?'} → {target or '?'}",
+            "type": candidate["type"], "x": x, "y": y, "tx": tx, "ty": ty, "team": candidate["team"],
+            "from": ("Çömelerek dur. " if candidate["duck"] else "") + "Haritadaki başlangıç noktasına geç.", "aim": "Bakış açısını antrenman komutuyla eşleştir.", "throwType": text,
+            "jumpThrow": candidate["jump"], "worldStart": [round(v, 3) for v in candidate["position"]], "worldTarget": [round(v, 3) for v in candidate["target"]],
+            "viewAngles": [round(v, 4) for v in candidate["angles"]] + [0], "startFloor": floor_of(candidate["map"], candidate["position"][2]),
+            "targetFloor": floor_of(candidate["map"], candidate["target"][2]), "source": "Vantap GG", "author": "Vantap GG", "coordinateSpace": "world", "status": "demo-extracted"}
+
+
+def unpack(path, folder):
+    """Return a plain .dem file. Downloads arrive as .dem, .dem.bz2 or .dem.zst."""
+    path = Path(path)
+    if path.suffix == ".dem":
+        plain = path
+    else:
+        if path.suffix == ".bz2":
+            source = bz2.open(path, "rb")
+        elif path.suffix == ".zst":
+            import zstandard
+            source = zstandard.ZstdDecompressor().stream_reader(open(path, "rb"), closefd=True)
+        else:
+            raise ValueError("desteklenmeyen dosya türü")
+        plain = Path(folder) / (hashlib.sha256(str(path).encode()).hexdigest()[:12] + ".dem")
+        with source, open(plain, "wb") as out:
+            size = 0
+            while chunk := source.read(1 << 20):
+                size += len(chunk)
+                if size > MAX_BYTES:
+                    raise ValueError("açılmış demo çok büyük")
+                out.write(chunk)
+    with open(plain, "rb") as demo:
+        if demo.read(8) != b"PBDEMS2\x00":
+            raise ValueError("geçerli bir CS2 demosu değil")
+    return plain
+
+
+def clean(value):
+    try:
+        value = float(value)
+        return value if math.isfinite(value) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def read_demo(path):
+    """Every grenade thrown in live rounds, with where it was thrown from and where it landed."""
+    from demoparser2 import DemoParser
+    parser = DemoParser(str(path))
+    map_name = parser.parse_header().get("map_name", "").removeprefix("de_")
+    if map_name not in RADARS:
+        raise ValueError(f"desteklenmeyen harita: {map_name or 'bilinmiyor'}")
+    fired = parser.parse_event("weapon_fire", player=["team_name"], other=["is_warmup_period", "total_rounds_played"])
+    fired = fired[fired["weapon"].isin(list(KINDS)) & ~fired["is_warmup_period"].astype(bool)]
+    if fired.empty:
+        return map_name, [], hashlib.sha256(b"").hexdigest()
+    throws = [{"tick": int(r.tick), "player": str(r.user_steamid), "type": KINDS[r.weapon], "round": int(r.total_rounds_played),
+               "team": "CT" if r.user_team_name == "CT" else "T"} for r in fired.itertuples() if r.user_team_name in ("CT", "TERRORIST")]
+    wanted = sorted({t for throw in throws for t in range(max(1, throw["tick"] - 128), throw["tick"] + 9, 2)})
+    frame = parser.parse_ticks(["X", "Y", "Z", "pitch", "yaw", "velocity_X", "velocity_Y", "is_airborne", "ducking", "last_place_name", "m_flThrowStrength", "is_alive"], ticks=wanted)
+    frame = frame[frame["is_alive"].astype(bool)]
+    ticks, places = defaultdict(list), []
+    for r in frame.itertuples():
+        position = [clean(r.X), clean(r.Y), clean(r.Z)]
+        if None in position:
+            continue
+        ticks[str(r.steamid)].append({"tick": int(r.tick), "position": position, "angles": [clean(r.pitch) or 0, clean(r.yaw) or 0],
+            "speed": math.hypot(clean(r.velocity_X) or 0, clean(r.velocity_Y) or 0), "air": bool(r.is_airborne), "duck": bool(r.ducking),
+            "place": r.last_place_name or "", "strength": clean(r.m_flThrowStrength)})
+        if r.last_place_name and not r.is_airborne:
+            places.append((position, r.last_place_name))
+    # One sample per 64-unit square is enough to name landing spots.
+    grid = {tuple(round(v / 64) for v in p): (p, name) for p, name in places}
+
+    def nearest_place(position):
+        near = min(grid.values(), key=lambda g: math.dist(g[0], position), default=None)
+        return near[1] if near and math.dist(near[0], position) < 700 else ""
+
+    landings = []
+    for kind, event in LANDING.items():
+        found = parser.parse_event(event)
+        if len(found):
+            for r in found.itertuples():
+                position = [clean(r.x), clean(r.y), clean(r.z)]
+                if None not in position:
+                    landings.append({"tick": int(r.tick), "player": str(r.user_steamid), "type": kind, "position": position})
+    result = []
+    for throw in pair_landings(throws, landings):
+        own = [f for f in ticks[throw["player"]] if throw["tick"] - 128 <= f["tick"] <= throw["tick"] + 8]
+        how = technique(own, throw["tick"])
+        if how:
+            result.append({**throw, **how, "map": map_name, "target_place": nearest_place(throw["target"])})
+    # The same match downloaded twice must not count as two matches.
+    stamp = hashlib.sha256(json.dumps([[t["tick"], t["player"], t["type"]] for t in throws]).encode()).hexdigest()
+    return map_name, result, stamp
+
+
+PAGE = """<!doctype html><html lang="tr"><meta charset="utf-8"><title>%(map)s atış onayı</title>
+<style>body{margin:0;background:#12171f;color:#e2eaf6;font:15px/1.5 system-ui}main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(360px,1fr);gap:24px;padding:24px;max-width:1500px;margin:auto}
+#map{position:sticky;top:24px;align-self:start}#map img,#map svg{width:100%%;display:block}#map svg{position:absolute;inset:0}h1{margin:0 0 4px}p{color:#b8c7dc}
+label{display:flex;gap:14px;align-items:center;padding:12px;margin-bottom:8px;background:#1b222d;border-radius:12px;cursor:pointer}label:hover,label:focus-within{background:#27384e}label:has(input[type=checkbox]:checked){outline:2px solid #8fd3a8}
+input[type=checkbox]{width:22px;height:22px}input[type=text]{width:100%%;box-sizing:border-box;background:#12171f;color:#fff;border:1px solid #3a4659;border-radius:8px;padding:8px;font:inherit}label>span{flex:1}small{display:block;color:#b8c7dc}code{font-size:12px;user-select:all;overflow-wrap:anywhere}
+button{position:sticky;bottom:16px;width:100%%;padding:14px;border:0;border-radius:12px;background:#a4d4ff;color:#101722;font:700 16px system-ui;cursor:pointer}</style>
+<main><div id="map"><img src="../../static/radars/de_%(map)s_radar_psd.png" alt=""><svg viewBox="0 0 100 100"></svg></div>
+<div><h1>%(map)s: %(count)d aday atış</h1><p>%(note)s Beğendiklerini işaretle, adını düzelt, en altta kaydet. Üstüne gelince haritada görünür.</p><div id="rows"></div><button id="save">Seçilenleri kaydet</button></div></main>
+<script>const rows=%(data)s,box=document.getElementById('rows'),svg=document.querySelector('svg');
+const kinds={smoke:'Smoke',flash:'Flash',molotov:'Molotof',he:'HE'};
+for(const [i,r] of rows.entries()){const l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span'),t=document.createElement('input'),a=document.createElement('small'),k=document.createElement('code');
+c.type='checkbox';c.dataset.i=i;t.type='text';t.value=r.record.title;t.dataset.title=i;t.setAttribute('aria-label','Atış adı');
+a.textContent=[r.record.team,kinds[r.record.type],r.record.throwType,r.players+' oyuncu',r.matches+' maç',r.times+' kez',r.known?'Sitede benzeri var: '+r.known:''].filter(Boolean).join('  |  ');
+k.textContent='setpos_exact '+r.record.worldStart.join(' ')+'; setang '+r.record.viewAngles.join(' ');s.append(t,a,k);l.append(c,s);
+const show=()=>{svg.innerHTML='<path d="M'+r.record.x+' '+r.record.y+'L'+r.record.tx+' '+r.record.ty+'" stroke="#fff" stroke-width=".4"/><circle cx="'+r.record.x+'" cy="'+r.record.y+'" r="1.2" fill="#a4d4ff"/><circle cx="'+r.record.tx+'" cy="'+r.record.ty+'" r="1.8" fill="#d4bdff"/>'};
+l.onmouseenter=show;l.addEventListener('focusin',show);box.append(l)}
+document.getElementById('save').onclick=()=>{const picked=[...document.querySelectorAll('input[type=checkbox]:checked')].map(c=>({...rows[c.dataset.i].record,title:document.querySelector('[data-title="'+c.dataset.i+'"]').value.trim()||rows[c.dataset.i].record.title}));
+if(!picked.length){alert('Önce en az bir atış işaretle.');return}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(picked,null,2)],{type:'application/json'}));a.download='approved-%(map)s.json';a.click()}</script></html>"""
+
+
+def write_review(map_name, groups, matches, seed, limit):
+    OUT.mkdir(parents=True, exist_ok=True)
+    rows = [{"record": record(g), "players": g["players"], "matches": g["matches"], "times": g["times"], "known": known_lineup(g, seed)} for g in groups[:limit]]
+    (OUT / f"{map_name}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
+    note = f"{matches} maçtan çıkarıldı."
+    # "<" must not close the script element, whatever a place name contains.
+    data = json.dumps(rows, ensure_ascii=False).replace("<", "\\u003c")
+    target = OUT / f"{map_name}.html"
+    target.write_text(PAGE % {"map": html.escape(map_name), "count": len(rows), "note": note, "data": data}, encoding="utf-8")
+    return target
+
+
+def approve(path):
+    approved = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    seed = json.loads(SEED.read_text(encoding="utf-8"))
+    existing = {row["id"] for row in seed}
+    fresh = []
+    for row in approved:
+        numbers = [row[k] for k in ("x", "y", "tx", "ty")]
+        if (not re.fullmatch(r"demo-[a-f0-9]{24}", row["id"]) or row["map"] not in RADARS or row["type"] not in MAX_FLIGHT or row["team"] not in ("T", "CT")
+                or not all(isinstance(n, (int, float)) and 0 <= n <= 100 for n in numbers) or not 0 < len(row["title"].strip()) <= 120):
+            raise ValueError(f"Geçersiz kayıt: {row.get('id')}")
+        if row["id"] not in existing:
+            fresh.append(row)
+            existing.add(row["id"])
+    SEED.write_text(json.dumps(seed + fresh, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return len(fresh)
+
+
+def main():
+    options = argparse.ArgumentParser(description="CS2 demolarından bomba atışlarını çıkarır.")
+    options.add_argument("demos", nargs="*", help=".dem, .dem.bz2, .dem.zst dosyaları veya klasör")
+    options.add_argument("--min-players", type=int, default=1, help="en az kaç farklı oyuncu atmış olmalı")
+    options.add_argument("--all", action="store_true", help="tek seferlik rastgele atışları da göster")
+    options.add_argument("--limit", type=int, default=150, help="harita başına en çok aday")
+    options.add_argument("--approve", metavar="JSON", help="onaylanan atışları siteye ekle")
+    args = options.parse_args()
+    if args.approve:
+        print(f"{approve(args.approve)} yeni atış eklendi.")
+        return 0
+    files = []
+    for name in args.demos:
+        path = Path(name)
+        files += sorted(p for p in path.iterdir() if re.search(r"\.dem(\.bz2|\.zst)?$", p.name)) if path.is_dir() else [path]
+    if not files:
+        options.error("en az bir demo ver")
+    by_map, matches, stamps = defaultdict(list), defaultdict(int), set()
+    for path in files:
+        folder = tempfile.mkdtemp(prefix="vantap-demo-")
+        try:
+            map_name, throws, stamp = read_demo(unpack(path, folder))
+            if stamp in stamps:
+                print(f"{path.name}: aynı maç zaten okundu, atlandı.")
+                continue
+            stamps.add(stamp)
+            matches[map_name] += 1
+            by_map[map_name] += [{**t, "match": len(stamps)} for t in throws]
+            print(f"{path.name}: {map_name}, {len(throws)} atış", flush=True)
+        except Exception as error:  # One broken demo must not lose the others.
+            print(f"{path.name}: okunamadı ({error})", file=sys.stderr, flush=True)
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+    seed = json.loads(SEED.read_text(encoding="utf-8"))
+    for map_name, throws in by_map.items():
+        groups = [g for g in cluster(throws) if g["players"] >= args.min_players and (args.all or worth_reviewing(g))]
+        if groups:
+            print(f"{map_name}: {len(groups)} farklı atış -> {write_review(map_name, groups, matches[map_name], seed, args.limit)}")
+    return 0 if by_map else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

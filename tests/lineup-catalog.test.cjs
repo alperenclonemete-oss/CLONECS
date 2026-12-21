@@ -13,7 +13,7 @@ vm.createContext(context);vm.runInContext(fs.readFileSync('static/lineup-catalog
    }else if(r.aimImage)assert.equal(notes.photos[r.id].split('|').length,3);
  }
  const C=context.window.LineupCatalog;await C.ready;
- assert.equal(Object.values(C.read().maps).flatMap(m=>m.lineups).length,447);
+ assert.equal(Object.values(C.read().maps).flatMap(m=>m.lineups).length,JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../static/lineup-seed.json'),'utf8')).length);
  for(const m of Object.values(C.read().maps))if(m.radar)assert.ok(fs.existsSync('.'+m.radar));
  for(const bad of ['null','{"maps":null}','{"maps":[]}','{"maps":{"mirage":{"lineups":{}}}}']){
    stored=bad;assert.equal(C.read().maps.mirage.lineups.length,50);

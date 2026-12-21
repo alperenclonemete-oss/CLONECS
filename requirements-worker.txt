@@ -1,2 +1,2 @@
 -r requirements.txt
-demoparser2==0.42.1
+demoparser2==0.42.2
