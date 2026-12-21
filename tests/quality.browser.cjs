@@ -174,6 +174,18 @@ async function run(browser,mode){
   });
   assert.equal(badges.length,await p.locator('#configTeamsGrid [data-config-team]').count());
   assert(badges.length>0&&badges.flat().every(v=>v<1),'Pro Settings team badges must be centered');
+  await p.fill('#configSearch','donk');
+  await act('#configTeamsGrid [data-config-player="donk"]');
+  await act('[data-bg="nuke"]');await act('[data-zoom="4"]');
+  assert.equal(await p.locator('.pc-stage[data-scene="nuke"][data-mag="4"] .pc-sight').count(),1);
+  assert.match(await text('.pc-code code'),/CSGO-/);
+  await act('#configBackPlayers');assert.equal(await p.inputValue('#configSearch'),'donk');
+  await p.fill('#configSearch','');await act('[data-config-team="BIG"]');
+  await act('#configPlayersGrid [data-config-player="JDC"]');
+  assert.equal(await p.locator('.pc-stage .pc-sight').count(),1);
+  assert.equal(await p.locator('[data-copy-crosshair]').count(),0);
+  await act('#configBackPlayers');assert.equal(await text('#configSelectedTeam'),'BIG');
+  await act('#configBackTeams');
   await p.evaluate(()=>{const team=hltvTeams.find(t=>t.players.some(v=>v.toLowerCase()==='donk'));renderConfigPlayer('donk',team.name)});
   const values=await p.locator('.config-metric b').allTextContents();
   for(const v of ['800','1.25','1000'])assert(values.includes(v),JSON.stringify(values.slice(0,5)));

@@ -1,5 +1,17 @@
 // Turkish UI source -> en, ru, de, es, fr, pt, zh, hi, ar. Keep the order in sync with i18n.js.
 window.CloneLocaleText = {
+  "Takım veya oyuncu ara": ["Search teams or players", "Найти команду или игрока", "Team oder Spieler suchen", "Buscar equipo o jugador", "Rechercher une équipe ou un joueur", "Buscar equipe ou jogador", "搜索战队或选手", "टीम या खिलाड़ी खोजें", "ابحث عن فريق أو لاعب"],
+  "Yaklaşık önizleme": ["Approximate preview", "Примерный вид", "Ungefähre Vorschau", "Vista aproximada", "Aperçu approximatif", "Prévia aproximada", "近似预览", "अनुमानित पूर्वावलोकन", "معاينة تقريبية"],
+  "Uzunluk": ["Length", "Длина", "Länge", "Longitud", "Longueur", "Comprimento", "长度", "लंबाई", "الطول"],
+  "Kalınlık": ["Thickness", "Толщина", "Dicke", "Grosor", "Épaisseur", "Espessura", "粗细", "मोटाई", "السماكة"],
+  "Boşluk": ["Gap", "Зазор", "Abstand", "Separación", "Écart", "Espaço", "间距", "अंतर", "الفجوة"],
+  "Görüntü": ["Display", "Экран", "Anzeige", "Pantalla", "Affichage", "Tela", "显示", "डिस्प्ले", "العرض"],
+  "Crosshair kodu": ["Crosshair code", "Код прицела", "Fadenkreuzcode", "Código de mira", "Code de viseur", "Código da mira", "准星代码", "क्रॉसहेयर कोड", "رمز التصويب"],
+  "Favorilerde": ["Saved", "В избранном", "Gespeichert", "Guardado", "Enregistré", "Salvo", "已收藏", "सहेजा गया", "تم الحفظ"],
+  "Favorilere ekle": ["Add to favorites", "В избранное", "Favorisieren", "Añadir a favoritos", "Ajouter aux favoris", "Favoritar", "加入收藏", "पसंदीदा में जोड़ें", "أضف للمفضلة"],
+  "Önizleme yayımlanan ölçülere dayanır. Paylaşım kodu bulunmuyor.": ["Preview based on published dimensions. No share code available.", "Прицел показан по опубликованным параметрам. Кода нет.", "Vorschau nach veröffentlichten Maßen. Kein Code verfügbar.", "Vista según las medidas publicadas. Sin código.", "Aperçu basé sur les dimensions publiées. Pas de code disponible.", "Prévia baseada nas medidas publicadas. Sem código.", "按已发布的参数预览。暂无分享代码。", "प्रकाशित मापों के आधार पर पूर्वावलोकन। कोड उपलब्ध नहीं है।", "تستند المعاينة إلى القياسات المنشورة. لا يوجد رمز للمشاركة."],
+  "Kaynaklar": ["Sources", "Источники", "Quellen", "Fuentes", "Sources", "Fontes", "来源", "स्रोत", "المصادر"],
+  "← Favori CFG’lerim": ["← Saved configs", "← Избранные CFG", "← Meine CFGs", "← Mis CFG favoritos", "← Mes CFG favoris", "← CFG favoritos", "← 收藏的 CFG", "← पसंदीदा CFG", "← ملفات CFG المفضلة"],
   "Filtreler": ["Filters", "Фильтры", "Filter", "Filtros", "Filtres", "Filtros", "筛选", "फ़िल्टर", "عوامل التصفية"],
   "Oyuncu var": ["Has players", "Есть игроки", "Mit Spielern", "Con jugadores", "Avec joueurs", "Com jogadores", "有玩家", "खिलाड़ी मौजूद", "يوجد لاعبون"],
   "Boş yer": ["Free slots", "Свободно", "Freie Plätze", "Plazas libres", "Places libres", "Vagas", "空位", "खाली जगह", "أماكن متاحة"],
