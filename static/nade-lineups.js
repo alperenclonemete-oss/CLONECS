@@ -11,7 +11,7 @@ const radar=f=>'/static/radars/de_'+map+(multiFloor()&&f==='lower'?'_lower':'')+
 const langTR=()=>document.documentElement.lang==='tr';
 const withPhotos=r=>Boolean(C.image(r.standImage)&&C.image(r.aimImage));
 const world=r=>r.coordinateSpace==='world'&&[r.worldStart,r.viewAngles].every(a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite));
-const labels=['Duruş','Nişan','Atış'];
+const labels=['Pozisyon','Crosshair','Atış'];
 const scrollMode=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
 // Each radar is cropped to its playable area, in percent of the source image: x, y, width, height.
 const crops={ancient:[10,5,78,89],anubis:[12.5,0,76.5,98.5],cache:[.5,14.5,96.5,73.5],dust2:[2.5,0,95.5,100],inferno:[4.5,4,93,91],mirage:[7.5,12.5,87,80.5],nuke:[4,24.5,96,53.5],overpass:[13.5,0,80.5,100],train:[0,4,100,92],vertigo:[9.5,11.5,73,76]};
@@ -22,7 +22,7 @@ host.innerHTML=`
    <div id="teamFilters" role="group" aria-label="Oynadığın taraf"></div>
    <div id="typeFilters" role="group" aria-label="Bomba türü"></div>
    <div class="ng-search">
-    <input id="nadeSearch" type="search" placeholder="Atış ara: window, CT, market…" aria-label="Atış ara">
+    <input id="nadeSearch" type="search" placeholder="Lineup ara: window, CT, market…" aria-label="Lineup ara">
     <button id="savedFilter" aria-pressed="false" aria-label="Kaydettiklerim" title="Kaydettiklerim"><svg viewBox="0 0 24 24"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></svg></button>
    </div>
   </header>
@@ -33,7 +33,7 @@ host.innerHTML=`
    </section>
    <aside id="nadeCards" tabindex="-1"></aside>
   </div>
-  <p class="ng-foot">Kaynaklı topluluk arşivi. Oyun güncellemeleri atışları etkileyebilir; rekabetçi maçtan önce antrenmanda dene. Çizgi başlangıç ve hedefi bağlar, uçuş yörüngesi değildir.</p>
+  <p class="ng-foot">Topluluğun lineup arşivi. Oyun güncellenince lineup’lar bozulabilir, maça girmeden önce boş haritada dene. Çizgi atış yeriyle hedefi birleştirir, bombanın uçuş yolu değildir.</p>
  </div>
  <dialog id="nadeLightbox" aria-labelledby="ngPhotoCaption">
   <div class="ng-top"><strong id="ngPhotoCaption"></strong><button id="closeNadeImage" aria-label="Fotoğrafı kapat">Kapat ×</button></div>
@@ -46,51 +46,51 @@ const own=source=>['CLONE LAB','Vantap GG'].includes(source);
 function sourceLink(r){if(own(r.source))return 'Vantap GG';const url=typeof r.sourceUrl==='string'&&r.sourceUrl.startsWith('https://github.com/')?r.sourceUrl:'https://github.com/shimupan/lineupx';return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.source||'LineupX')+'</a>'}
 // Local wording is keyed by source record, never by title. Respect admin overrides.
 const mirageNotes={
- 'annotations-5e1b6aa1-c287-4bae-87b5-d4eeab48b329':['T başlangıcında köşeye tam yaslan.','Şemadaki yöne dön. Kaynakta nişan fotoğrafı yok.','Zıplayarak at (jump throw).'],
- 'annotations-53157d39-88f0-4c3e-ab3a-36d6e4225594':['Köşeye tamamen yaslan.','Kulenin en üst noktasını hedefle.','Zıplayarak at (jump throw).'],
- 'annotations-bce4337a-cef1-421e-9a7d-2a7e12bc852e':['CT başlangıcındaki köşeye yaslan.','Duvar kenarını üst derz çizgisiyle hizala.','Zıplayarak at (jump throw).'],
- 'annotations-3984b4d0-b2fa-4c63-ab60-a986e1da1c36':['İşaretli başlangıç noktasına geç. Kaynak ayakta mı çömelerek mi atıldığını belirtmiyor.','Görsel nişan referansı paylaşılmamış.','Kaynakta ayrıntılı bırakma tarifi yok.'],
- 'annotations-51f9368a-bf5c-4834-b63e-851bdef10cbb':['İkinci Kitchen Window konumu. Kaynakta duruş tarifi yok.','Bu konumun nişan açısını antrenman komutunda incele.','Kaynakta ayrıntılı bırakma tarifi yok.']
+ 'annotations-5e1b6aa1-c287-4bae-87b5-d4eeab48b329':['T spawn’da köşeye tam yaslan.','Şemadaki yöne dön. Kaynakta crosshair fotoğrafı yok.','Jump throw at.'],
+ 'annotations-53157d39-88f0-4c3e-ab3a-36d6e4225594':['Köşeye tamamen yaslan.','Kulenin en üst noktasını hedefle.','Jump throw at.'],
+ 'annotations-bce4337a-cef1-421e-9a7d-2a7e12bc852e':['CT spawn’daki köşeye yaslan.','Crosshair’i duvar kenarıyla üst çizginin birleştiği yere koy.','Jump throw at.'],
+ 'annotations-3984b4d0-b2fa-4c63-ab60-a986e1da1c36':['Haritada işaretli yere geç. Kaynak ayakta mı crouch’ta mı atıldığını yazmıyor.','Kaynakta crosshair fotoğrafı yok.','Kaynakta nasıl atılacağı yazmıyor.'],
+ 'annotations-51f9368a-bf5c-4834-b63e-851bdef10cbb':['İkinci Kitchen Window yeri. Kaynakta nerede durulacağı yazmıyor.','Crosshair’in yerini setpos komutuyla bul.','Kaynakta nasıl atılacağı yazmıyor.']
 };
 function externalCT(){
  if(map!=='mirage'||!['all','CT'].includes(team)||savedOnly||query||clan)return '';
  const links=[
- ['smoke','smokes/a-ramp-from-ct-spawn-98eb','CT → A Ramp','Sabit dur, sol tıkla zıplayarak at.'],
- ['flash','flashbangs/top-mid-from-ticket-booth-44d9','Ticket → Top Mid','Koşarken zıplayarak at.'],
- ['flash','flashbangs/deep-top-mid-from-catwalk-21a4','Catwalk → Deep Top Mid','B tabelasının önünden sabit jump throw.'],
- ['flash','flashbangs/window-from-jungle-281e','Jungle → Window','Sabit dur, sağ tıkla zıplayarak at.']
+ ['smoke','smokes/a-ramp-from-ct-spawn-98eb','CT → A Ramp','Sabit dur, sol tıkla jump throw at.'],
+ ['flash','flashbangs/top-mid-from-ticket-booth-44d9','Ticket → Top Mid','Koşarken jump throw at.'],
+ ['flash','flashbangs/deep-top-mid-from-catwalk-21a4','Catwalk → Deep Top Mid','B tabelasının önünde sabit dur, jump throw at.'],
+ ['flash','flashbangs/window-from-jungle-281e','Jungle → Window','Sabit dur, sağ tıkla jump throw at.']
  ].filter(([t])=>type==='all'||type===t);
- return links.length?'<details class="ng-out" '+(type!=='all'?'open':'')+'><summary>Mirage · CT / CS2Tricks ('+links.length+')</summary><p>Görsel tarifler kaynakta açılır. Bu atışları oyunda test etmedik. Radar sayısına dahil değiller.</p>'+links.map(([t,u,n,h])=>'<a target="_blank" rel="noopener noreferrer" href="https://www.cs2tricks.com/nades/mirage/'+u+'">'+types[t]+' · '+n+' ↗<small>'+h+'</small></a>').join('')+'</details>':'';
+ return links.length?'<details class="ng-out" '+(type!=='all'?'open':'')+'><summary>Mirage · CT / CS2Tricks ('+links.length+')</summary><p>Tarifler kaynağın kendi sitesinde açılır. Bu lineup’ları oyunda denemedik, radardaki sayıya dahil değiller.</p>'+links.map(([t,u,n,h])=>'<a target="_blank" rel="noopener noreferrer" href="https://www.cs2tricks.com/nades/mirage/'+u+'">'+types[t]+' · '+n+' ↗<small>'+h+'</small></a>').join('')+'</details>':'';
 }
 function externalHE(){
  if(map!=='mirage'||(team!=='CT'&&team!=='all')||!['he','all'].includes(type)||savedOnly||query||clan)return '';
  const links=[
    ['b-apartments-he-from-van','Van → B Apartments','Koşarken'],
-   ['a-ramp-he-from-jungle','Jungle → A Ramp','Yürüyüp zıplayarak'],
-   ['a-ramp-he-from-a-site','A alanı → A Ramp','Yürürken'],
-   ['a-site-he-from-ct-spawn','CT başlangıcı → A alanı','Koşarken'],
-   ['connector-he-from-a-site','A alanı → Connector','Yürürken']
+   ['a-ramp-he-from-jungle','Jungle → A Ramp','Yürürken jump throw,'],
+   ['a-ramp-he-from-a-site','A site → A Ramp','Yürürken'],
+   ['a-site-he-from-ct-spawn','CT spawn → A site','Koşarken'],
+   ['connector-he-from-a-site','A site → Connector','Yürürken']
  ];
- return '<details class="atlas-source-note ng-out" '+(type==='he'?'open':'')+'><summary>Mirage · CT için 5 harici HE tarifi</summary>'+
- '<p>GamingTube BD profesyonel maçlardan derledi. Duruş ve nişan görselleri kaynağın sitesinde açılır. Güncel yamada burada denenmedi. Radar sayımına dahil değil.</p>'+
+ return '<details class="atlas-source-note ng-out" '+(type==='he'?'open':'')+'><summary>Mirage · CT için başka siteden 5 HE lineup’ı</summary>'+
+ '<p>GamingTube BD pro maçlardan derledi. Fotoğraflar kendi sitelerinde açılır. Güncel oyunda denemedik, radardaki sayıya dahil değiller.</p>'+
  links.map(([slug,name,how])=>'<a href="https://gamingtubebd.net/cs2/maps/mirage/nades/#'+slug+'" target="_blank" rel="noopener noreferrer">'+name+' · '+how+' sol tık ↗</a>').join('')+'</details>';
 }
 function alternate(r){
  if(r.source!=='CS2-Annotations'||r.coordinateSpace!=='world')return '';
  const entry={
-  'annotations-3984b4d0-b2fa-4c63-ab60-a986e1da1c36':['mirage/molotovs/a-default-from-top-connector','Connector üstü → A Default','Sabit dur. Sol tıkla at.'],
-  'annotations-5e1b6aa1-c287-4bae-87b5-d4eeab48b329':['dust2/smokes/xbox-from-t-spawn-corner','T başlangıcı → Xbox','Köşeye yaslan. Durduktan sonra sol tıkla jump throw yap.']
+  'annotations-3984b4d0-b2fa-4c63-ab60-a986e1da1c36':['mirage/molotovs/a-default-from-top-connector','Top Connector → A Default','Sabit dur. Sol tıkla at.'],
+  'annotations-5e1b6aa1-c287-4bae-87b5-d4eeab48b329':['dust2/smokes/xbox-from-t-spawn-corner','T spawn → Xbox','Köşeye yaslan. Durduktan sonra sol tıkla jump throw at.']
  }[r.id];
  if(!entry)return '';
- return '<aside class="vt-alt-guide"><b>'+entry[1]+'</b><small>Aynı hedef için ayrı bir atış. Nişan noktası bu kayıtla eşleştirilmedi.</small><span>'+entry[2]+'</span><a href="https://csnades.gg/'+entry[0]+'" target="_blank" rel="noopener noreferrer">CSNADES · Görsel rehber ↗</a></aside>';
+ return '<aside class="vt-alt-guide"><b>'+entry[1]+'</b><small>Aynı yere düşen başka bir lineup. Crosshair’in yeri buradakiyle aynı olmayabilir.</small><span>'+entry[2]+'</span><a href="https://csnades.gg/'+entry[0]+'" target="_blank" rel="noopener noreferrer">CSNADES · Görsel rehber ↗</a></aside>';
 }
-const actions={j:'Zıplayarak at (jump throw).',mj:'Sol ve sağ tuşu birlikte kullanarak orta kuvvetle jump throw yap.',sj:'Bir adım atıp jump throw yap.',rj:'Koşarak jump throw yap.',l:'Sol tıkla at.',s:'Adım atarak bırak.',r:'Koşarak at.',w:'W ile ileri hareket ederken jump throw yap.',m:'Sol ve sağ tuşu birlikte kullanarak orta kuvvetle at.'};
+const actions={j:'Jump throw at.',mj:'Sol + sağ tıkla jump throw at.',sj:'Bir adım atıp jump throw at.',rj:'Koşarak jump throw at.',l:'Sol tıkla at.',s:'Bir adım atıp bırak.',r:'Koşarak at.',w:'W’ye basarken jump throw at.',m:'Sol + sağ tıkla at.'};
 const videoOf=r=>typeof r.video==='string'&&/^\/api\/lineup-videos\/[a-f0-9]{32}$/.test(r.video)?r.video:'';
 // Clips recorded from the match itself: the throw, a cut 4 seconds in, then the landing.
 const clipOf=r=>!videoOf(r)&&world(r)&&/^[a-f0-9]{8}$/.test(r.clip)?'/clips/'+r.id+'.mp4?v='+r.clip:'';
 const posterOf=r=>'/static/lineup-posters/'+r.id+'.webp';
 const clipMoments=[0,2.6,2.6];
-const clipAim='Nişanı videodaki kareyle eşleştir. Bu adıma basınca video o karede durur.';
+const clipAim='Crosshair’i videodaki kareyle aynı yere koy. Bu adıma basınca video o karede durur.';
 function recipe(r){
  if(own(r.source)||r.coordinateSpace==='manual'||videoOf(r))return [r.from,r.aim,r.throwType];
  if(r.source==='LineupX'&&notes.photos[r.id]){
@@ -102,11 +102,11 @@ function recipe(r){
  if(local&&langTR())return local;
  const stance=(r.from||'').trim(),aim=(r.aim||'').trim();
  const spawn=!stance||/^setpos/i.test(stance);
- const missing='Kaynakta ayrıntılı bırakma tarifi yok.';
+ const missing='Kaynakta nasıl atılacağı yazmıyor.';
  if(!langTR())return [spawn?'Start at the marked position.':stance,aim||'Use the recorded viewing angles.',r.jumpThrow?'Jump throw':'Check the original throw notes in the in-game guide.'];
  const [reference,move]=(Object.hasOwn(notes.aim,aim)?notes.aim[aim]:aim).split('|');
  const release=actions[move]||move||(r.jumpThrow?actions.j:missing);
- return [spawn?'Haritadaki başlangıç noktasına geç.':notes.stance[stance]||stance,reference||'Bakış açısını antrenman komutuyla eşleştir.',release];
+ return [spawn?'Haritada işaretli yere geç.':notes.stance[stance]||stance,reference||'Crosshair’i setpos komutuyla ayarla.',release];
 }
 function diagram(r,i){
  if(!world(r))return '';
@@ -129,13 +129,13 @@ function guide(r){
  return `<div class="ng-top"><button data-close-detail>Geri</button>
   <button data-favorite="${r.id}" aria-pressed="${favorites.includes(r.id)}">${favorites.includes(r.id)?'Kaydedildi':'Kaydet'}</button></div>
   <div class="ng-title" data-kind="${r.type}">${C.icon(r.type)}<div><h2>${esc(r.title)}</h2>${meta(r,true)}</div></div>
-  ${Object.keys(C.used(r)).length?'<div class="ng-teams"><strong>Bu atışı yapan takımlar</strong><p data-no-translate>'+Object.entries(C.used(r)).map(([name,n])=>'<span>'+esc(name)+' <b>'+n+'×</b></span>').join('')+'</p></div>':''}
+  ${Object.keys(C.used(r)).length?'<div class="ng-teams"><strong>Bu lineup’ı atan takımlar</strong><p data-no-translate>'+Object.entries(C.used(r)).map(([name,n])=>'<span>'+esc(name)+' <b>'+n+'×</b></span>').join('')+'</p></div>':''}
   <div class="ng-media">${visual}</div>
   <div class="ng-instructions">${words.map((t,i)=>`<button data-step="${i}" aria-pressed="${i===step}"><b>${i+1}</b><span><strong>${labels[i]}</strong><span>${esc(t||'Bilgi yok')}</span></span></button>`).join('')}</div>
-  ${cmd?`<details class="ng-command"><summary>Yerel antrenman komutu</summary><p>Komut konumu ve bakış açısını ayarlar, bombayı atmaz. Yalnızca kendi yerel antrenmanda <code>sv_cheats 1</code> açtıktan sonra konsola yapıştır. Hareketli atışlarda kaynak talimatındaki adımları da uygula.</p><code>${esc(cmd)}</code><button data-command="${esc(cmd)}">Komutu kopyala</button><span id="copyStatus" role="status"></span></details>`:''}
+  ${cmd?`<details class="ng-command"><summary>Konsol komutu (setpos)</summary><p>Komut seni atış yerine ışınlar ve crosshair’i ayarlar, bombayı sen atarsın. Yalnızca kendi açtığın haritada <code>sv_cheats 1</code> açtıktan sonra konsola yapıştır. Koşarak veya zıplayarak atılan lineup’larda tarifteki adımları da uygula.</p><code>${esc(cmd)}</code><button data-command="${esc(cmd)}">Komutu kopyala</button><span id="copyStatus" role="status"></span></details>`:''}
   ${r.workshopId&&/^\d+$/.test(r.workshopId)?'<a href="https://steamcommunity.com/sharedfiles/filedetails/?id='+r.workshopId+'" target="_blank" rel="noopener noreferrer">Oyun içi rehberi aç ↗</a>':''}
   ${r.aim&&r.source==='CS2-Annotations'?'<details><summary>Kaynak metni</summary><p data-no-translate>'+esc([r.from,r.aim].filter(Boolean).join(' · '))+'</p></details>':''}
-  <p class="ng-credit">${r.status==='demo-extracted'?'<span>Maç kaydından çıkarıldı. Güncel oyunda tekrar test edilmedi.</span>'+(Array.isArray(r.events)?'<span data-no-translate>'+esc(r.events.join(', '))+'</span>':''):`${sourceLink(r)} · ${esc(own(r.author)?'Vantap GG':r.author)}${own(r.source)?'':'<span>Güncel oyunda tekrar test edilmedi.</span>'}${r.source==='LineupX'?'<span>2024 fotoğraf arşivi · Noktalar yaklaşık.</span>':''}`}</p>
+  <p class="ng-credit">${r.status==='demo-extracted'?'<span>Demodan çıkarıldı. Güncel oyunda tekrar test edilmedi.</span>'+(Array.isArray(r.events)?'<span data-no-translate>'+esc(r.events.join(', '))+'</span>':''):`${sourceLink(r)} · ${esc(own(r.author)?'Vantap GG':r.author)}${own(r.source)?'':'<span>Güncel oyunda tekrar test edilmedi.</span>'}${r.source==='LineupX'?'<span>2024 fotoğraf arşivi · Noktalar yaklaşık.</span>':''}`}</p>
   ${alternate(r)}`;
 }
 const meta=(r,full)=>`<small class="ng-meta"><span class="ng-side" data-side="${esc(r.team)}">${esc(r.team)}</span>${full?'<span>'+types[r.type]+'</span>':''}${multiFloor()?'<span>'+floorName(r.startFloor)+'</span>':''}${!full&&(clipOf(r)||videoOf(r))?'<span data-no-translate>Video</span>':''}${full?'':teamNote(r)}</small>`;
@@ -146,9 +146,9 @@ function teamNote(r){
 }
 function browseRows(){return selected.length?selected.map(id=>visibleRows.find(r=>r.id===id)).filter(Boolean):onFloor()}
 function list(rows){
- if(!rows.length)return '<div class="ng-none"><h2>Atış bulunamadı</h2><p>'+esc(C.error||'Bu filtreye uygun yerel kayıt yok.')+'</p><button data-reset>Filtreleri temizle</button></div>'+externalCT()+externalHE();
+ if(!rows.length)return '<div class="ng-none"><h2>Lineup bulunamadı</h2><p>'+esc(C.error||'Bu filtreye uygun yerel kayıt yok.')+'</p><button data-reset>Filtreleri temizle</button></div>'+externalCT()+externalHE();
  const grouped=selected.length>0;
- return `<div class="ng-top"><h2>${grouped?'Bu bölgedeki atışlar':clan?'<span data-no-translate>'+esc(clan)+'</span>':'Atışlar'}</h2>${grouped?'<button data-close-detail>Haritaya dön</button>':'<span>'+rows.length+'</span>'}</div>
+ return `<div class="ng-top"><h2>${grouped?'Buraya düşen lineup’lar':clan?'<span data-no-translate>'+esc(clan)+'</span>':'Lineup’lar'}</h2>${grouped?'<button data-close-detail>Haritaya dön</button>':'<span>'+rows.length+'</span>'}</div>
  <div id="nadeList">${rows.slice(0,grouped?rows.length:visible).map((r,i)=>{
    const pic=C.image(r.landingImage)||C.image(r.aimImage)||(clipOf(r)?posterOf(r):''),how=recipe(r)[2];
    return `<button data-active="${r.id}" data-kind="${r.type}">${grouped?'<b class="ng-number">'+(i+1)+'</b>':'<span class="ng-icon">'+C.icon(r.type)+'</span>'}
@@ -236,7 +236,7 @@ function drawRadar(){
    }
  }
  surface.innerHTML=`<img draggable="false" src="${radar(floor)}" alt="${C.maps[map]} radar" style="left:${-cx/cw*100}%;top:${-cy/ch*100}%;width:${1e4/cw}%;height:${1e4/ch}%"><svg viewBox="0 0 ${width} ${height}" aria-hidden="true">${lines}</svg>${marks}`;
- $('#radarHint').innerHTML=chosen?'<b>A</b> <span>Başlangıç</span> <b>B</b> <span>Hedef</span>':selected.length?'Nereden atacağını seç. Numaralar listeyle aynı.':'Bombanın düşeceği yeri haritadan seç.';
+ $('#radarHint').innerHTML=chosen?'<b>A</b> <span>Atış yeri</span> <b>B</b> <span>Hedef</span>':selected.length?'Nereden atacağını seç. Numaralar listeyle aynı.':'Bombanın düşeceği yeri haritadan seç.';
 }
 function render(){
  const maps=C.read().maps,all=maps[map].lineups;

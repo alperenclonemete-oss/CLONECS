@@ -15,7 +15,7 @@
      const time=M.timestamp(row.finished_at);
      side.innerHTML=`<div class="arena-match-title">${matchScene(row.map)}
        <div><strong>${escape(row.map||'Bilinmiyor')}</strong><span><b class="cs-selection-index">#${row.recordNumber}</b> · ${time?new Date(time).toLocaleDateString('tr-TR'):'Tarih yok'}</span></div>
-       <div><strong>${escape(row.rounds??'—')}</strong><span>Round</span></div></div>
+       <div><strong>${escape(row.rounds??'—')}</strong><span>round</span></div></div>
        <dl>${metric('K/D',format(row.kd))}${metric('ADR',format(row.adr))}${metric('HS %',format(row.hs))}
            ${metric('K',row.kills)}${metric('D',row.deaths)}${metric('A',row.assists)}</dl>
        <button type="button" data-open-demo="${row.recordIndex}">Demo analizi</button>`;
@@ -71,7 +71,7 @@
        pop.replaceChildren();
        const title=document.createElement('strong');title.textContent=p.dataset.tip;pop.append(title);
        if(row){
-         const fields=[['K/D',row.kd],['ADR',row.adr],['HS %',row.hs],['K',row.kills],['D',row.deaths],['A',row.assists],['K/R',row.kr],['Round',row.rounds],['Damage',row.damage],['MVP',row.mvps],['HS',row.heads],['Skor',row.score],['Mod',row.mode]];
+         const fields=[['K/D',row.kd],['ADR',row.adr],['HS %',row.hs],['K',row.kills],['D',row.deaths],['A',row.assists],['K/R',row.kr],['Round sayısı',row.rounds],['Damage',row.damage],['MVP',row.mvps],['HS',row.heads],['Skor',row.score],['Mod',row.mode]];
          for(const [name,v] of fields){
            if(root.id==='faceitPerformanceLab'&&['K/D','ADR','HS %','K','D','A','Skor'].includes(name))continue;
            if(v==null||v==='')continue;
@@ -146,7 +146,7 @@
        <meter aria-label="${name}" min="0" max="${count}" value="${n}"></meter></div>`;
    };
    const bars=bar('Headshots',row.headshots,row.kills)+
-     bar('Takas edilen ölümler',m.traded_deaths,m.eligible_deaths)+
+     bar('Trade’lenen ölümler',m.traded_deaths,m.eligible_deaths)+
      bar('Rakibi kör etmeyen flash',m.flashes_without_enemy_blind,m.flashes_thrown);
    return bars?'<section class="cs-ratios">'+bars+'</section>':'';
  }

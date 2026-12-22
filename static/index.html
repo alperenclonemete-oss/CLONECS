@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/static/i18n.css?v=vt21">
 <link rel="manifest" href="/static/manifest.webmanifest?v=vt1"><meta name="theme-color" content="#78a9d9"><link rel="apple-touch-icon" href="/static/vantap-icon-192.png"><link rel="stylesheet" href="/static/esports.css?v=vt1">
 <link rel="stylesheet" href="/static/mobile.css?v=vt1">
-<link rel="stylesheet" href="/static/landing.css?v=vt1">
+<link rel="stylesheet" href="/static/landing.css?v=vt23">
 <link rel="stylesheet" href="/static/workspace.css?v=vt18">
 <link rel="stylesheet" href="/static/landing-sections.css?v=vt21">
   <link rel="stylesheet" href="/static/motion.css?v=vt21">
@@ -90,7 +90,7 @@
               </div>
               <dl class="cl-preview-metrics"><div><dt>Güncel ELO</dt><dd>1.845</dd></div><div><dt>K/D</dt><dd>1,14</dd></div><div><dt>ADR</dt><dd>82,6</dd></div></dl>
               <figure class="cl-preview-trend">
-                <figcaption><span id="vt-trend-name">Hareketli galibiyet oranı</span><output for="vt-trend">74%</output></figcaption>
+                <figcaption><span id="vt-trend-name">Win rate grafiği</span><output for="vt-trend">74%</output></figcaption>
                 <div class="vt-trace" dir="ltr">
                   <svg viewBox="0 0 420 100" preserveAspectRatio="none" aria-hidden="true">
                     <defs><linearGradient id="cl-preview-fill" x2="0" y2="1"><stop stop-color="#91c7ff" stop-opacity=".44"/><stop offset="1" stop-color="#78a9d9" stop-opacity="0"/></linearGradient></defs>
@@ -109,8 +109,8 @@
               <a class="cl-inline-link" href="#feature-lineups">Lineup’lar <span aria-hidden="true">↘</span></a>
             </section>
             <section class="cl-preview-panel" id="preview-training" aria-labelledby="preview-tab-training" hidden>
-              <div class="cl-preview-heading"><h2>Maç önü programı</h2></div>
-              <ol class="cl-preview-exercises"><li><span>01</span><b>İlk mermi</b><small>5 dk</small></li><li><span>02</span><b>İki lineup</b><small>5 dk</small></li><li><span>03</span><b>Maç hedefi</b><small>5 dk</small></li></ol>
+              <div class="cl-preview-heading"><h2>Maç öncesi ısınma</h2></div>
+              <ol class="cl-preview-exercises"><li><span>01</span><b>Only HS DM</b><small>5 dk</small></li><li><span>02</span><b>2 smoke lineup öğren</b><small>5 dk</small></li><li><span>03</span><b>Bir pro roundu izle</b><small>5 dk</small></li></ol>
               <a class="cl-inline-link" href="#feature-training">Antrenman <span aria-hidden="true">↘</span></a>
             </section>
           </div>
@@ -121,7 +121,7 @@
         <h2 id="cl-features-title">Oyuncu araçları</h2>
         <nav class="vf-jump" aria-labelledby="cl-features-title"><a href="#feature-lineups">Nade Lineups</a><a href="#feature-tactics">Taktikler</a><a href="#feature-faceit">FACEIT Analiz</a><a href="#feature-steam">Steam / CS2</a><a href="#feature-training">Antrenman</a><a href="#feature-servers">Sunucular</a><a href="#feature-config">Pro Config</a><a href="#feature-esports">E-spor</a></nav>
         <article class="vf vf-wide" id="feature-lineups" data-film="lineups" tabindex="-1" aria-labelledby="vf-lineups">
-          <div class="vf-head"><h3 id="vf-lineups">Nade Lineups</h3><p>Smoke, flash, molotof ve HE atışları. Nerede duracağını, nereye bakacağını ve bombanın nereye düştüğünü görürsün.</p></div>
+          <div class="vf-head"><h3 id="vf-lineups">Nade Lineups</h3><p>Smoke, flash, molotof ve HE lineup’ları. Nerede duracağını, crosshair’i nereye koyacağını ve bombanın nereye düştüğünü görürsün.</p></div>
           <div class="vf-screen">
             <img alt="" width="1280" height="720" loading="lazy" decoding="async"><video muted loop playsinline preload="none" aria-labelledby="vf-lineups"></video>
             <button type="button" class="vf-toggle" aria-label="Videoyu oynat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zm6.4 0H17v14h-3.6z"/></svg></button>
@@ -129,22 +129,22 @@
           <ol class="vf-steps">
             <li><button type="button" aria-current="step"><i aria-hidden="true"></i><span>On haritadan birini aç.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Bombanın düşeceği yere bas, nereden atıldığını gör.</span></button></li>
-            <li><button type="button"><i aria-hidden="true"></i><span>Videosu olan atışları oyunun içinden izle.</span></button></li>
-            <li><button type="button"><i aria-hidden="true"></i><span>Listeyi bir pro takımın attıklarına daralt.</span></button></li>
+            <li><button type="button"><i aria-hidden="true"></i><span>Videosu olan lineup’ları oyunun içinden izle.</span></button></li>
+            <li><button type="button"><i aria-hidden="true"></i><span>Bir pro takım seç, yalnızca onların attığı lineup’ları gör.</span></button></li>
           </ol>
           <p class="vf-note">Fotoğraflar: LineupX</p>
         </article>
         <article class="vf vf-side vf-flip" id="feature-tactics" data-film="tactics" tabindex="-1" aria-labelledby="vf-tactics">
-          <div class="vf-head"><h3 id="vf-tactics">Taktikler</h3><p>Turnuva maçlarından gerçek raundlar. Beş oyuncunun yolu ve attığı bombalar haritada oynar.</p></div>
+          <div class="vf-head"><h3 id="vf-tactics">Taktikler</h3><p>Turnuva maçlarından gerçek roundlar. Beş oyuncunun yolu ve attığı bombalar haritada oynar.</p></div>
           <div class="vf-screen">
             <img alt="" width="1280" height="720" loading="lazy" decoding="async"><video muted loop playsinline preload="none" aria-labelledby="vf-tactics"></video>
             <button type="button" class="vf-toggle" aria-label="Videoyu oynat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zm6.4 0H17v14h-3.6z"/></svg></button>
           </div>
           <ol class="vf-steps">
-            <li><button type="button" aria-current="step"><i aria-hidden="true"></i><span>Taktiği seç, raundu istersen iki kat hızda izle.</span></button></li>
-            <li><button type="button"><i aria-hidden="true"></i><span>Bir oyuncuya bas, raunt boyunca gittiği yolu gör.</span></button></li>
+            <li><button type="button" aria-current="step"><i aria-hidden="true"></i><span>Taktiği seç, roundu istersen 2x hızda izle.</span></button></li>
+            <li><button type="button"><i aria-hidden="true"></i><span>Bir oyuncuya bas, round boyunca gittiği yolu gör.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Bir bombaya bas, animasyon atıldığı ana gitsin.</span></button></li>
-            <li><button type="button"><i aria-hidden="true"></i><span>Aynı atışın videosunu aç ve öğren.</span></button></li>
+            <li><button type="button"><i aria-hidden="true"></i><span>Aynı lineup’ın videosunu aç ve öğren.</span></button></li>
           </ol>
         </article>
         <article class="vf vf-wide" id="feature-faceit" data-film="faceit" tabindex="-1" aria-labelledby="vf-faceit">
@@ -156,7 +156,7 @@
           <ol class="vf-steps">
             <li><button type="button" aria-current="step"><i aria-hidden="true"></i><span>Elo’n, galibiyet oranın ve ortalamaların en üstte.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Grafikte maç maç gez, her maçın değerini oku.</span></button></li>
-            <li><button type="button"><i aria-hidden="true"></i><span>Grafiği K/D, ADR veya kafa vuruşuna çevir.</span></button></li>
+            <li><button type="button"><i aria-hidden="true"></i><span>Grafiği K/D, ADR veya HS oranına çevir.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Hangi haritada kazandığını karşılaştır.</span></button></li>
           </ol>
           <p class="vf-note">Örnek veriler</p>
@@ -171,7 +171,7 @@
             <li><button type="button" aria-current="step"><i aria-hidden="true"></i><span>CS2’de geçirdiğin süreyi gör.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Maçlarının nasıl gittiğini grafikten takip et.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Bir maçı aç, o maçın ayrıntısını gör.</span></button></li>
-            <li><button type="button"><i aria-hidden="true"></i><span>Takas edilmeyen ölümlerini ve kimseyi kör etmeyen flash’larını bul.</span></button></li>
+            <li><button type="button"><i aria-hidden="true"></i><span>Trade’lenmeyen ölümlerini ve kimseyi kör etmeyen flash’larını bul.</span></button></li>
           </ol>
           <p class="vf-note">Örnek veriler</p>
         </article>
@@ -185,7 +185,7 @@
             <li><button type="button" aria-current="step"><i aria-hidden="true"></i><span>Aynı maçlardaki oyunculara göre en geride olduğun konu en üstte durur.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Bir konuya bas, bugünün planı ona göre değişsin.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Süreyi başlat, sonucunu yaz, geçen seferle karşılaştır.</span></button></li>
-            <li><button type="button"><i aria-hidden="true"></i><span>Haritana uygun üç atış öğren, tutturduğunu işaretle.</span></button></li>
+            <li><button type="button"><i aria-hidden="true"></i><span>Haritan için üç lineup öğren, tutturduğunu işaretle.</span></button></li>
           </ol>
           <p class="vf-note">Örnek veriler</p>
         </article>
@@ -211,12 +211,12 @@
           <ol class="vf-steps">
             <li><button type="button" aria-current="step"><i aria-hidden="true"></i><span>Önce takımı, sonra oyuncuyu seç.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Crosshair’i farklı haritalarda ve yakından dene.</span></button></li>
-            <li><button type="button"><i aria-hidden="true"></i><span>DPI, hassasiyet ve kullandığı mouse aynı yerde.</span></button></li>
+            <li><button type="button"><i aria-hidden="true"></i><span>DPI, sens ve kullandığı mouse aynı yerde.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Crosshair kodunu kopyala, varsa CFG dosyasını indir.</span></button></li>
           </ol>
         </article>
         <article class="vf vf-side" id="feature-esports" data-film="esports" tabindex="-1" aria-labelledby="vf-esports">
-          <div class="vf-head"><h3 id="vf-esports">E-spor</h3><p>CS2 turnuvalarının maç takvimi, sonuçları ve eşleşme ağaçları.</p></div>
+          <div class="vf-head"><h3 id="vf-esports">E-spor</h3><p>CS2 turnuvalarının maç takvimi, sonuçları ve bracket’leri.</p></div>
           <div class="vf-screen">
             <img alt="" width="1280" height="720" loading="lazy" decoding="async"><video muted loop playsinline preload="none" aria-labelledby="vf-esports"></video>
             <button type="button" class="vf-toggle" aria-label="Videoyu oynat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zm6.4 0H17v14h-3.6z"/></svg></button>
@@ -225,7 +225,7 @@
             <li><button type="button" aria-current="step"><i aria-hidden="true"></i><span>Yaklaşan maçları kendi saatine göre gör.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Takip ettiğin takımı favorine ekle.</span></button></li>
             <li><button type="button"><i aria-hidden="true"></i><span>Sonuçlara bak, maçı izleyeceksen skorları gizle.</span></button></li>
-            <li><button type="button"><i aria-hidden="true"></i><span>Turnuvayı aç, eşleşme ağacını takip et.</span></button></li>
+            <li><button type="button"><i aria-hidden="true"></i><span>Turnuvayı aç, bracket’i takip et.</span></button></li>
           </ol>
         </article>
       </section>
@@ -234,7 +234,7 @@
           <div class="lineup-sticky" id="lineupPinned">
             <div class="lineup-scene" id="lineupScene">
               <div class="vt-mirage" aria-hidden="true"></div>
-              <div class="cl-reel-controls" hidden><div class="vt-stage"><span id="lineupStageLabel"></span><small>Temsili atış · Kaydırarak izle</small></div><button type="button" id="skipThrow">Animasyonu atla</button><button type="button" id="playThrow" hidden>Tekrar oynat</button></div>
+              <div class="cl-reel-controls" hidden><div class="vt-stage"><span id="lineupStageLabel"></span><small>Temsili smoke · Kaydırarak izle</small></div><button type="button" id="skipThrow">Animasyonu atla</button><button type="button" id="playThrow" hidden>Tekrar oynat</button></div>
               <svg class="trajectory" viewBox="0 0 1600 900" preserveAspectRatio="none" shape-rendering="geometricPrecision" aria-hidden="true"><path id="smoke-trajectory" d="M 120 756 C 420 240 980 184 1580 306 C 1380 310 1110 440 920 630 C 875 676 850 690 840 704" shape-rendering="geometricPrecision" vector-effect="non-scaling-stroke"/></svg>
               <div class="lineup-copy" id="lineupCopy" aria-hidden="true">Smoke <span>/</span> Lineup</div>
               <div class="lineup-hand" aria-hidden="true"><img data-art="/static/lineup/hand.png" alt="" width="1536" height="1024" draggable="false" loading="lazy" decoding="async"></div>
@@ -242,7 +242,7 @@
               <canvas class="smoke-cloud" id="smokeCanvas" aria-hidden="true"></canvas>
               <section class="lineup-result" id="lineupGuidePanel" aria-label="Nade Lineups">
                 <div class="guide-panel-top"><p class="cl-kicker">Smoke</p><h2>Lineup’lar</h2></div>
-                <p class="guide-instructions">Haritanı ve bombanı seç. Nerede duracağını ve nereye bakacağını gör.</p>
+                <p class="guide-instructions">Haritanı ve bombanı seç. Nerede duracağını ve crosshair’i nereye koyacağını gör.</p>
                 <div class="guide-panel-foot"><a class="cl-inline-link" href="#feature-lineups">Videoyu izle</a></div>
               </section>
               <div class="scene-scroll-progress"><span id="lineupProgress"></span></div>
@@ -255,7 +255,7 @@
         <ol>
           <li><h3>Hesap oluştur</h3><p>Steam ile gir veya kullanıcı adı ve şifre seç.</p></li>
           <li><h3>Profilini bağla</h3><p>Analiz için FACEIT adını gir ya da Steam hesabını bağla.</p></li>
-          <li><h3>Bir hedef seç</h3><p>Haritanı seç, süreyi başlat ve çalışmanı kaydet.</p></li>
+          <li><h3>Antrenmana başla</h3><p>Haritanı seç, bugünün planını aç ve süreyi başlat.</p></li>
         </ol>
       </section>
 
@@ -280,7 +280,7 @@
           <details><summary>FACEIT ve Steam hesaplarımı birlikte bağlamalı mıyım?</summary><p>Hayır. Yalnızca istatistiklerini görmek istediğin platformu Profilim’den bağla. İki platformun verileri kendi sekmelerinde gösterilir.</p></details>
           <details><summary>Geçmişteki tüm CS2 maçlarım gelir mi?</summary><p>Steam Web API tüm maç arşivini sağlamaz. Otomatik takip, verdiğin başlangıç maçından itibaren erişilebilen demoları işler. Demo erişimi ve işlem durumu kapsamı etkiler.</p></details>
           <details><summary>FACEIT ELO geçmişimi görebilir miyim?</summary><p>Güncel ELO puanın ve son maçlardan hesaplanan galibiyet grafiği gösterilir. Tarihsel ELO değerleri bu veriden çıkarılmaz.</p></details>
-          <details><summary>Lineupları nasıl çalışırım?</summary><p>Harita ve tarafı seç. Radar üzerinde başlangıç ve hedefi bul. Varsa fotoğrafı veya videoyu aç, atışı güncel oyun sürümünde dene.</p></details>
+          <details><summary>Lineup’ları nasıl çalışırım?</summary><p>Haritayı ve tarafı seç. Radarda bombanın düşeceği yere bas, nereden atıldığını gör. Varsa videosunu veya fotoğrafını aç, sonra lineup’ı boş haritada dene.</p></details>
           <details><summary>Kaydettiklerim başka cihazda görünür mü?</summary><p>Favori Pro CFG’ler hesabına bağlıdır. Lineup ve sunucu favorileri, antrenman notları ve taktik çizimleri kullandığın tarayıcıda saklanır.</p></details>
           <details><summary>Steam parolamı Vantap GG’ye girmem gerekiyor mu?</summary><p>Hayır. Steam girişi Steam’in kendi sayfasında gerçekleşir. Otomatik maç takibi için gereken kodlar Steam parolandan ayrıdır.</p></details>
           <details><summary>Vantap GG’yi telefonda kullanabilir miyim?</summary><p>Ana sayfa ve oyuncu alanı mobil tarayıcıda açılır. Desteklenen tarayıcılarda Ayarlar’dan ana ekrana ekleyebilirsin. Analiz ve güncel veriler internet bağlantısı gerektirir.</p></details>
@@ -416,7 +416,7 @@
       </div>
     </section>  </main>
   <div class="auth-modal" id="authModal" hidden><button class="auth-modal-backdrop" type="button" data-auth-close aria-label="Kapat"></button><section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authDialogTitle"><button class="auth-close" type="button" data-auth-close aria-label="Kapat">×</button><a class="modal-logo" href="#" aria-label="Vantap GG"><img src="/static/vantap.svg" alt="Vantap GG"></a><h2 id="authDialogTitle">Oyuna devam et.</h2><p class="modal-intro">FACEIT profilini bağla, kendi analiz alanını aç.</p><div class="auth-modal-tabs" role="tablist" aria-label="Giriş veya kayıt"><button id="authLoginTab" class="auth-modal-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="loginPanel" data-auth-mode="login">Giriş Yap</button><button id="authRegisterTab" class="auth-modal-tab" type="button" role="tab" aria-selected="false" aria-controls="registerPanel" data-auth-mode="register">Kayıt Ol</button></div><a href="/api/auth/steam" class="steam-login-btn"><svg class="steam-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.03 4.524 4.524s-2.03 4.524-4.524 4.524h-.105l-4.076 2.911c-.002.046-.006.09-.006.136 0 1.838-1.49 3.328-3.328 3.328-1.575 0-2.903-1.096-3.242-2.574L.272 15.151C1.564 20.26 6.162 24 11.979 24c6.627 0 12-5.373 12-12s-5.373-12-12-12z"/></svg><span>Steam ile Giriş Yap</span></a><div class="auth-or-divider"><span>veya kullanıcı adıyla devam et</span></div><div id="authLoggedOut"><div id="loginPanel" role="tabpanel" aria-labelledby="authLoginTab"><form id="loginForm" class="auth-form"><label for="loginUsername">Kullanıcı adı</label><input id="loginUsername" name="username" placeholder="Kullanıcı adın" minlength="3" maxlength="32" autocomplete="username" required><label for="loginPassword">Parola</label><input id="loginPassword" name="password" type="password" placeholder="Parolan" minlength="8" maxlength="128" autocomplete="current-password" required><button class="button-cta auth-submit" type="submit">Giriş Yap ↗</button></form></div><div id="registerPanel" role="tabpanel" aria-labelledby="authRegisterTab" hidden><form id="registerForm" class="auth-form"><label for="registerUsername">Kullanıcı adı</label><input id="registerUsername" name="username" placeholder="3–32 karakter" minlength="3" maxlength="32" autocomplete="username" required><label for="registerPassword">Parola</label><input id="registerPassword" name="password" type="password" placeholder="En az 8 karakter" minlength="8" maxlength="128" autocomplete="new-password" required><button class="button-cta auth-submit" type="submit">Hesap oluştur ↗</button></form><p class="auth-legal">Hesabınla kendi FACEIT profilini ve kaydettiğin tercihlerini görürsün.</p></div></div><div id="authMessage" class="account-message" role="status" aria-live="polite"></div><div class="modal-security">Güvenli oturum · parola sunucu tarafında korunur</div></section></div>
-  <footer class="app-footer">Vantap GG kişisel analiz aracıdır; FACEIT ile bağlantılı resmî bir ürün değildir. Öneriler istatistik temelli başlangıç noktalarıdır. Maç demosu incelenmeden kesin nişan, pozisyon veya karar hatası iddia edilmez. API anahtarı yalnızca sunucu tarafında tutulmalıdır.</footer>
+  <footer class="app-footer">Vantap GG kişisel analiz aracıdır; FACEIT ile bağlantılı resmî bir ürün değildir. Öneriler istatistik temelli başlangıç noktalarıdır. Demoyu izlemeden aim, pozisyon veya karar hatan hakkında kesin bir şey söylemez. API anahtarı yalnızca sunucu tarafında tutulmalıdır.</footer>
 </div>
 
 <script src="/static/vantap.js?v=vt4" defer></script>
@@ -426,19 +426,19 @@
 <script src="/static/vendor/lenis-1.3.32/lenis.min.js" defer></script>
 <script src="/static/lineup-catalog.js?v=vt16" defer></script>
 
-<script src="/static/server-places.js?v=vt20" defer></script><script src="/static/practice-servers.js?v=vt20" defer></script>
-<script src="/static/app.js?v=vt18" defer></script>
+<script src="/static/server-places.js?v=vt20" defer></script><script src="/static/practice-servers.js?v=vt23" defer></script>
+<script src="/static/app.js?v=vt23" defer></script>
   <script src="/static/tour.js?v=vt21" defer></script>
   <script src="/static/landing-motion.js?v=vt4" defer></script>
 <script src="/static/ui-motion.js?v=vt1" defer></script>
-<script src="/static/performance-model.js?v=vt6" defer></script><script src="/static/performance-lab.js?v=vt6" defer></script><script src="/static/tracking-ui.js?v=vt6" defer></script>
-<script src="/static/nade-notes.js?v=vt7b" defer></script>
-<script src="/static/nade-lineups.js?v=vt15" defer></script>
+<script src="/static/performance-model.js?v=vt6" defer></script><script src="/static/performance-lab.js?v=vt23" defer></script><script src="/static/tracking-ui.js?v=vt23" defer></script>
+<script src="/static/nade-notes.js?v=vt23" defer></script>
+<script src="/static/nade-lineups.js?v=vt23" defer></script>
 <script src="/static/server-browser.js?v=vt20" defer></script>
-<script src="/static/training.js?v=vt20" defer></script><script src="/static/tactics.js?v=vt18" defer></script>
+<script src="/static/training.js?v=vt23" defer></script><script src="/static/tactics.js?v=vt23" defer></script>
 <script src="/static/settings-ui.js?v=vt1" defer></script>
-<script src="/static/i18n-extra.js?v=vt22" defer></script>
+<script src="/static/i18n-extra.js?v=vt23" defer></script>
 <script src="/static/i18n.js?v=vt21" defer></script>
 <script src="/static/admin-link.js?v=vt1" defer></script>
-<script src="/static/esports.js?v=vt1" defer></script><script src="/static/tactical-board.js?v=vt17" defer></script><script src="/static/pwa.js?v=vt1" defer></script><script src="/static/mobile.js?v=vt1" defer></script></body>
+<script src="/static/esports.js?v=vt23" defer></script><script src="/static/tactical-board.js?v=vt17" defer></script><script src="/static/pwa.js?v=vt1" defer></script><script src="/static/mobile.js?v=vt1" defer></script></body>
 </html>

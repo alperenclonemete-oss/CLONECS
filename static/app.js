@@ -219,7 +219,7 @@ async function loadProfile(nickname){
       try{
         const report=await api('/api/coach-report',{method:'POST',body:JSON.stringify({stats:statsResult.value,matches:recentMatches,recent_stats:recentStats})});
         if(request!==faceitRequest)return;
-        $('coach').innerHTML=`${report.recommendations.map(r=>`<div class="recommendation"><span class="tag">${esc(r.priority)}</span><h3>${esc(r.title)}</h3><p>${esc(r.body)}</p></div>`).join('')}<p class="notice" style="margin-top:12px">${esc(report.confidence_note)}</p>`;
+        $('coach').innerHTML=`${report.recommendations.map(r=>`<div class="recommendation"><h3>${esc(r.title)}</h3>${r.stat?`<p data-no-translate><strong>${esc(r.stat)}</strong></p>`:''}${r.body?`<p>${esc(r.body)}</p>`:''}</div>`).join('')}<p class="notice" style="margin-top:12px">${esc(report.confidence_note)}</p>`;
       }catch(error){
         if(request!==faceitRequest)return;
         $('coach').textContent='Koçluk önerileri şu anda alınamadı. Maç ve istatistik verilerini inceleyebilirsin.';
@@ -227,13 +227,13 @@ async function loadProfile(nickname){
     } else { $('coach').innerHTML=`<div class="error">İstatistikler alınamadı: ${esc(statsResult.reason.message)}. Maç geçmişi yine de görüntülenebilir.</div>`; }
     const signal=PerformanceModel.practice(PerformanceModel.faceit(entries));
     if(signal){
-      const detail={adr:'DM’de 20 kez durup kısa seri at. İlk mermi isabetini not et.',hs:'Kafa hizasını koruyarak 30 tekli atış dene. Vuruşları say.',kd:'Son iki ölümünü izle. Temasta takas alabilecek bir takım arkadaşın var mıydı?'}[signal.key];
+      const detail={adr:'20 kez counter-strafe yapıp 3–5 mermilik burst at. İlk merminin kaç kez tuttuğunu yaz.',hs:'Only HS DM’e gir, crosshair’i kafa hizasında tut. 30 tap at, kaçının headshot olduğunu say.',kd:'Son iki ölümünü demoda izle. Seni trade’leyebilecek bir takım arkadaşın var mıydı?'}[signal.key];
       $('coach').insertAdjacentHTML('afterbegin','<div class="recommendation"><h3>'+({adr:'ADR',hs:'HS %',kd:'K/D'})[signal.key]+' · '+signal.previous.toFixed(2)+' → '+signal.recent.toFixed(2)+'</h3><p>Önceki 5 kayıt → son 5 kayıt</p><p>'+detail+'</p><button type="button" class="secondary" id="coachStart">Öneriyi başlat</button></div>');
       $('coachStart').onclick=async()=>{await selectMainTab('training');window.dispatchEvent(new CustomEvent('clone:training:topic',{detail:signal.key==='kd'?'survive':signal.key}))};
     }
     if(statsResult.status==='fulfilled'){
       const lifetime=statsResult.value.lifetime||{};
-      const captions={'Matches':'Maç','Wins':'Galibiyet','Win Rate %':'Kazanma oranı','Average K/D Ratio':'K/D · maç ortalaması','Average Headshots %':'HS % · maç ortalaması','K/D Ratio':'K/D','Headshots %':'HS %','Longest Win Streak':'En uzun galibiyet serisi','Current Win Streak':'Güncel galibiyet serisi','Average Damage per Round':'ADR','Total Kills':'Öldürme','Total Deaths':'Ölüm','Total Assists':'Asist','Recent Results':'Son maçlar'};
+      const captions={'Matches':'Maç','Wins':'Galibiyet','Win Rate %':'Kazanma oranı','Average K/D Ratio':'K/D · maç ortalaması','Average Headshots %':'HS % · maç ortalaması','K/D Ratio':'K/D','Headshots %':'HS %','Longest Win Streak':'En uzun galibiyet serisi','Current Win Streak':'Güncel galibiyet serisi','Average Damage per Round':'ADR','Total Kills':'Kills','Total Deaths':'Deaths','Total Assists':'Assists','Recent Results':'Son maçlar'};
       const fields=Object.entries(lifetime).filter(([,v])=>v!=null&&v!==''&&(!Array.isArray(v)||v.length)).sort(([k],[j])=>Number(j in captions)-Number(k in captions)).map(([k,v])=>{
         const value=Array.isArray(v)?v.map(x=>k==='Recent Results'?({'1':'W','0':'L'}[x]||'—'):x).join(' · '):v;
         return '<div><span>'+esc(captions[k]||k)+'</span><strong>'+esc(value)+(k.includes('%')&&!String(value).includes('%')?'%':'')+'</strong></div>';
@@ -480,7 +480,7 @@ function renderConfigPlayer(name,team,displayTeam=team){
   }
   const commands=(Array.isArray(p.cfg_commands)?p.cfg_commands:[]).filter(Boolean);
   const hz=n=>n?n+' Hz':'';
-  const aim=pcStats('Mouse',[['DPI',p.dpi],['Oyun içi hassasiyet',p.sensitivity],['eDPI',p.edpi],['Zoom hassasiyeti',p.zoom_sensitivity],['Polling rate',hz(p.hz)],['Mouse',p.mouse],['Mousepad',p.mousepad]]);
+  const aim=pcStats('Mouse',[['DPI',p.dpi],['Oyun içi sens',p.sensitivity],['eDPI',p.edpi],['Zoom sens',p.zoom_sensitivity],['Polling rate',hz(p.hz)],['Mouse',p.mouse],['Mousepad',p.mousepad]]);
   const screen=pcStats('Görüntü',[['Çözünürlük',p.resolution],['En-boy / ölçek',p.aspect_ratio],['Yenileme hızı',hz(p.refresh_rate)],['Ölçekleme',p.scaling_mode],['Parlaklık',p.brightness]]);
   const model=pcStats('Viewmodel',[['FOV',p.viewmodel_fov],['X konumu',p.viewmodel_offset_x],['Y konumu',p.viewmodel_offset_y],['Z konumu',p.viewmodel_offset_z],['Preset',p.viewmodel_presetpos]]);
   $('configProfile').innerHTML=`<article class="pc-detail">
@@ -749,7 +749,7 @@ function renderSteamProfile(data){
   const photo=/^https:\/\//i.test(profile.avatar_url||'')?'<img src="'+esc(profile.avatar_url)+'" alt="" data-img-error="hide">':'';
   const link=/^https:\/\/steamcommunity\.com\//i.test(profile.profile_url||'')?'<a href="'+esc(profile.profile_url)+'" target="_blank" rel="noopener noreferrer">Steam profilini aç ↗</a>':'';
   const stats=cs2.stats||[];
-  const labels={total_kills:'Kills',total_deaths:'Deaths',total_rounds_played:'Round',total_kills_headshot:'Headshots',total_damage_done:'Damage',total_mvps:'MVP'};
+  const labels={total_kills:'Kills',total_deaths:'Deaths',total_rounds_played:'Round sayısı',total_kills_headshot:'Headshots',total_damage_done:'Damage',total_mvps:'MVP'};
   const values=Object.fromEntries(stats.map(item=>[item.name,item.value]));
   const primary=Object.keys(labels).filter(k=>PerformanceModel.num(values[k])!=null).map(k=>steamMetric(labels[k],fmt.format(values[k]))).join('');
   const rows=stats.map(item=>`<div><span>${esc(String(item.name).replaceAll('_',' '))}</span><b>${esc(typeof item.value==='number'?fmt.format(item.value):item.value)}</b></div>`).join('');

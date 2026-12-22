@@ -91,7 +91,7 @@
     return rosters.length?`<div class="esports-grid">${rosters.map(t=>`<article class="esports-card"><div class="esports-opponent">${image(t)}<h3>${E(t.name||t.team?.name||'Takım')}</h3></div><ul>${list(t.players).map(p=>`<li>${E(p.name)} <small>${E(p.role||'')}</small></li>`).join('')||'<li>Kadro henüz sağlanmadı.</li>'}</ul></article>`).join('')}</div>`:'<p>Kadro verisi henüz sağlanmadı.</p>';
   }
   function bracketView(rows) {
-    rows=list(rows);if(!rows.length)return '<p>Bu turnuvanın eşleşme ağacı henüz yayımlanmadı.</p>';
+    rows=list(rows);if(!rows.length)return '<p>Bu turnuvanın bracket’i henüz yayımlanmadı.</p>';
     const byId=new Map(rows.map(m=>[m.id,m])),memo=new Map();
     const depth=(m,seen=new Set())=>{if(memo.has(m.id))return memo.get(m.id);if(seen.has(m.id))return 0;const next=new Set(seen).add(m.id),parents=list(m.previous_matches).filter(p=>byId.has(p.match_id));const n=parents.length?Math.min(12,1+Math.max(...parents.map(p=>depth(byId.get(p.match_id),next)))):0;memo.set(m.id,n);return n};
     const groups=new Map();rows.forEach(m=>{const n=depth(m);if(!groups.has(n))groups.set(n,[]);groups.get(n).push(m)});
@@ -104,7 +104,7 @@
       return;
     }
     const turn=++token;detail={kind,id:itemId,section};$('[data-pages]').hidden=true;$('[data-search]').disabled=true;$('[data-status]').textContent='Ayrıntılar yükleniyor…';
-    const opts=kind==='match'?[['details','Genel bakış'],['games','Harita sonuçları'],['stats','Oyuncu ratingleri']]:[['brackets','Eşleşme ağacı'],['rosters','Turnuva kadroları'],['matches','Maçlar']];
+    const opts=kind==='match'?[['details','Genel bakış'],['games','Harita sonuçları'],['stats','Oyuncu ratingleri']]:[['brackets','Bracket'],['rosters','Turnuva kadroları'],['matches','Maçlar']];
     $('[data-content]').innerHTML=`<button data-back class="secondary">← Listeye dön</button><h2>${kind==='match'?'Maç':'Turnuva'} #${itemId}</h2><nav class="esports-nav" aria-label="Ayrıntı bölümleri">${opts.map(([s,n])=>`<button data-section="${s}" aria-pressed="${s===section}">${n}</button>`).join('')}</nav><div data-detail></div>`;
     try {const p=await get(`${kind}/${itemId}/${section}`);if(turn!==token)return;notice(p);let html='';
       if(p.status!=='ok'&&!p.stale)html=`<div class="esports-empty"><p>${E(p.message)}</p></div>`;

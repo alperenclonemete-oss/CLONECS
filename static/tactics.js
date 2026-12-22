@@ -10,7 +10,7 @@ host.innerHTML=`
   <header class="ng-heading">
    <div class="ng-mapbox"><h1><button class="tc-map" aria-expanded="false" aria-controls="tacticMaps"></button></h1><div id="tacticMaps" class="ng-maps" role="group" aria-label="Harita" hidden></div></div>
    <div class="tc-sides" role="group" aria-label="Oynadığın taraf"></div>
-   <p class="tc-lead">Turnuva maçlarından gerçek rauntlar. Oyuncuların yerleri ve bombaların yolu maç kaydından alındı.</p>
+   <p class="tc-lead">Turnuva maçlarından gerçek roundlar. Oyuncuların yerleri ve bombaların yolu demodan alındı.</p>
   </header>
   <div class="tc-grid">
    <section class="tc-panel tc-play" aria-label="2D animasyon">
@@ -170,12 +170,12 @@ function renderList(){
  $('.tc-list').innerHTML=rows.map(t=>`<button data-tactic="${esc(t.id)}" aria-pressed="${t.id===active}">${sideTag(t.side)}<span data-no-translate><strong>${esc(t.title)}</strong><small>${esc(t.team)} – ${esc(t.against)}</small></span></button>`).join('');
 }
 function renderDetail(){
- $('.tc-title').innerHTML=`<h2 data-no-translate>${esc(data.title)}</h2><p>${sideTag(data.side)}<span data-no-translate><b>${esc(data.team)}</b> – ${esc(data.against)}</span><span data-no-translate>${esc(data.event)}</span><span><span>Raunt</span> <span data-no-translate>${data.round}</span></span></p>`;
+ $('.tc-title').innerHTML=`<h2 data-no-translate>${esc(data.title)}</h2><p>${sideTag(data.side)}<span data-no-translate><b>${esc(data.team)}</b> – ${esc(data.against)}</span><span data-no-translate>${esc(data.event)}</span><span><span>Round</span> <span data-no-translate>${data.round}</span></span></p>`;
  const five=data.players.slice(0,5),throws=data.nades.map((n,i)=>({n,i})).filter(({n})=>n.by<5&&n.path[0][0]>=data.from-.01).sort((a,b)=>a.n.path[0][0]-b.n.path[0][0]);
  $('.tc-detail').innerHTML=`<section class="tc-panel"><h2>Oyuncular</h2><p>Birini seç, bütün yolu haritada görünsün.</p><div class="tc-players">${five.map((p,i)=>p.route.length?`
    <button data-focus="${i}" aria-pressed="${focus===i}"><b data-side="${p.side}">${i+1}</b><span data-no-translate><strong>${esc(p.name)}</strong><small>${p.route.map(esc).join(' → ')}</small></span></button>`:'').join('')}</div></section>
   <section class="tc-panel"><h2>Bombalar</h2><p>Bir bombaya bas, animasyon atıldığı ana gitsin.</p><ol class="tc-nades">${throws.map(({n,i})=>`
-   <li data-row="${i}" data-kind="${n.type}"><button data-nade="${i}"><time data-no-translate>${clockText(n.path[0][0])}</time><span class="ng-icon">${C.icon(n.type)}</span><span data-no-translate><strong>${esc([n.from,n.to].filter(Boolean).join(' → '))}</strong><small>${kinds[n.type]} · ${esc(data.players[n.by].name)}</small></span></button>${n.lineup?`<button class="tc-learn" data-lineup="${esc(n.lineup)}">${n.clip?'Videosunu aç':'Atışı öğren'}</button>`:''}</li>`).join('')}</ol></section>`;
+   <li data-row="${i}" data-kind="${n.type}"><button data-nade="${i}"><time data-no-translate>${clockText(n.path[0][0])}</time><span class="ng-icon">${C.icon(n.type)}</span><span data-no-translate><strong>${esc([n.from,n.to].filter(Boolean).join(' → '))}</strong><small>${kinds[n.type]} · ${esc(data.players[n.by].name)}</small></span></button>${n.lineup?`<button class="tc-learn" data-lineup="${esc(n.lineup)}">${n.clip?'Videosunu aç':'Lineup’ı öğren'}</button>`:''}</li>`).join('')}</ol></section>`;
 }
 function empty(title,text,retry){
  stop();data=null;parts=null;active='';
@@ -198,7 +198,7 @@ function showMap(id,start){
  ticket++;map=id;renderHeading();
  const rows=visible();
  window.dispatchEvent(new CustomEvent('clone:tactic-selected',{detail:{map}}));
- if(!rows.length){empty('Bu haritada henüz taktik yok','Bu haritadan incelenmiş bir maç kaydımız yok. Üstten başka bir harita seç.');return}
+ if(!rows.length){empty('Bu haritada henüz taktik yok','Bu haritadan incelediğimiz bir demo yok. Üstten başka bir harita seç.');return}
  return open(rows.some(t=>t.id===active)?active:rows[0].id,start);
 }
 function load(){

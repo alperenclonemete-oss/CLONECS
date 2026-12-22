@@ -890,16 +890,21 @@ async def coach_report(payload: dict[str, Any]):
     matches = payload.get("matches") or []
     known_matches = [match for match in matches if match.get("won") is not None]
     recent_wins = sum(match.get("won") is True for match in known_matches)
+    def note(title: str, stat: str, body: str) -> None:
+        report.append({"title": title, "stat": stat, "body": body})
+
+    # The page translates titles and bodies, so numbers stay out of them.
     if known_matches:
         recent_rate = recent_wins / len(known_matches) * 100
-        if len(known_matches) >= 5 and recent_rate < 45:
-            report.append({"priority": "Orta", "title": "Yakın dönem sonuçlarını gözden geçir", "body": f"FACEIT geçmişinde sonucu bilinen {len(known_matches)} maçın {recent_wins} tanesini kazandın (%{recent_rate:.0f}). Bu sonuç tek başına kişisel hatayı göstermez. İki yakın mağlubiyette round kararlarını ve takım skorunu incele."})
-        elif len(known_matches) >= 5 and recent_rate >= 55:
-            report.append({"priority": "Bilgi", "title": "İşe yarayan koşulları koru", "body": f"Sonucu bilinen {len(known_matches)} maçta {recent_wins} galibiyet var (%{recent_rate:.0f}). Yakın mağlubiyetleri inceleyip tekrar edilebilir iyi alışkanlıkları belirle."})
-        elif len(known_matches) < 5:
-            report.append({"priority": "Bilgi", "title": "Sonuç verisi henüz sınırlı", "body": f"Yalnızca {len(known_matches)} maçın sonucu alınabildi. Güvenilir yakın dönem eğilimi çıkarmak için bu örneklem küçük; daha fazla maç verisi bekle."})
+        stat = f"{recent_wins} / {len(known_matches)}"
+        if len(known_matches) < 5:
+            note("Daha fazla maç gerekli", stat, "Formun hakkında bir şey söylemek için sonucu belli en az 5 maç gerekiyor.")
+        elif recent_rate < 45:
+            note("Son maçların kötü gidiyor", stat, "Son iki mağlubiyetinin demosunu aç. Roundları nerede kaybetmişsin, bak: entry mi, retake mi, eco mu?")
+        elif recent_rate >= 55:
+            note("Formun iyi", stat, "En iyi oynadığın haritaya bak, veto’da onu bırak.")
         else:
-            report.append({"priority": "Bilgi", "title": "Yakın dönem performansını takip et", "body": f"Sonucu bilinen {len(known_matches)} maçta galibiyet oranı %{recent_rate:.0f}. Bu sınırlı dönem için dengeli bir sonuç; aynı örneklemi büyütüp tekrar kontrol et."})
+            note("Dengeli gidiyorsun", stat, "Kazandığın kadar kaybediyorsun. Antrenman sayfasından bir konu seç, bu hafta ona çalış.")
 
     map_records: dict[str, list[bool]] = {}
     for match in known_matches:
@@ -908,8 +913,7 @@ async def coach_report(payload: dict[str, Any]):
             map_records.setdefault(str(map_name), []).append(match["won"] is True)
     for map_name, outcomes in map_records.items():
         if len(outcomes) >= 3:
-            rate = sum(outcomes) / len(outcomes) * 100
-            report.append({"priority": "Bilgi", "title": f"Harita verisi: {map_name}", "body": f"FACEIT yanıtında bu haritada {len(outcomes)} sonuç ve %{rate:.0f} galibiyet oranı var. Bu en az üç maçlık küçük bir örneklemdir."})
+            note(map_name, f"{sum(outcomes)} / {len(outcomes)}", "Az maç var, kesin konuşmak için erken." if len(outcomes) < 10 else "")
 
     win_rate = numeric(lifetime, "Win Rate %", "Win Rate", "win_rate")
     recent_stats = payload.get("recent_stats") or {}
@@ -926,29 +930,28 @@ async def coach_report(payload: dict[str, Any]):
 
     if win_rate is not None:
         if win_rate < 48:
-            report.append({"priority": "Orta", "title": "Maç sonuçlarını bağlamıyla incele", "body": f"Görünen kazanma oranı %{win_rate:.1f}. Tek başına bu sayı kişisel hatayı kanıtlamaz. Son maçlarda harita, taraf ve takım skoruyla birlikte incele."})
+            note("Win rate’in düşük", f"{win_rate:.1f}%", "Hep aynı haritada mı kaybediyorsun? Harita sonuçlarına bak, en kötüsünü veto’da banla.")
         elif win_rate >= 55:
-            report.append({"priority": "Bilgi", "title": "İyi giden koşulları belirle", "body": f"Görünen kazanma oranı %{win_rate:.1f}. En iyi harita ve taraf performansını ayırıp tekrar edilebilir alışkanlıkları belirle."})
+            note("Win rate’in yüksek", f"{win_rate:.1f}%", "Zayıf olduğun haritada lineup ve taktik çalışıp map pool’unu genişlet.")
     if adr is not None:
         if adr < 65:
-            report.append({"priority": "Yüksek", "title": "Round başına hasarı incele", "body": f"Görünen ADR {adr:.1f}. Daha fazla etkili temas, trade ve utility hasarı fırsatlarını demo üzerinden kontrol et. ADR tek başına aim kalitesini ölçmez."})
+            note("ADR’ın düşük", f"{adr:.1f}", "Demoda bak: utility’n hasar veriyor mu, trade alacak kadar yakın mısın? ADR tek başına aim’ini göstermez.")
         elif adr >= 80:
-            report.append({"priority": "Bilgi", "title": "Hasarı round kazanımına dönüştür", "body": f"Görünen ADR {adr:.1f}. Hasarının ne kadarının round kazandıran temaslarda ve trade'lerde geldiğini incele."})
+            note("ADR’ın iyi", f"{adr:.1f}", "Hasarın yüksek, kill’in azsa low kalan rakipleri bitirmeye çalış.")
     if kd is not None:
         if kd < 0.9:
-            report.append({"priority": "Yüksek", "title": "Düello kalitesini kontrol et", "body": f"Görünen K/D {kd:.2f}. Demo incelemesinde ilk ölüm, yalnız düello ve trade edilebilir pozisyonlara bak. Bu metrik tek başına aim sorunu anlamına gelmez."})
+            note("K/D’n düşük", f"{kd:.2f}", "Demoda ilk ölümlerine bak: tek başına mı peek attın, trade alacak biri var mıydı?")
         elif kd >= 1.15:
-            report.append({"priority": "Bilgi", "title": "Avantajı takım oyununa taşı", "body": f"Görünen K/D {kd:.2f}. İlk kill sonrası hayatta kalma, trade katkısı ve round kapanışlarını kontrol et."})
-    if hs is not None:
-        if hs < 40:
-            report.append({"priority": "Orta", "title": "Crosshair placement rutini", "body": f"Görünen HS oranı %{hs:.1f}. 10 dakika kontrollü pre-aim ve durarak ilk mermi çalışması dene. HS oranı silah seçimi ve rolünden de etkilenir."})
+            note("K/D’n iyi", f"{kd:.2f}", "İlk kill’den sonra hayatta kal. Sayı üstünlüğün varken gereksiz peek atma.")
+    if hs is not None and hs < 40:
+        note("HS oranın düşük", f"{hs:.1f}%", "10 dakika only HS DM at, crosshair’i kafa hizasında tut. AWP oynuyorsan bu oran zaten düşük çıkar.")
 
     if not report:
-        report.append({"priority": "Başlangıç", "title": "Veri kapsamı sınırlı", "body": "API yanıtında tanınan lifetime metrikleri bulunamadı. Ham veriyi kontrol edin veya maç istatistikleri uç noktasını kullanın. Bu aşamada kişisel hata teşhisi yapılmıyor."})
+        note("Yeterli veri yok", "", "FACEIT bu profil için istatistik göndermedi.")
 
     return {
         "source": "FACEIT Data API lifetime stats, per-match stats, and match history",
-        "confidence_note": "Bunlar istatistiklerden türetilen başlangıç önerileridir; demo izlenmeden kesin mekanik veya taktik hata teşhisi yapılmaz.",
+        "confidence_note": "Bu notlar yalnızca istatistiklerinden çıkarıldı. Kesin konuşmak için demoyu izlemek gerekir.",
         "metrics_detected": {"win_rate": win_rate, "adr": adr, "kd": kd, "headshot_pct": hs},
         "recent_results": {"wins": recent_wins, "losses": len(known_matches) - recent_wins, "matches_with_result": len(known_matches), "win_rate": round(recent_wins / len(known_matches) * 100, 1) if known_matches else None},
         "recommendations": report,

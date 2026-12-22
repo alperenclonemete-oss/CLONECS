@@ -5,42 +5,42 @@ const C=window.LineupCatalog,M=window.PerformanceModel,esc=C.esc,host=document.g
 const $=s=>host.querySelector(s);
 const topics={
  adr:{name:'Hasar',label:'Round başına hasar',digits:0},
- hs:{name:'Kafa vuruşu',label:'Kafa vuruşu oranı',digits:0,unit:'%'},
+ hs:{name:'Headshot',label:'Headshot oranı',digits:0,unit:'%'},
  survive:{name:'Hayatta kalma',label:'Round başına ölüm',digits:2},
- entry:{name:'İlk düello',label:'Kazanılan ilk düello',digits:0,unit:'%'},
- flash:{name:'Flash',label:'Maç başına kör edilen rakip',digits:1},
- utility:{name:'Bomba hasarı',label:'Maç başına bomba hasarı',digits:0},
+ entry:{name:'Entry',label:'Kazanılan opening düello',digits:0,unit:'%'},
+ flash:{name:'Flash',label:'Maç başına flash yiyen rakip',digits:1},
+ utility:{name:'Utility hasarı',label:'Maç başına utility hasarı',digits:0},
 };
 const steamLabels={survive:'K/D',flash:'Rakibi kör eden flash'};
 // [id, title, what to do, what to count, out of, where]
 const warmups=[
- ['stop','Dur, sonra ateş et','Deathmatch’te sağa sola yürü, ters tuşla dur ve tek mermi at. Hareket ederken ateş etme.','30 atışta kaç isabet?',30,'dm'],
- ['height','Kafa hizası','Deathmatch’te köşeleri dönerken nişanı kafa hizasında tut. Rakip çıkınca nişanı yalnızca yana oynat.','20 öldürmede kaç kafa vuruşu?',20,'dm'],
+ ['stop','Counter-strafe','DM’de sağa sola strafe yap, ters tuşla dur ve tek mermi at. Hareket ederken ateş etme.','30 merminin kaçı isabet etti?',30,'dm'],
+ ['height','Crosshair placement','DM’de köşeleri dönerken crosshair’i kafa hizasında tut. Rakip çıkınca crosshair’i yalnızca yana oynat.','20 kill’in kaçı headshot?',20,'dm'],
 ];
 const drills={
  adr:[
-  ['burst','Kısa seri','Rakibi görünce dur ve 3–5 mermilik seri at. Nişanı sıfırla, sonra tekrar vur. Bütün şarjörü boşaltma.','20 karşılaşmada kaç kez hasar verdin?',20,'dm'],
-  ['again','Yaralıyı bırakma','İlk seriden sonra sipere dön, başka bir yerden tekrar çık ve aynı rakibi bitir.','15 yaralı rakibin kaçını bitirdin?',15,'dm']],
+  ['burst','Burst','Rakibi görünce dur ve 3–5 mermilik burst at. Crosshair’i kafaya geri getir, sonra tekrar sık. Bütün şarjörü boşaltma.','20 düellonun kaçında hasar verdin?',20,'dm'],
+  ['again','Low kalan rakibi bitir','İlk burst’ten sonra cover’a dön, başka bir açıdan peek at ve aynı rakibi bitir.','15 low rakibin kaçını bitirdin?',15,'dm']],
  hs:[
-  ['tap','Yalnızca tek mermi','AK veya M4 al. Kafaya nişan alıp tek mermi at, gövdeye seri sıkma.','30 öldürmede kaç kafa vuruşu?',30,'dm'],
-  ['corners','Köşe hizalama','Boş haritada A ve B bölgesine gir. Köşeyi dönmeden önce nişanı rakibin kafasının çıkacağı yere koy.','20 köşenin kaçında nişanı düzeltmen gerekmedi?',20,'map']],
+  ['hsdm','Only HS DM','AK al, aşağıdaki HS DM sunucularından birine gir. Yalnızca kafaya tap at, spray yapma.','20 kill’in kaçını ilk mermide aldın?',20,'hs'],
+  ['corners','Preaim','Boş haritada A ve B site’a gir. Köşeyi dönmeden önce crosshair’i rakibin kafasının çıkacağı yere koy.','20 köşenin kaçında crosshair’i düzeltmen gerekmedi?',20,'map']],
  survive:[
-  ['angle','Tek açı','Deathmatch’te her seferinde tek bir açıya çık. Temastan sonra sipere dön, aynı yerden ikinci kez çıkma.','10 karşılaşmanın kaçında sipere sağ döndün?',10,'dm'],
-  ['deaths','Son ölümlerin','Son maçının kaydını CS2’de aç ve ilk beş ölümünü izle. O an yalnız mıydın, flash var mıydı, bak.','5 ölümün kaçını takım arkadaşın takas edebilirdi?',5,'demo']],
+  ['angle','Tek açıya peek at','DM’de her seferinde tek açıya peek at. Temastan sonra cover’a dön, aynı yerden re-peek atma.','10 düellonun kaçında cover’a sağ döndün?',10,'dm'],
+  ['deaths','Demoda son ölümlerin','Son maçının demosunu CS2’de aç ve ilk beş ölümünü izle. O an yalnız mıydın, flash var mıydı, bak.','5 ölümün kaçını takım arkadaşın trade’leyebilirdi?',5,'demo']],
  entry:[
-  ['first','Bölgeye ilk gir','Retake sunucusunda bölgeye ilk giren sen ol. Önce yakın köşeyi temizle, sonra ilerle.','10 girişin kaçında ilk düelloyu kazandın?',10,'retake'],
-  ['wide','Geniş çık','Botlarla açtığın haritada köşeden uzak dur. Tek adımda geniş çık, dur ve ateş et.','20 çıkışın kaçında ilk mermi isabet etti?',20,'map']],
+  ['first','Site’a ilk sen gir','Retake sunucusunda entry sen ol. Önce close köşeyi clear’la, sonra ilerle.','10 entry’nin kaçında ilk düelloyu kazandın?',10,'retake'],
+  ['wide','Wide peek','Botlarla açtığın haritada köşeden uzak dur. Tek hamlede wide peek at, dur ve ateş et.','20 peek’in kaçında ilk mermi isabet etti?',20,'map']],
  flash:[
-  ['self','Kendi flash’ınla çık','Aşağıdaki flash’lardan birini at, patlamadan önce arkanı dön ve hemen çık.','10 denemenin kaçında kör olmadan çıktın?',10,'map'],
-  ['call','Flash at, haber ver','Retake sunucusunda her çıkıştan önce bir flash at. Attığın anda takımına söyle.','10 flash’ın kaçı rakibi kör etti?',10,'retake']],
+  ['self','Kendi flash’ınla peek at','Aşağıdaki flash’lardan birini at, patlamadan önce arkanı dön ve hemen peek at.','10 denemenin kaçında flash yemeden peek attın?',10,'map'],
+  ['call','Flash at, call ver','Retake sunucusunda her peek’ten önce bir flash at. Attığın anda takımına call ver.','10 flash’ın kaçı rakibi kör etti?',10,'retake']],
  utility:[
-  ['land','Hedefe düşür','Aşağıdaki molotof ve HE atışlarını boş haritada tekrarla. Hepsini maçtaki hızında at.','10 atışın kaçı hedefe düştü?',10,'map'],
-  ['spend','Bombayla ölme','Retake sunucusunda her roundda en az bir HE veya molotof kullan.','10 roundun kaçında bombalarını bitirdin?',10,'retake']],
+  ['land','Molotofu yerine düşür','Aşağıdaki molotof ve HE lineup’larını boş haritada tekrarla. Hepsini maçtaki hızında at.','10 bombanın kaçı yerine düştü?',10,'map'],
+  ['spend','Bombanı atmadan ölme','Retake sunucusunda her roundda en az bir HE veya molotof kullan.','10 roundun kaçında bombalarını bitirdin?',10,'retake']],
 };
 const places={
- dm:'',retake:'Sunuculardan bir Retake sunucusu seç.',
+ dm:'',hs:'',retake:'Sunuculardan bir Retake sunucusu seç.',
  map:'CS2’de Oyna → Antrenman bölümünden bugünün haritasını aç.',
- demo:'CS2’de İzle → Maçların bölümünden kaydı indir.',
+ demo:'CS2’de İzle → Maçların bölümünden demoyu indir.',
 };
 const lengths={20:[5,8,7],30:[8,12,10],45:[10,17,10,8]};
 
@@ -117,9 +117,9 @@ function plan(){
  const list=[
    {id:'warmup',kind:'Isınma',mins:mins[0],drill:pick(warmups)},
    {id:'focus-'+focus,kind:'Bugünün konusu',mins:mins[1],drill:pick(drills[focus])},
-   {id:'throws',kind:'Atışlar',mins:mins[2],title:'Üç atış öğren'}];
+   {id:'throws',kind:'Lineup’lar',mins:mins[2],title:'Üç lineup öğren'}];
  const rounds=tactics.filter(t=>t.map===map());
- if(mins[3])list.push({id:'tactic',kind:'Taktik',mins:mins[3],title:'Bir pro raundu izle',round:rounds[n%rounds.length]});
+ if(mins[3])list.push({id:'tactic',kind:'Taktik',mins:mins[3],title:'Bir pro roundu izle',round:rounds[n%rounds.length]});
  return list;
 }
 // Throws not learned yet come first: favourites, then clips, then what tournament teams use most.
@@ -155,14 +155,14 @@ function body(step){
  if(step.drill){
    const [id,,text,question,of,where]=step.drill,last=previous(id),value=today().results?.[id];
    html=`<p>${text}</p>${places[where]?`<p class="tr-where">${places[where]}</p>`:''}
-    ${where==='dm'?'<div class="tr-servers server-picks"></div>':''}
+    ${where==='dm'||where==='hs'?'<div class="tr-servers server-picks" data-mode="'+where+'"></div>':''}
     <label class="tr-result"><span>${question}</span><span class="tr-count"><input type="number" inputmode="numeric" min="0" max="${of}" data-result="${id}" value="${value??''}" aria-label="${question}"><span data-no-translate>/ ${of}</span></span></label>
     ${last!==null?`<p class="tr-last"><span>Geçen sefer</span> ${spell(last+' / '+of)}</p>`:''}`;
    if(where==='retake')html+='<button type="button" data-go="servers">Sunucu seç</button>';
  }else if(step.id==='throws'){
    const rows=throwsToday();
-   html='<p>Her atışı art arda üç kez tuttur. Tutturduğunu işaretle, yarın yerine yenisi gelir.</p>'+
-    (rows.length?`<ul class="tr-throws">${rows.map(r=>`<li><button type="button" data-throw="${esc(r.id)}"><span class="ng-icon" data-kind="${r.type}">${C.icon(r.type)}</span><span data-no-translate>${esc(r.title)}</span></button><label><input type="checkbox" data-learned="${esc(r.id)}"${state.throws[r.id]?' checked':''}>Tuttu</label></li>`).join('')}</ul>`:'<p>Bu haritada kayıtlı atış yok.</p>');
+   html='<p>Her lineup’ı art arda üç kez tuttur. Tutturduğunu işaretle, yarın yerine yenisi gelir.</p>'+
+    (rows.length?`<ul class="tr-throws">${rows.map(r=>`<li><button type="button" data-throw="${esc(r.id)}"><span class="ng-icon" data-kind="${r.type}">${C.icon(r.type)}</span><span data-no-translate>${esc(r.title)}</span></button><label><input type="checkbox" data-learned="${esc(r.id)}"${state.throws[r.id]?' checked':''}>Tuttu</label></li>`).join('')}</ul>`:'<p>Bu haritada kayıtlı lineup yok.</p>');
  }else{
    html='<p>Önce bir oyuncuyu seç ve yalnızca onu izle. Bombayı ne zaman attığına, nerede beklediğine bak.</p>'+
     (step.round?`<button type="button" data-round="${esc(step.round.id)}"><span class="ng-side" data-side="${step.round.side}">${step.round.side}</span><span data-no-translate>${esc(step.round.title)} · ${esc(step.round.team)}</span></button>`:'<p>Bu haritada henüz taktik yok</p>');
@@ -224,10 +224,10 @@ function week(){
 }
 function render(){
  if(!host.firstChild)host.innerHTML='<div class="ng tc tr"><div class="tr-head"></div><div class="tc-grid tr-grid"><div class="tr-left"></div><div class="tr-right"></div></div><div class="tr-foot"></div></div>';
- const focus=host.contains(document.activeElement)?mark(document.activeElement):'',picks=$('.tr-servers'),keep=picks&&serversFor===map()?picks:null;
+ const focus=host.contains(document.activeElement)?mark(document.activeElement):'',picks=$('.tr-servers'),keep=picks;
  $('.tr-head').innerHTML=heading();$('.tr-left').innerHTML=steps();$('.tr-right').innerHTML=why();$('.tr-foot').innerHTML=week();
  const box=$('.tr-servers');
- if(box){if(keep)box.replaceWith(keep);else{serversFor=map();window.practiceServers(box,map())}}
+ if(box){const mode=box.dataset.mode,wanted=mode+map();if(keep&&serversFor===wanted)box.replaceWith(keep);else{serversFor=wanted;window.practiceServers(box,map(),mode)}}
  paintClock();if(focus)$(focus)?.focus({preventScroll:true});
 }
 // Enough of an element's identity to find it again after the page is drawn anew.

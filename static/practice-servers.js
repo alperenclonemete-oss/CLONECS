@@ -42,7 +42,7 @@
       const visible=map&&options.length>1
         ? row(options[0])+'<details><summary>Sunucular <span data-no-translate>+ '+Math.min(2,options.length-1)+'</span></summary>'+options.slice(1,3).map(row).join('')+'</details>'
         : options.slice(0,3).map(row).join('');
-      box.innerHTML=dedicated+(map&&options.length?'<p>DM · '+(same.length?'Seçilen harita':'Bu haritada boş DM bulunamadı. Diğer haritalar')+'</p>':'')+
+      box.innerHTML=dedicated+(map&&options.length?'<p>'+(mode==='hs'?'HS DM':'DM')+' · '+(same.length?'Seçilen harita':'Bu haritada boş DM bulunamadı. Diğer haritalar')+'</p>':'')+
         (options.length?visible:'<p>Güncel ve boş yeri olan sunucu bulunamadı.</p>')+
         '<small>Bağlanmak için Steam’in kurulu olması gerekir.</small>';
       timers.set(box,setTimeout(()=>{
@@ -50,7 +50,7 @@
       },Math.max(0,expires-Date.now())));
     }catch{if(box.dataset.run===run)box.innerHTML='<p>Listeye ulaşılamadı.</p><button class="secondary" data-reload-picks>Tekrar dene</button>'}
   }
-  window.practiceServers=(box,map,refresh)=>{box.dataset.map=map;return picks(box,'dm',map,null,refresh)};
+  window.practiceServers=(box,map,mode='dm',refresh)=>{box.dataset.map=map;box.dataset.mode=mode;return picks(box,mode,map,null,refresh)};
   const guest=el('guestServers');
   const load=refresh=>picks(guest,el('serverMode').value,null,el('guestCity'),refresh);
   el('serverMode').onchange=()=>{el('guestCity').value='';load(false)};
@@ -64,7 +64,7 @@
     const btn=e.target.closest('[data-connect-copy],[data-reload-picks]');
     if(!btn)return;
     if(btn.hasAttribute('data-reload-picks')){
-      if(guest.contains(btn))load(true);else window.practiceServers(btn.parentElement,btn.parentElement.dataset.map,true);
+      if(guest.contains(btn))load(true);else window.practiceServers(btn.parentElement,btn.parentElement.dataset.map,btn.parentElement.dataset.mode,true);
     }else if(valid(btn.dataset.connectCopy)){
       try{await navigator.clipboard.writeText('connect '+btn.dataset.connectCopy);btn.textContent='Kopyalandı'}
       catch{btn.textContent='connect '+btn.dataset.connectCopy}

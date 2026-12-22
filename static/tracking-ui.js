@@ -35,7 +35,7 @@
     document.getElementById('trackingDisconnect').hidden=!data.tracking;
     const summary=data.summary;
     document.getElementById('trackingSummary').innerHTML=summary?.count?`<details class="cs-weighted"><summary><span>Analiz özeti</span> · ${esc(summary.count)} <span>maç</span></summary>
-      <div class="steam-metrics">${steamMetric('K/D',summary.kd)}${steamMetric('HS',summary.hs_percent,'%')}${steamMetric('ADR',summary.adr)}${steamMetric('Round',summary.rounds)}</div>
+      <div class="steam-metrics">${steamMetric('K/D',summary.kd)}${steamMetric('HS',summary.hs_percent,'%')}${steamMetric('ADR',summary.adr)}${steamMetric('Round sayısı',summary.rounds)}</div>
       <p>Son analiz edilen en fazla 10 maç. Steam'deki tüm geçmişin değildir; farklı maç türleri birlikte yer alabilir.</p><p>HS toplam headshot / kill, ADR toplam hasar / round üzerinden hesaplanır.</p></details>`:'';
     const queue=pending.map(item=>`<article class="cs-pending"><b>${esc(stateNames[item.status]||item.status)}</b><p>${esc(item.error||'Yeni maçın sonucu işlem tamamlanınca burada görünecek.')}</p></article>`).join('');
     document.getElementById('trackingMatches').innerHTML=complete.map(({result:r},i)=>{
@@ -50,7 +50,7 @@
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
         </summary>
         <div class="cs-details">
-          <div class="steam-metrics">${steamMetric('Round',r.rounds)}${steamMetric('Damage',r.damage)}${steamMetric('Headshots',r.headshots)}${steamMetric('K/R',r.rounds>0&&r.kills!=null?(r.kills/r.rounds).toFixed(2):null)}</div>
+          <div class="steam-metrics">${steamMetric('Round sayısı',r.rounds)}${steamMetric('Damage',r.damage)}${steamMetric('Headshots',r.headshots)}${steamMetric('K/R',r.rounds>0&&r.kills!=null?(r.kills/r.rounds).toFixed(2):null)}</div>
           ${reviewPlan(r.mistakes)}${review(r.mistakes)}
           ${r.note?'<p>'+esc(r.note)+'</p>':''}${r.source?'<small>'+esc(r.source)+'</small>':''}
         </div>
@@ -89,14 +89,14 @@
     if(m?.status!=='available')return '';
     const notes=[];
     if(Number.isInteger(m.eligible_deaths)&&m.eligible_deaths>0&&Number.isInteger(m.traded_deaths)&&m.eligible_deaths>m.traded_deaths)
-      notes.push('<b>'+esc(m.eligible_deaths-m.traded_deaths)+' / '+esc(m.eligible_deaths)+'</b> ölümde 5 saniye içinde takas yok. İlk iki pozisyonda takım arkadaşının görüş hattını ve mesafeni kontrol et.');
-    if(m.team_blind_seconds>0)notes.push('Takım arkadaşını kör ettiğin flash’larda patlama öncesi çağrını ve dönüş süresini kontrol et.');
-    if(m.flashes_without_enemy_blind>0)notes.push('Rakibi kör etmeyen flash’lardan sonra takımın alan kazanıp kazanmadığına bak.');
+      notes.push('<b>'+esc(m.eligible_deaths-m.traded_deaths)+' / '+esc(m.eligible_deaths)+'</b> ölümün 5 saniye içinde trade’lenmedi. Demoda ilk iki ölümüne bak: takım arkadaşın trade alacak kadar yakın mıydı?');
+    if(m.team_blind_seconds>0)notes.push('Takım arkadaşını kör ettiğin flash’lar var. Atmadan önce call ver ki arkasını dönebilsin.');
+    if(m.flashes_without_enemy_blind>0)notes.push('Rakibi kör etmeyen flash’lara bak: takımın yine de map control alabildi mi?');
     return notes.length?'<ul class="demo-notes">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>':'';
   }
   function review(m){
     if(m?.status!=='available')return '<section class="mistake-review"><h4>Hata takibi</h4><p>Bu kayıtta olay analizi yok. Yeni işleyiciyle analiz edilen demolarda görünür.</p></section>';
-    return `<section class="mistake-review"><h4>Hata takibi · incelenecek noktalar</h4><div class="steam-metrics">${steamMetric('Takım arkadaşı kör süresi',m.team_blind_seconds,' sn')}${steamMetric('Takas edilen ölümler',m.traded_death_percent,'%')}${steamMetric('Rakibi kör etmeyen flash',m.flashes_without_enemy_blind!=null&&m.flashes_thrown!=null?m.flashes_without_enemy_blind+' / '+m.flashes_thrown:null)}</div><p>${esc(m.traded_deaths)} / ${esc(m.eligible_deaths)} rakip kaynaklı ölüm, aynı roundda takım arkadaşın tarafından 5 saniye içinde takas edildi. Kör süreleri oyuncu başına çakışmalar birleştirilerek toplanır.</p><p>Rakibi kör etmeyen flash mutlaka boşa gitmiş değildir; alan kazandırmış olabilir. Smoke, HE ve molotofun boşa gidip gitmediği bu sürümde ölçülmez. Kapsam: demonun canlı round olayları, 64 tick/sn.</p></section>`;
+    return `<section class="mistake-review"><h4>Hata takibi · incelenecek noktalar</h4><div class="steam-metrics">${steamMetric('Team flash süresi',m.team_blind_seconds,' sn')}${steamMetric('Trade’lenen ölümler',m.traded_death_percent,'%')}${steamMetric('Rakibi kör etmeyen flash',m.flashes_without_enemy_blind!=null&&m.flashes_thrown!=null?m.flashes_without_enemy_blind+' / '+m.flashes_thrown:null)}</div><p>${esc(m.traded_deaths)} / ${esc(m.eligible_deaths)} ölümün aynı roundda 5 saniye içinde trade’lendi. Aynı anda birden fazla flash yiyen oyuncunun kör kaldığı süre bir kez sayılır.</p><p>Rakibi kör etmeyen flash boşa gitmiş sayılmaz, map control kazandırmış olabilir. Smoke, HE ve molotofun boşa gidip gitmediğini henüz ölçmüyoruz. Veriler demodaki canlı roundlardan gelir (64 tick).</p></section>`;
   }
   function reset(){
     snapshot='';document.getElementById('steamPerformanceLab')?.remove();
