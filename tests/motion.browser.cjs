@@ -189,6 +189,7 @@ async function open(browser, mode) {
     assert.deepEqual(await p.locator('#results strong').allTextContents(),['1.845','1,27','84.7','—']);
     assert.equal(await p.locator('[data-count-frame]').count(),0);
     await p.evaluate(()=>selectMainTab('tactics'));
+    await p.locator('.tc-draw > summary').click();
     const board=p.locator('#tacticalBoard');
     await board.locator('[data-entity]').selectOption('P1');
     const svg=board.locator('svg');

@@ -16,7 +16,7 @@
   color: #a8a6ad;
   line-height: 1.55;
 }
-.provider-page, .practice-workspace, .tactics-workspace, #settingsContent {
+.provider-page, .practice-workspace, #settingsContent {
   max-width: 1320px;
   margin-inline: auto;
 }
@@ -50,7 +50,7 @@
 .workspace-empty h2 { margin: 0 0 .4rem; font-size: 1.25rem; }
 .workspace-empty p { margin: 0 0 1rem; color: #b9b6be; }
 .workspace-heading button, .connection-head > :is(a, button) { flex-shrink: 0; }
-.connection-list, .exercise-grid, .tactics-catalog {
+.connection-list, .exercise-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 1rem;
@@ -62,7 +62,7 @@
   border-radius: 10px;
   background: #171719;
 }
-.connection-head, .exercise-title, .tactic-reading-head, .practice-timer {
+.connection-head, .exercise-title, .practice-timer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -80,14 +80,14 @@
   padding-top: 1rem;
   border-top: 1px solid #ffffff18;
 }
-.connection-form label, .practice-controls label, .tactics-filters label {
+.connection-form label, .practice-controls label {
   display: grid;
   gap: .35rem;
   width: 100%;
   color: #dedce0;
   font-size: .875rem;
 }
-.connection-form input, .practice-controls select, .tactics-filters select, #practiceNote {
+.connection-form input, .practice-controls select, #practiceNote {
   width: 100%;
   min-height: 42px;
   color: #f5f3f7;
@@ -102,14 +102,14 @@
   background: #3b1c19;
   border: 1px solid #fc746954;
 }
-.practice-controls, .tactics-filters {
+.practice-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 1rem;
   margin-bottom: 1rem;
 }
-.practice-controls label, .tactics-filters label { flex: 1 1 9rem; max-width: 17rem; }
+.practice-controls label { flex: 1 1 9rem; max-width: 17rem; }
 .practice-meter { flex: 1 1 10rem; color: #dedce0; }
 .practice-meter progress { width: 100%; accent-color: #78a9d9; }
 .practice-timer {
@@ -133,24 +133,6 @@
 .practice-suggestions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .practice-suggestions button { display: inline-flex; gap: .45rem; align-items: center; text-align: left; }
 .practice-suggestions svg { flex: 0 0 1.15rem; width: 1.15rem; height: 1.15rem; }
-.tactic-card {
-  display: grid;
-  gap: .35rem;
-  text-align: left;
-  background: #171719;
-  border: 1px solid #ffffff20;
-  border-radius: 9px;
-  min-height: 94px;
-  padding: .9rem 1rem;
-}
-.tactic-card span, .tactic-card small { color: #b9b5bd; font-size: .8rem; }
-.tactic-card[aria-pressed="true"], .tactic-roles [aria-pressed="true"] {
-  color: #f2f0e9;
-  background: #202732;
-  border-color: #78a9d9;
-}
-.tactics-workspace .tactic-detail { margin-top: 1rem; }
-.tactic-reading-head h2 { margin: .25rem 0 0; }
 .tracking-results { margin-top: 1.5rem; }
 .tracking-results h2 { margin-top: 0; }
 .tab-panel :is(button, a, input, select, textarea):focus-visible {
@@ -189,7 +171,7 @@
 @media (max-width: 560px) {
   .workspace-heading { align-items: flex-start; }
   .workspace-heading h1 { font-size: 1.65rem; }
-  .connection-list, .exercise-grid, .tactics-catalog { gap: .7rem; }
+  .connection-list, .exercise-grid { gap: .7rem; }
   #matches .faceit-match { grid-template-columns: minmax(0, 1fr) auto auto; }
   .faceit-match-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }

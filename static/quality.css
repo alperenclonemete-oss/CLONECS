@@ -8,21 +8,18 @@
   --cl-black: #14110f;
 }
 :is(.server-heading,.performance-heading,.workspace-heading,.esports-heading) :is(h1,h2){text-wrap:balance}
-:is(.server-shell,.performance-lab,.practice-workspace,.esports-shell,.tactic-roles,.nade-atlas) :is(a,button,input,select,textarea,summary):focus-visible {
+:is(.server-shell,.performance-lab,.practice-workspace,.esports-shell,.nade-atlas) :is(a,button,input,select,textarea,summary):focus-visible {
   outline: 3px solid var(--cl-action);outline-offset:3px;
 }
-body .tab-panel .tactic-roles button[data-role],
 body .tab-panel .performance-switch button[data-metric],
 body .tab-panel .match-prefs label {
   min-height:44px;padding:8px 12px;border:1px solid var(--cl-rule);
   background:var(--cl-surface);color:var(--cl-ink);box-shadow:none;
   font:inherit;font-weight:550;letter-spacing:normal;text-transform:none;
 }
-body .tab-panel .tactic-roles button[data-role][aria-pressed=true],
 body .tab-panel .performance-switch button[data-metric][aria-pressed=true]{
   background:var(--cl-action);border-color:var(--cl-action);color:var(--cl-black);font-weight:750;
 }
-body .tab-panel .tactic-roles button[data-role]:hover,
 body .tab-panel .performance-switch button[data-metric]:hover {border-color:var(--cl-action)}
 .tab-panel button:active:not(:disabled){filter:brightness(.92)}
 .plot-reader{display:grid;gap:4px;min-width:0;padding:8px 0}
@@ -51,7 +48,7 @@ body .esports-opponent .team-star[aria-pressed=true]{color:var(--cl-action)}
 @media(max-width:720px){
   #dailyPlan form{grid-template-columns:minmax(0,1fr)}
   .practice-workspace,.performance-lab,.plot-reader,.chart-card,.performance-chart,.esports-card,.server-filters select{min-width:0;max-width:100%}
-  .performance-switch,.tactic-roles,.esports-card-bottom{flex-wrap:wrap}
+  .performance-switch,.esports-card-bottom{flex-wrap:wrap}
   .server-filters label:not(.server-check){width:100%}
 }
 @media(prefers-reduced-motion:reduce){

@@ -189,15 +189,38 @@ async function run(browser,mode){
   await p.evaluate(()=>{const team=hltvTeams.find(t=>t.players.some(v=>v.toLowerCase()==='donk'));renderConfigPlayer('donk',team.name)});
   const values=await p.locator('.config-metric b').allTextContents();
   for(const v of ['800','1.25','1000'])assert(values.includes(v),JSON.stringify(values.slice(0,5)));
-  await tab('tactics');assert.equal(await p.locator('.tactic-roles [data-role]').count(),5);
-  await act('.tactic-roles [data-role="2"]');
-  assert.match(await text('.tactic-roles [aria-pressed=true]'),/✓/);
-  assert(await p.locator('#tacticalBoard [data-marker]').count()>0);
-  const contrast=await p.locator('.tactic-roles button').evaluateAll(nodes=>nodes.map(el=>{
-    const lum=v=>v.match(/\d+/g).slice(0,3).reduce((s,n,i)=>s+[.2126,.7152,.0722][i]*(n/255<=.04045?n/255/12.92:((n/255+.055)/1.055)**2.4),0);
-    const cs=getComputedStyle(el),a=lum(cs.color),b=lum(cs.backgroundColor);return ((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2);
-  }));
-  console.log(mode,'role contrast',contrast);assert(contrast.every(c=>Number(c)>=4.5));
+  // Tactics are real rounds: the players move, a grenade jumps to its throw, a player shows a whole path.
+  await tab('tactics');await p.locator('.tc-player').first().waitFor({state:'attached'});
+  assert.equal(await p.locator('.tc-player').count(),10);
+  assert(await p.locator('.tc-list [data-tactic]').count()>=5);
+  const clock=()=>text('.tc-clock'),spot=()=>p.locator('.tc-player[data-player="0"]').getAttribute('transform');
+  await act('.tc-list [data-tactic]:nth-of-type(2)');
+  const from=await spot();
+  if(mode==='reduce'){
+    // Nothing moves by itself; each press goes to the next landing.
+    await p.locator('[data-toggle]',{hasText:'Sonraki adım'}).waitFor();
+    await p.waitForTimeout(300);assert.equal(await spot(),from);
+    await act('[data-toggle]');assert.notEqual(await spot(),from);
+  }else{
+    await p.locator('[data-toggle]',{hasText:'Duraklat'}).waitFor();
+    await p.waitForTimeout(700);assert.notEqual(await spot(),from);
+    await act('[data-toggle]');const held=await spot();await p.waitForTimeout(200);assert.equal(await spot(),held);
+  }
+  await act('.tc-players [data-focus="0"]');
+  assert.equal(await p.locator('.tc-trail[data-whole]').count(),1);assert.equal(await p.locator('.tc-player[data-dim]').count(),9);
+  await act('.tc-players [data-focus="0"]');assert.equal(await p.locator('.tc-player[data-dim]').count(),0);
+  const thrown=await text('.tc-nades li:last-child time');
+  await act('.tc-nades li:last-child [data-nade]');if(mode!=='reduce')await act('[data-toggle]');
+  const secs=v=>{const [m,s]=v.replace('C4 ','').split(':').map(Number);return m*60+s};
+  assert(Math.abs(secs(await clock())-secs(thrown))<=(mode==='reduce'?8:3),await clock()+' '+thrown);
+  await act('.tc-map');await act('#tacticMaps [data-map="nuke"]');
+  assert.match(await text('.tc-empty'),/henüz taktik yok/);
+  await act('.tc-map');await act('#tacticMaps [data-map="mirage"]');await p.locator('.tc-player').first().waitFor({state:'attached'});
+  await act('.tc-sides [data-side-pick=CT]');assert.deepEqual([...new Set(await p.locator('.tc-list .ng-side').allTextContents())],['CT']);
+  await act('.tc-sides [data-side-pick=CT]');
+  await p.locator('.tc-learn').first().waitFor();const linked=await p.locator('.tc-learn').first().getAttribute('data-lineup');
+  await act('.tc-learn');await p.locator('#nadeCards [data-favorite="'+linked+'"]').waitFor();
+  await tab('tactics');
   await shot('tactics');
   await tab('lineups');
   await p.evaluate(async()=>{await LineupCatalog.ready;window.dispatchEvent(new CustomEvent('clone:nades:open',{detail:{map:'mirage',id:'annotations-53157d39-88f0-4c3e-ab3a-36d6e4225594'}}))});

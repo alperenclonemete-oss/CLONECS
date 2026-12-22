@@ -1,0 +1,47 @@
+[
+  {"demo": "aurora-vs-falcons-m1-dust2", "round": 4, "side": "T", "title": "Long → A execute", "from": 0, "to": 60},
+  {"demo": "aurora-vs-falcons-m1-dust2", "round": 11, "side": "T", "title": "Catwalk → A execute", "from": 26, "to": 69},
+  {"demo": "furia-vs-spirit-m2-dust2", "round": 10, "side": "T", "title": "A split: Long + Catwalk", "from": 50, "to": 97},
+  {"demo": "furia-vs-spirit-m2-dust2", "round": 18, "side": "T", "title": "Tunnels → B execute", "from": 8, "to": 55},
+  {"demo": "aurora-vs-falcons-m1-dust2", "round": 20, "side": "T", "title": "Long pressure → B", "from": 0, "to": 77},
+  {"demo": "aurora-vs-falcons-m1-dust2", "round": 18, "side": "T", "title": "B split: Tunnels + Mid", "from": 35, "to": 79},
+  {"demo": "aurora-vs-falcons-m1-dust2", "round": 9, "side": "CT", "title": "Long aggression", "from": 0, "to": 36},
+  {"demo": "fut-vs-spirit-m1-dust2", "round": 11, "side": "CT", "title": "Full map push", "from": 0, "to": 32},
+  {"demo": "furia-vs-spirit-m2-dust2", "round": 27, "side": "CT", "title": "B retake", "from": 70, "to": 110},
+
+  {"demo": "aurora-vs-falcons-m2-inferno", "round": 7, "side": "T", "title": "Banana → B execute", "from": 62, "to": 106},
+  {"demo": "aurora-vs-falcons-m2-inferno", "round": 11, "side": "T", "title": "Fast B execute", "from": 0, "to": 57},
+  {"demo": "aurora-vs-falcons-m2-inferno", "round": 12, "side": "T", "title": "A split: Mid + Apartments", "from": 0, "to": 50},
+  {"demo": "aurora-vs-falcons-m2-inferno", "round": 17, "side": "T", "title": "Arch → A execute", "from": 72, "to": 113},
+  {"demo": "aurora-vs-falcons-m2-inferno", "round": 29, "side": "T", "title": "Mid → A execute", "from": 32, "to": 73},
+  {"demo": "aurora-vs-liquid-m1-inferno", "round": 10, "side": "T", "title": "B execute + Arch lurk", "from": 78, "to": 116},
+  {"demo": "aurora-vs-liquid-m1-inferno", "round": 16, "side": "CT", "title": "Banana control", "from": 0, "to": 42},
+  {"demo": "aurora-vs-falcons-m2-inferno", "round": 8, "side": "CT", "title": "A retake", "from": 71, "to": 106},
+
+  {"demo": "furia-vs-spirit-m3-mirage", "round": 3, "side": "T", "title": "B Apartments rush", "from": 0, "to": 39},
+  {"demo": "furia-vs-spirit-m3-mirage", "round": 20, "side": "T", "title": "Fast B execute", "from": 0, "to": 45},
+  {"demo": "furia-vs-spirit-m3-mirage", "round": 4, "side": "T", "title": "Palace → A execute", "from": 45, "to": 87},
+  {"demo": "furia-vs-spirit-m3-mirage", "round": 21, "side": "T", "title": "A split: Palace + Connector", "from": 0, "to": 43},
+  {"demo": "furia-vs-spirit-m3-mirage", "round": 19, "side": "CT", "title": "Ramp + Palace denial", "from": 0, "to": 32},
+
+  {"demo": "aurora-vs-liquid-m2-anubis", "round": 7, "side": "T", "title": "Main → A execute", "from": 0, "to": 49},
+  {"demo": "aurora-vs-liquid-m2-anubis", "round": 5, "side": "T", "title": "A split: Mid + Main", "from": 5, "to": 57},
+  {"demo": "fut-vs-spirit-m3-anubis", "round": 17, "side": "T", "title": "Mid → A execute", "from": 58, "to": 101},
+  {"demo": "aurora-vs-liquid-m2-anubis", "round": 12, "side": "T", "title": "Connector → B execute", "from": 5, "to": 64},
+  {"demo": "fut-vs-spirit-m3-anubis", "round": 11, "side": "T", "title": "B split: Connector + Long", "from": 48, "to": 94},
+  {"demo": "fut-vs-spirit-m3-anubis", "round": 21, "side": "T", "title": "Long → B execute", "from": 50, "to": 89},
+  {"demo": "aurora-vs-liquid-m2-anubis", "round": 16, "side": "CT", "title": "Mid control", "from": 0, "to": 43},
+  {"demo": "fut-vs-spirit-m3-anubis", "round": 10, "side": "CT", "title": "A retake", "from": 54, "to": 97},
+
+  {"demo": "furia-vs-spirit-m1-ancient", "round": 2, "side": "T", "title": "Ramp → B execute", "from": 55, "to": 95},
+  {"demo": "furia-vs-spirit-m1-ancient", "round": 7, "side": "T", "title": "A split: Mid + Main Hall", "from": 5, "to": 66},
+  {"demo": "furia-vs-spirit-m1-ancient", "round": 17, "side": "T", "title": "B pressure → A", "from": 60, "to": 106},
+  {"demo": "furia-vs-spirit-m1-ancient", "round": 6, "side": "CT", "title": "B retake", "from": 35, "to": 59},
+
+  {"demo": "aurora-vs-falcons-m3-cache", "round": 4, "side": "T", "title": "B Main → B execute", "from": 35, "to": 79},
+  {"demo": "aurora-vs-falcons-m3-cache", "round": 15, "side": "T", "title": "B split: B Main + Checkers", "from": 0, "to": 52},
+  {"demo": "fut-vs-spirit-m2-cache", "round": 7, "side": "T", "title": "Mid → B split", "from": 18, "to": 68},
+  {"demo": "fut-vs-spirit-m2-cache", "round": 9, "side": "T", "title": "A split: Main + Squeaky", "from": 5, "to": 56},
+  {"demo": "fut-vs-spirit-m2-cache", "round": 11, "side": "CT", "title": "Mid control", "from": 0, "to": 40},
+  {"demo": "fut-vs-spirit-m2-cache", "round": 10, "side": "CT", "title": "A retake", "from": 28, "to": 50}
+]

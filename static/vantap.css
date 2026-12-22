@@ -240,14 +240,8 @@ body .tab-panel .server-picks details article+article{margin-top:12px}
 
 body #authModal :is(.auth-or-divider span,.modal-security){color:#bec9d8;font-size:13px}
 body #lineupsTab button[data-team] small{color:inherit;opacity:1}
-body #tacticsTab :is([data-step],[data-play],[data-rewind],[data-undo],[data-clear]){color:#121c27;background:#9ccaff;border:1px solid #b2d8ff}
-body #tacticsTab :is([data-step],[data-play],[data-rewind],[data-undo],[data-clear]):hover:not(:disabled){background:#c1dcff}
-body #tacticsTab #tacticReading{padding:clamp(16px,2.25vw,32px);margin-top:24px}
-body #tacticReading .tactic-reading-head{display:flex;flex-wrap:wrap;gap:10px}
-body #tacticReading .tactic-reading-head a{padding:10px 16px;color:#d5eaff;text-decoration:none;align-self:center}
-body #tacticReading .role-call{border-inline-start:3px solid #aa9ad8;padding:14px;background:#252638}
-body #tacticReading .tactic-phase,body #tacticalBoard{border-radius:var(--vt-inner);corner-shape:squircle}
-body #tacticalBoard{padding:16px;margin-top:15px;background:#181d26}
+body #tacticsTab :is([data-play],[data-rewind],[data-undo],[data-clear]){color:#121c27;background:#9ccaff;border:1px solid #b2d8ff}
+body #tacticsTab :is([data-play],[data-rewind],[data-undo],[data-clear]):hover:not(:disabled){background:#c1dcff}
 body .tab-panel .config-shell h1{font:800 clamp(32px,3.5vw,46px)/1.2 var(--vt-type)!important;letter-spacing:-.045em;text-transform:none}
 body #configsTab .config-teams-grid{gap:clamp(12px,1.4vw,20px)}
 body #configTeamsGrid .config-team-card{
@@ -286,8 +280,6 @@ body .vt-alt-guide a{color:#a4ccff}
  body #configTeamsGrid .config-team-logo{min-height:80px}
  body #configTeamsGrid .config-team-logo img{width:min(90%,82px);height:76px}
  body #configTeamsGrid .config-team-card b{font-size:13px}
- body #tacticsTab #tacticReading{padding:12px}
- body #tacticalBoard{padding:8px}
 }
 
 /* Keep K/D, ADR and HS together, with a consistent value column on small screens. */
