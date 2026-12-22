@@ -130,18 +130,6 @@ body .tab-panel .config-team-card{min-height:170px;transition:border-color .2s,t
 body .tab-panel :is(.config-team-card,.config-player-card,.exercise-card,.tactic-card):hover{border-color:#85b8ea}
 body .tab-panel .practice-controls{padding:18px 22px;background:#20242b;border:var(--vt-outline)}
 body .tab-panel .practice-workspace progress{accent-color:#9fcfff}
-body #trainingTab .lab-coach{padding:12px;gap:10px;align-items:stretch}
-body #trainingTab .lab-coach:has(.lab-steps:only-child){grid-template-columns:1fr}
-body #trainingTab .lab-coach>div:last-child:not(:first-child){padding:14px}
-#trainingTab .lab-steps{position:relative;isolation:isolate;border-radius:var(--vt-inner);corner-shape:squircle;background:#1b2533;overflow:hidden;padding:clamp(16px,2.35vw,36px)}
-#trainingTab .lab-steps:before{position:absolute;content:'';inset:0;z-index:-2;background:var(--arena) center/cover;filter:grayscale(.85);opacity:.44}
-#trainingTab .lab-steps:after{position:absolute;content:'';inset:0;z-index:-1;background:linear-gradient(0deg,#151e2dfa,#151e2de6 50%,#151e2d38)}
-#trainingTab .lab-steps h2{font-size:25px;margin:50px 0 20px}
-#trainingTab .lab-steps li{line-height:1.6;color:#e4ebf6;font-size:15px}
-#trainingTab .lab-steps li::marker{font-weight:800;color:#cdbef4}
-#trainingTab .exercise-card.is-next{border-color:#96caff;background:#273344}
-#trainingTab .practice-timer:not([hidden]){position:sticky;top:95px;z-index:5;border:1px solid #7096c7;box-shadow:0 10px 20px #12151a77}
-#trainingTab .practice-timer strong{font:800 28px var(--vt-type);font-variant-numeric:tabular-nums}
 body :is(.server-picks,.tab-panel) .server-picks article{gap:13px}
 body .server-picks article code{color:#ccd5e4}
 body .server-picks article>div:first-child{flex:1 1 186px}
@@ -194,8 +182,6 @@ body .tab-panel .esports-tools,body .tab-panel .match-prefs{padding:18px;backgro
  body #authModal .auth-dialog{padding:25px 20px}
  body #authModal .modal-logo img{width:148px}
  body .app-tabs .sidebar-logo{max-width:145px}
- #trainingTab .practice-timer:not([hidden]){top:76px}
- body #trainingTab .lab-coach>div:last-child:not(:first-child){padding:4px}
  body .server-picks article>div:last-child{gap:8px}
 }
 @media(max-width:370px){
@@ -222,9 +208,7 @@ body #profileWidget #profileWidgetName{color:var(--text)}
 #landingPage .cl-preview-analysis .cl-colon{color:#d4e1f2}
 #landingPage .cl-preview-analysis .cl-score h2{letter-spacing:-.04em}
 #landingPage #cl-product .cl-preview-tabs button[aria-selected=true]{color:#e4f1ff}
-body .tab-panel .lab-steps:after{background:linear-gradient(0deg,#151e2de6,#151e2dbb 72%,#151e2d80)}
 body .tab-panel .server-picks article{padding:16px}
-body .tab-panel #practiceCity{margin-bottom:0}
 body .tab-panel .server-picks details>summary{padding:12px 0;cursor:pointer;font-weight:700}
 body .tab-panel .server-picks details article+article{margin-top:12px}
 @media(max-width:650px){

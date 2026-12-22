@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 load_dotenv()
 
 from account_store import authenticate_user, change_password, consume_steam_login_state, create_session, create_steam_login_state, create_user, delete_session, delete_user_sessions, get_user_for_session, init_database, link_steam_account, persistent_storage_configured, save_faceit_nickname, unlink_steam_account, upsert_steam_user, list_favorites, set_favorite
+from training_analysis import COMPARED, compact, compare, map_records
 from security import TOO_MANY, SecurityMiddleware, limiter, secure_cookies
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -44,12 +45,6 @@ from esports_routes import router as esports_router
 app.include_router(esports_router)
 from lineup_admin import router as lineup_admin_router, init_lineups
 app.include_router(lineup_admin_router)
-from lineup_clips import router as lineup_clips_router
-app.include_router(lineup_clips_router)
-from lineup_clips import router as lineup_clips_router
-app.include_router(lineup_clips_router)
-from lineup_clips import router as lineup_clips_router
-app.include_router(lineup_clips_router)
 from lineup_clips import router as lineup_clips_router
 app.include_router(lineup_clips_router)
 
@@ -830,6 +825,59 @@ async def player_match_stats(player_id: ProviderId, limit: int = Query(default=2
         "items": normalized_items,
         "series": series,
     }
+
+# Finished matches never change, so their numbers can stay in memory.
+_match_numbers: dict[str, dict[str, Any] | None] = {}
+_training_reports: dict[str, tuple[float, dict[str, Any]]] = {}  # nickname: (valid until, report)
+
+
+async def training_report(nickname: str) -> dict[str, Any]:
+    key, now = nickname.casefold(), time.monotonic()
+    if key in _training_reports and _training_reports[key][0] > now:
+        return _training_reports[key][1]
+    player = await faceit_get("/players", {"nickname": nickname, "game": FACEIT_GAME_ID})
+    player_id = str(player.get("player_id") or "")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", player_id):
+        raise HTTPException(status_code=404, detail="FACEIT üzerinde oyuncu veya kayıt bulunamadı.")
+    history = await faceit_get(f"/players/{player_id}/games/{FACEIT_GAME_ID}/stats", {"offset": 0, "limit": 30})
+    items = history.get("items") or []
+    ids = [str((item.get("stats") or {}).get("Match Id") or "") for item in items]
+    ids = [i for i in dict.fromkeys(ids) if re.fullmatch(r"[A-Za-z0-9_-]{1,100}", i)][:COMPARED + 2]
+    gate = asyncio.Semaphore(4)
+
+    async def load(match_id: str) -> bool:
+        if match_id in _match_numbers:
+            return True
+        async with gate:
+            try:
+                numbers = compact(await faceit_get(f"/matches/{match_id}/stats"))
+            except HTTPException:
+                return False
+        if len(_match_numbers) >= 3000:
+            _match_numbers.clear()
+        _match_numbers[match_id] = numbers
+        return True
+
+    await asyncio.gather(*(load(i) for i in ids))
+    matches = [m for i in ids if (m := _match_numbers.get(i)) and player_id in m["players"]][:COMPARED]
+    report = {"source": "faceit", "nickname": player.get("nickname") or nickname, "matches": len(items),
+              "compared": len(matches), "topics": compare(player_id, matches), "maps": map_records(items)}
+    if len(_training_reports) >= 1000:
+        _training_reports.clear()
+    _training_reports[key] = (now + 600, report)
+    return report
+
+
+@app.get("/api/training")
+async def training(request: Request):
+    """Where the signed-in player trails the lobby in their latest FACEIT matches."""
+    user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
+    if not user:
+        raise HTTPException(status_code=401, detail="Önce giriş yap.")
+    if not user.get("faceit_nickname"):
+        return {"source": None, "topics": [], "maps": []}
+    return await training_report(user["faceit_nickname"])
+
 
 @app.post("/api/coach-report", dependencies=SIGNED_IN)
 async def coach_report(payload: dict[str, Any]):

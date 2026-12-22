@@ -94,6 +94,7 @@ RULES = (
     ("faceit-link", {"POST"}, re.compile(r"/api/account/faceit"), 20, 600),
     ("tracking", {"POST"}, re.compile(r"/api/cs2/tracking"), 10, 600),
     ("faceit", None, re.compile(r"/api/(?:player|match)(?:/.*)?"), 120, 60),
+    ("training", None, re.compile(r"/api/training"), 20, 60),
     ("esports", None, re.compile(r"/api/esports/.*"), 60, 60),
     ("api", None, re.compile(r"/api/.*"), 300, 60),
 )

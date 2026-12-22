@@ -1,226 +1,325 @@
 (() => {
-  const catalog = window.LineupCatalog;
-  const host = document.getElementById('trainingTab');
-  const esc = catalog.esc;
-  const routines = {
-    warmup: {name:'Maç önü', steps:[
-      ['aim','İlk mermi',5,'Bot veya DM’de 30 kontrollü tekli atış yap. Her denemede ateş etmeden önce tamamen dur.','servers'],
-      ['utility','İki lineup',5,'Seçtiğin haritada iki atışı üçer kez tekrarla. Dumanın kapatması gereken açıyı kontrol et.','lineups'],
-      ['review','Maç hedefi',5,'Son maçta tekrarlayan bir durumu bul. Bir sonraki maç için ölçebileceğin tek bir hedef yaz.','analysis'],
-    ]},
-    utility: {name:'Utility', steps:[
-      ['select','Atışları seç',4,'Bir giriş smoke’u, bir destek flash’ı ve bir savunma atışı seç. Başlangıç ve düşüş yerlerini incele.','lineups'],
-      ['reps','İsabet tekrarı',10,'Her atışı art arda üç kez tuttur. Kaçırdığında nişan, duruş ve hareketi tek tek kontrol et.','lineups'],
-      ['call','Kullanım çağrısı',6,'Atışı kimin kullanacağını ve hangi çağrıyla giriş yapılacağını bir takım arkadaşına anlat.','tactics'],
-    ]},
-    team: {name:'Takım provası', steps:[
-      ['setup','Rolleri dağıt',5,'Beş oyuncuya görev ver. İki hat varsa her hattın hazır olduğu anı çağıracak oyuncuyu seç.','tactics'],
-      ['dry','Kuru prova',10,'Önce rakipsiz prova yap. İlk temas, takas ve destek arasındaki mesafeyi ayarla.','tactics'],
-      ['live','Karşı baskı',10,'Erken temas veya eksik utility senaryosunu deneyin. Ne zaman duracağınızı ve ikinci planı çalışın.','servers'],
-      ['review','Takım notu',5,'Herkes bir gözlem paylaşsın. Sonraki provada değiştireceğiniz tek ayrıntıyı yazın.','analysis'],
-    ]},
-  };
-  let accountKey='', map='mirage', routine='warmup', log={}, timer=null;
-  let previewRun=0;
-  const M=window.PerformanceModel;
-  let samples={},identity='';
-  const drills={
-    adr:['ADR','DM’de durup 3–5 mermilik seriler at. Her seriden sonra nişanı sıfırla.','20 serinin en az 15’inde ilk mermiyi isabet ettir.'],
-    hs:['HS %','Botlara karşı kafa hizasında tekli atış çalış. Hedef değiştirirken nişanı düşürme.','30 denemede 20 kafa vuruşu say.'],
-    kd:['K/D','DM’de tek açı aç, temas sonrası sipere dön. Aynı anda iki açıya çıkma.','10 karşılaşmanın 8’inde tek açı aç.']
-  };
-  function syncIdentity(){
-    const a=window.activeAccountData||{};
-    const next=JSON.stringify([a.account_id,a.faceit_nickname,a.steam_id]);
-    if(identity!==next){identity=next;samples={};host.querySelector('#dailyPlan')?.replaceChildren()}
-  }
-  window.addEventListener('clone:account-changed',syncIdentity);
-  window.addEventListener('clone:faceit-reset',()=>{delete samples.FACEIT});
-  window.addEventListener('clone:faceit-analysis',e=>{syncIdentity();samples.FACEIT=M.faceit(e.detail.items)});
-  window.addEventListener('clone:steam-analysis',e=>{syncIdentity();samples.Steam=M.steam(e.detail)});
-  function suggest(){
-    const box=host.querySelector('#dailyPlan');
-    const count=Object.entries(samples).map(([name,rows])=>name+' '+rows.length).join(' · ');
-    const choice=Object.entries(samples).map(([name,rows])=>[name,M.practice(rows)]).find(([,p])=>p);
-    if(!choice){
-      box.innerHTML='<p>'+(count?'Yüklü kayıt sayısı · '+esc(count)+'. ':'Bu oturumda analiz kaydı yüklenmedi. ')+'Öneri için FACEIT veya Steam analizini aç. Aynı kaynaktan 10 geçerli ölçüm ve önceki beşe göre düşüş gerekli. Şu anda karşılaştırılabilir bir düşüş bulunamadı. Aşağıdaki manuel planı kullanabilirsin.</p>';
-      return;
-    }
-    const [name,p]=choice,[metric,exercise,goal]=drills[p.key];
-    const prior=Object.entries(log).filter(([k])=>k.endsWith(':'+map+':'+routine)&&k<recordKey()).sort(([a],[b])=>b.localeCompare(a))[0];
-    const history=prior&&Array.isArray(prior[1]?.done)?'Önceki '+esc(plan().name)+' çalışması · '+esc(prior[0].split(':')[0])+' · '+prior[1].done.length+'/'+plan().steps.length+' görev.':'Bu harita ve programda önceki çalışma kaydı yok.';
-    const list=p.sample.map((r,i)=>'<li>'+esc(r.map||'Harita yok')+' · '+esc(r.match_id||'Kayıt '+(i+1))+' · '+r[p.key].toFixed(2)+'</li>').join('');
-    box.innerHTML=`<h3>${name} · ${metric}</h3><p>Önceki 5 kayıt <b>${p.previous.toFixed(2)}</b> → son 5 kayıt <b>${p.recent.toFixed(2)}</b>. Geçerli ortalamalar içinde oransal olarak en çok düşen ölçüm. Nedeni bu veriden belirlenemez.</p>
-      ${name==='Steam'?'<p>Steam kayıtları eklenme sırasındadır. Modlar farklı olabilir.</p>':''}
-      <details><summary>Karşılaştırılan 10 kayıt</summary><ol>${list}</ol></details>
-      <p>${history} Bugünkü ilerleme aşağıdaki programda.</p>
-      <form><label>Görev<textarea name="exercise" rows="2" required maxlength="180">${esc(exercise)}</textarea></label>
-      <label>Hedef<textarea name="goal" rows="2" required maxlength="140">${esc(goal)}</textarea></label>
-      <label>Dakika<input type="number" name="minutes" value="5" min="1" max="45" required></label>
-      <button type="submit">Öneriyi başlat</button></form>`;
-    box.querySelector('form').onsubmit=e=>{
-      e.preventDefault();
-      const f=new FormData(e.currentTarget);
-      stopClock();
-      timer={label:f.get('exercise')+' · '+f.get('goal'),ends:Date.now()+Number(f.get('minutes'))*60000,interval:setInterval(displayClock,250)};
-      displayClock();host.querySelector('[data-clock-stop]').focus();
-    };
-  }
-  const dateKey=()=>new Date().toLocaleDateString('sv-SE');
-  const plan=()=>routines[routine];
-  const newEntry=()=>({done:[],note:''});
-  const recordKey=()=>[dateKey(),map,routine].join(':');
-  const entry=()=>log[recordKey()]||newEntry();
-  const options=(values,active)=>Object.entries(values).map(([id,label])=>
-    '<option value="'+esc(id)+'"'+(active===id?' selected':'')+'>'+esc(label)+'</option>').join('');
+'use strict';
+// One plan a day. The topic and the map come from the player's own matches (/api/training).
+const C=window.LineupCatalog,M=window.PerformanceModel,esc=C.esc,host=document.getElementById('trainingTab');
+const $=s=>host.querySelector(s);
+const topics={
+ adr:{name:'Hasar',label:'Round başına hasar',digits:0},
+ hs:{name:'Kafa vuruşu',label:'Kafa vuruşu oranı',digits:0,unit:'%'},
+ survive:{name:'Hayatta kalma',label:'Round başına ölüm',digits:2},
+ entry:{name:'İlk düello',label:'Kazanılan ilk düello',digits:0,unit:'%'},
+ flash:{name:'Flash',label:'Maç başına kör edilen rakip',digits:1},
+ utility:{name:'Bomba hasarı',label:'Maç başına bomba hasarı',digits:0},
+};
+const steamLabels={survive:'K/D',flash:'Rakibi kör eden flash'};
+// [id, title, what to do, what to count, out of, where]
+const warmups=[
+ ['stop','Dur, sonra ateş et','Deathmatch’te sağa sola yürü, ters tuşla dur ve tek mermi at. Hareket ederken ateş etme.','30 atışta kaç isabet?',30,'dm'],
+ ['height','Kafa hizası','Deathmatch’te köşeleri dönerken nişanı kafa hizasında tut. Rakip çıkınca nişanı yalnızca yana oynat.','20 öldürmede kaç kafa vuruşu?',20,'dm'],
+];
+const drills={
+ adr:[
+  ['burst','Kısa seri','Rakibi görünce dur ve 3–5 mermilik seri at. Nişanı sıfırla, sonra tekrar vur. Bütün şarjörü boşaltma.','20 karşılaşmada kaç kez hasar verdin?',20,'dm'],
+  ['again','Yaralıyı bırakma','İlk seriden sonra sipere dön, başka bir yerden tekrar çık ve aynı rakibi bitir.','15 yaralı rakibin kaçını bitirdin?',15,'dm']],
+ hs:[
+  ['tap','Yalnızca tek mermi','AK veya M4 al. Kafaya nişan alıp tek mermi at, gövdeye seri sıkma.','30 öldürmede kaç kafa vuruşu?',30,'dm'],
+  ['corners','Köşe hizalama','Boş haritada A ve B bölgesine gir. Köşeyi dönmeden önce nişanı rakibin kafasının çıkacağı yere koy.','20 köşenin kaçında nişanı düzeltmen gerekmedi?',20,'map']],
+ survive:[
+  ['angle','Tek açı','Deathmatch’te her seferinde tek bir açıya çık. Temastan sonra sipere dön, aynı yerden ikinci kez çıkma.','10 karşılaşmanın kaçında sipere sağ döndün?',10,'dm'],
+  ['deaths','Son ölümlerin','Son maçının kaydını CS2’de aç ve ilk beş ölümünü izle. O an yalnız mıydın, flash var mıydı, bak.','5 ölümün kaçını takım arkadaşın takas edebilirdi?',5,'demo']],
+ entry:[
+  ['first','Bölgeye ilk gir','Retake sunucusunda bölgeye ilk giren sen ol. Önce yakın köşeyi temizle, sonra ilerle.','10 girişin kaçında ilk düelloyu kazandın?',10,'retake'],
+  ['wide','Geniş çık','Botlarla açtığın haritada köşeden uzak dur. Tek adımda geniş çık, dur ve ateş et.','20 çıkışın kaçında ilk mermi isabet etti?',20,'map']],
+ flash:[
+  ['self','Kendi flash’ınla çık','Aşağıdaki flash’lardan birini at, patlamadan önce arkanı dön ve hemen çık.','10 denemenin kaçında kör olmadan çıktın?',10,'map'],
+  ['call','Flash at, haber ver','Retake sunucusunda her çıkıştan önce bir flash at. Attığın anda takımına söyle.','10 flash’ın kaçı rakibi kör etti?',10,'retake']],
+ utility:[
+  ['land','Hedefe düşür','Aşağıdaki molotof ve HE atışlarını boş haritada tekrarla. Hepsini maçtaki hızında at.','10 atışın kaçı hedefe düştü?',10,'map'],
+  ['spend','Bombayla ölme','Retake sunucusunda her roundda en az bir HE veya molotof kullan.','10 roundun kaçında bombalarını bitirdin?',10,'retake']],
+};
+const places={
+ dm:'',retake:'Sunuculardan bir Retake sunucusu seç.',
+ map:'CS2’de Oyna → Antrenman bölümünden bugünün haritasını aç.',
+ demo:'CS2’de İzle → Maçların bölümünden kaydı indir.',
+};
+const lengths={20:[5,8,7],30:[8,12,10],45:[10,17,10,8]};
 
-  function read(key){
-    try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}
-  }
-  function restore(){
-    const account=window.activeAccountData||{};
-    const key=account.account_id?'clone-practice-v2:'+account.account_id:'';
-    if(key===accountKey)return;
-    accountKey=key;stopClock();
-    const stored=key?read(key):null;
-    map=catalog.maps[stored?.map]?stored.map:'mirage';
-    routine=routines[stored?.routine]?stored.routine:'warmup';
-    log=stored?.log&&typeof stored.log==='object'&&!Array.isArray(stored.log)?stored.log:{};
-    if(!stored&&key){
-      const legacy=read('clone-training-'+(account.steam_id||account.username));
-      for(const id of Object.keys(catalog.maps)){
-        const done=[['aim',0],['utility',1],['review',3]].filter(([,i])=>legacy?.[id+':'+i]).map(([step])=>step);
-        if(done.length)log[[dateKey(),id,'warmup'].join(':')]={done,note:''};
-      }
-    }
-  }
-  function save(){
-    const status=host.querySelector('#practiceStorageStatus');
-    if(!accountKey){if(status)status.textContent='Kaydetmek için giriş yap.';return}
-    try{
-      const last=Object.fromEntries(Object.entries(log).sort(([a],[b])=>b.localeCompare(a)).slice(0,90));
-      localStorage.setItem(accountKey,JSON.stringify({map,routine,log:last}));
-      if(status)status.textContent='Bu cihazda kaydedildi.';
-    }catch{if(status)status.textContent='Tarayıcı kayıt alanına erişilemedi.'}
-  }
-  function syncProgress(){
-    const count=entry().done.length;
-    let found=false;
-    for(const c of host.querySelectorAll('[data-complete]')){
-      c.closest('article').classList.toggle('is-next',!found&&!c.checked);
-      found ||= !c.checked;
-    }
-    host.querySelector('#nextDrill').textContent=count===plan().steps.length?'Çalışma notu':'Sıradaki görev';
-    host.querySelector('#practiceProgress').value=count;
-    host.querySelector('#practiceCount').textContent=count+' / '+plan().steps.length;
-  }
-  function stopClock(){
-    if(timer?.interval)clearInterval(timer.interval);
-    timer=null;
-  }
-  function displayClock(){
-    const output=host.querySelector('#practiceTimer');
-    if(!output)return;
-    if(!timer){output.hidden=true;return}
-    const seconds=Math.max(0,Math.ceil((timer.left??(timer.ends-Date.now()))/1000));
-    output.hidden=false;
-    output.querySelector('strong').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-    output.querySelector('span').textContent=seconds?timer.label:timer.label+' · Süre doldu';
-    const pause=output.querySelector('[data-pause]');
-    pause.hidden=!seconds;
-    const label=timer.left!=null?'Devam et':'Duraklat';
-    if(pause.dataset.state!==label){pause.dataset.state=label;pause.textContent=label}
-    if(!seconds)clearInterval(timer.interval);
-  }
-  function render(){
-    const selected=plan();
-    const current=entry();
-    const steps=selected.steps.map(([id,title,mins,copy,target])=>[
-      '<article class="exercise-card"><div class="exercise-title"><h2>'+title+'</h2><span>'+mins+' dk</span></div>',
-      '<p>'+copy+'</p><div class="exercise-actions"><button type="button" class="secondary" data-clock="'+id+'">Süreyi başlat</button>',
-      '<button type="button" class="workspace-text-button" data-practice-go="'+target+'">'+({servers:'Sunucu seç',lineups:'Atışlara git',tactics:'Taktik seç',analysis:'Analizi aç'}[target])+'</button></div>',
-      '<label class="practice-check"><input type="checkbox" data-complete="'+id+'"'+(current.done.includes(id)?' checked':'')+'>Tamamlandı</label></article>',
-    ].join('')).join('');
-    host.innerHTML='<div class="practice-workspace"><header class="workspace-heading"><div><h1>Antrenman</h1><p>Bir program seç, çalışmanı tamamla ve kısa bir not bırak.</p></div></header>'+
-      '<div class="practice-controls"><label>Program<select id="practiceRoutine">'+options(Object.fromEntries(Object.entries(routines).map(([id,r])=>[id,r.name])),routine)+'</select></label>'+
-      '<label>Harita<select id="practiceMap">'+options(catalog.maps,map)+'</select></label>'+
-      '<div class="practice-meter"><span>'+selected.steps.reduce((sum,step)=>sum+step[2],0)+' dk · <b id="practiceCount"></b></span><progress id="practiceProgress" aria-label="Tamamlanan çalışmalar" max="'+selected.steps.length+'"></progress></div></div>'+
-      '<section class="lab-coach"><div class="lab-steps"><strong class="eyebrow" data-no-translate>'+esc(catalog.maps[map])+'</strong><h2>Bugünkü çalışma</h2><ol>'+
-      (routine==='warmup'?'<li>Steam’de bir DM sunucusu aç. Bağlanmazsa komutu CS2 konsoluna yapıştır.</li><li>AK veya M4 seç. Tam dur, kafa hizasına nişan al ve tek mermi at. İsabetlerini 30 denemede say.</li><li>CS2’de Oyna → Antrenman bölümünden seçtiğin haritayı aç. İki atışı tekrarla ve sonucu not et.</li>':
-      routine==='utility'?'<li>CS2’de Oyna → Antrenman bölümünden seçtiğin haritayı aç.</li><li>Atışlara git. Önce duruşu, sonra nişanı ve bırakma şeklini kontrol et.</li><li>Her atışı üç kere tekrarla. Kaçırdığın noktayı not et.</li>':'<li>Takımınla özel antrenmana gir.</li><li>Taktik seç. Rolünü ve ilk temas noktasını ekibinle paylaş.</li><li>Önce boş haritada, sonra rakiple tekrarla.</li>')+
-      '</ol><button type="button" id="nextDrill" class="button-cta">Sıradaki görev</button></div>'+
-      (routine==='warmup'?'<div><label>Şehir / bölge<select id="practiceCity"><option value="">Tümü</option></select></label><div id="trainingServers" class="server-picks"></div><button class="secondary" type="button" id="reloadTraining">Listeyi yenile</button></div>':'')+'</section>'+
-      '<section class="daily-practice"><button type="button" class="secondary" id="dailySuggest">Bugün ne çalışayım?</button><div id="dailyPlan" aria-live="polite"></div></section>'+
-      '<aside id="practiceTimer" class="practice-timer" hidden><span></span><strong role="timer"></strong><button type="button" class="secondary" data-pause>Duraklat</button><button class="secondary" type="button" data-clock-stop>Durdur</button></aside>'+
-      '<div class="exercise-grid">'+steps+'</div><section class="practice-supplement"><h2>'+esc(catalog.maps[map])+' atışları</h2><div id="practiceLineupSuggestions" class="practice-suggestions"></div></section>'+
-      '<section class="practice-supplement"><label for="practiceNote">Çalışma notu</label><textarea id="practiceNote" rows="3" maxlength="500" placeholder="Bir sonraki maçta neyi tekrar edeceksin?">'+esc(current.note)+'</textarea>'+
-      '<div class="exercise-actions"><button type="button" class="secondary" id="practiceSaveNote">Notu kaydet</button><span id="practiceStorageStatus" role="status"></span></div></section></div>';
-    if(/^[a-z0-9]+$/.test(map))host.querySelector('.lab-steps').style.setProperty('--arena','url(/static/map-scenes/de_'+map+'.webp)');
-    if(routine==='warmup')window.practiceServers(host.querySelector('#trainingServers'),map);
-    syncProgress();displayClock();
-    const run=++previewRun;
-    catalog.ready.then(()=>{
-      if(run!==previewRun||!accountKey)return;
-      const rows=catalog.read().maps[map]?.lineups||[];
-      const favorites=read('clonecs-nade-favorites');
-      const preferred=Array.isArray(favorites)?rows.filter(row=>favorites.includes(row.id)):[];
-      const picks=[...new Map([...preferred,...rows].map(row=>[row.id,row])).values()].slice(0,3);
-      host.querySelector('#practiceLineupSuggestions').innerHTML=picks.length?picks.map(row=>
-        '<button type="button" class="secondary" data-practice-lineup="'+esc(row.id)+'">'+catalog.icon(row.type)+esc(row.title)+'</button>').join(''):'<p>Bu haritada kayıtlı atış yok.</p>';
-    });
-  }
-  async function navigate(tab,id){
-    await window.selectMainTab(tab);
-    if(tab==='servers')window.dispatchEvent(new CustomEvent('clone:servers:dm'));
-    if(tab==='lineups')window.dispatchEvent(new CustomEvent('clone:nades:open',{detail:{map,id}}));
-    if(tab==='tactics')window.dispatchEvent(new CustomEvent('clone:tactics:map',{detail:map}));
-  }
-  host.addEventListener('change',event=>{
-    const control=event.target;
-    if(control.id==='practiceCity'){window.practiceServers(host.querySelector('#trainingServers'),map);return}
-    if(control.id==='practiceNote'){log[recordKey()]={...entry(),note:control.value};save();return}
-    if(control.id==='practiceMap'||control.id==='practiceRoutine'){
-      if(control.id==='practiceMap'&&catalog.maps[control.value])map=control.value;
-      if(control.id==='practiceRoutine'&&routines[control.value])routine=control.value;
-      stopClock();render();save();host.querySelector('#'+control.id).focus();
-    }else if(control.dataset.complete){
-      const current=entry(),done=new Set(current.done);
-      if(control.checked)done.add(control.dataset.complete);else done.delete(control.dataset.complete);
-      log[recordKey()]={...current,done:[...done]};
-      syncProgress();save();
-    }
-  });
-  host.addEventListener('click',event=>{
-    const button=event.target.closest('button');
-    if(!button)return;
-    if(button.id==='reloadTraining'){window.practiceServers(host.querySelector('#trainingServers'),map,true);return}
-    if(button.id==='nextDrill'){
-      const next=host.querySelector('[data-complete]:not(:checked)')?.closest('.exercise-card')?.querySelector('[data-clock]')||host.querySelector('#practiceNote');
-      next.scrollIntoView({block:'center'});next.focus({preventScroll:true});return;
-    }
-    if(button.id==='dailySuggest'){suggest();host.querySelector("#dailyPlan summary")?.focus({preventScroll:true});return}
-    if(button.hasAttribute('data-pause')&&timer){
-      if(timer.left!=null){timer.ends=Date.now()+timer.left;timer.left=null;timer.interval=setInterval(displayClock,250);button.textContent='Duraklat'}
-      else {timer.left=Math.max(0,timer.ends-Date.now());clearInterval(timer.interval);button.textContent='Devam et'}
-      displayClock();return;
-    }
-    if(button.dataset.clock){
-      const step=plan().steps.find(item=>item[0]===button.dataset.clock);
-      if(!step)return;
-      stopClock();
-      timer={label:step[1],ends:Date.now()+step[2]*60000,interval:setInterval(displayClock,250)};
-      displayClock();
-    }else if(button.hasAttribute('data-clock-stop')){stopClock();displayClock()}
-    else if(button.dataset.practiceLineup)navigate('lineups',button.dataset.practiceLineup);
-    else if(button.dataset.practiceGo){
-      const target=button.dataset.practiceGo;
-      const account=window.activeAccountData||{};
-      navigate(target==='analysis'?(account.faceit_nickname?'faceit':account.steam_id?'steam':'settings'):target);
-    }else if(button.id==='practiceSaveNote'){
-      log[recordKey()]={...entry(),note:host.querySelector('#practiceNote').value.trim()};
-      save();
-    }
-  });
-  window.addEventListener('clone:account-changed',restore);
-  window.loadTraining=()=>{restore();render()};
+let key='',state=blank(),report=null,status='idle',ticket=0,loadedAt=0,open='',timer=null,sound=null,tactics=[],serversFor='';
+function blank(){return {minutes:30,map:'mirage',days:{},throws:{}}}
+const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString('sv-SE')};
+const dayNumber=()=>Math.floor(Date.parse(dayKey())/864e5);
+const today=()=>state.days[dayKey()]??={};
+const parse=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+const object=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+
+function restore(){
+ const account=window.activeAccountData||{},next=account.account_id?'clone-practice-v3:'+account.account_id:'';
+ if(next===key)return;
+ key=next;stopTimer();state=blank();report=null;status='idle';ticket++;open='';serversFor='';
+ const saved=next&&parse(next);
+ if(saved){
+   state={minutes:lengths[saved.minutes]?saved.minutes:30,map:C.maps[saved.map]?saved.map:'mirage',days:object(saved.days),throws:object(saved.throws)};
+   return;
+ }
+ // Keep finished days and notes from the older three-program page.
+ const old=next&&parse('clone-practice-v2:'+account.account_id);
+ if(!old)return;
+ if(C.maps[old.map])state.map=old.map;
+ for(const [id,entry] of Object.entries(object(old.log))){
+   const date=id.split(':')[0];if(!/^\d{4}-\d\d-\d\d$/.test(date))continue;
+   const day=state.days[date]??={};
+   if(entry?.done?.length)day.done={...day.done,['old-'+id]:entry.done.length*5};
+   if(entry?.note)day.note=[day.note,entry.note].filter(Boolean).join('\n').slice(0,500);
+ }
+}
+function save(){
+ if(!key)return;
+ state.days=Object.fromEntries(Object.entries(state.days).filter(([,d])=>Object.keys(d).length).sort(([a],[b])=>b.localeCompare(a)).slice(0,120));
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{const p=$('.tr-saved');if(p)p.textContent='Tarayıcı kayıt alanına erişilemedi.'}
+}
+
+async function load(force){
+ const account=window.activeAccountData||{};
+ if(!key||(!force&&(status==='loading'||status==='ready'&&Date.now()-loadedAt<6e5)))return;
+ if(!account.faceit_nickname&&!account.steam_id){status='unlinked';report=null;return}
+ const mine=++ticket;status='loading';
+ const get=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(r.status);return r.json()};
+ try{
+   let next=account.faceit_nickname?await get('/api/training'):null;
+   if(!next?.topics?.length&&account.steam_id){
+     const steam=steamReport(await get('/api/cs2/tracking').catch(()=>({})));
+     if(steam.topics.length||!next)next=steam;
+   }
+   if(mine!==ticket)return;
+   report={...next,topics:(next?.topics||[]).filter(t=>topics[t.key]),maps:(next?.maps||[]).filter(m=>C.maps[m.map])};
+   status='ready';loadedAt=Date.now();
+ }catch{if(mine===ticket){status='failed';report=null}}
+ if(mine===ticket)render();
+}
+// Demos hold only this player, so recent matches are compared with the ones before them.
+function steamReport(data){
+ const rows=M.steam(data),out=[];
+ for(const [id,field] of [['adr','adr'],['hs','hs'],['survive','kd']]){
+   const c=M.change(rows,field);
+   if(c&&c.previous>0)out.push({key:id,you:c.recent,before:c.previous,size:c.size,drop:-c.delta/c.previous});
+ }
+ out.sort((a,b)=>b.drop-a.drop);
+ const seen=rows.map(r=>r.mistakes).filter(m=>m?.status==='available'&&m.flashes_thrown>0&&Number.isInteger(m.flashes_without_enemy_blind));
+ const thrown=seen.reduce((n,m)=>n+m.flashes_thrown,0),empty=seen.reduce((n,m)=>n+m.flashes_without_enemy_blind,0);
+ if(thrown>=10)out.push({key:'flash',you:100*(thrown-empty)/thrown});
+ return {source:'steam',topics:out,maps:[],matches:rows.length};
+}
+
+const topic=()=>topics[today().topic]?today().topic:report?.topics[0]?.key||Object.keys(topics)[dayNumber()%6];
+const map=()=>C.maps[today().map]?today().map:report?.maps[0]?.map||state.map;
+function plan(){
+ const n=dayNumber(),mins=lengths[state.minutes],pick=(list)=>list[n%list.length],focus=topic();
+ const list=[
+   {id:'warmup',kind:'Isınma',mins:mins[0],drill:pick(warmups)},
+   {id:'focus-'+focus,kind:'Bugünün konusu',mins:mins[1],drill:pick(drills[focus])},
+   {id:'throws',kind:'Atışlar',mins:mins[2],title:'Üç atış öğren'}];
+ const rounds=tactics.filter(t=>t.map===map());
+ if(mins[3])list.push({id:'tactic',kind:'Taktik',mins:mins[3],title:'Bir pro raundu izle',round:rounds[n%rounds.length]});
+ return list;
+}
+// Throws not learned yet come first: favourites, then clips, then what tournament teams use most.
+function throwsToday(){
+ const kinds={flash:['flash'],utility:['molotov','he']}[topic()],favorites=parse('clonecs-nade-favorites')||[];
+ const uses=r=>Object.values(C.used(r)).reduce((a,b)=>a+b,0);
+ const score=r=>(kinds?.includes(r.type)?1000:0)+(favorites.includes?.(r.id)?500:0)+(r.clip?200:0)+Math.min(99,uses(r));
+ const learned=r=>state.throws[r.id]&&state.throws[r.id]!==dayKey()?1:0;
+ const rows=[...(C.read().maps[map()]?.lineups||[])].sort((a,b)=>learned(a)-learned(b)||score(b)-score(a)||a.id.localeCompare(b.id));
+ // The catalog holds several ways to the same landing; one per title is enough for a day.
+ const seen=new Set();
+ return rows.filter(r=>!seen.has(r.title)&&seen.add(r.title)).slice(0,3);
+}
+
+const num=(v,k)=>v==null?'—':v.toFixed(k==='survive'&&report.source==='steam'?2:topics[k].digits)+(topics[k].unit||(k==='flash'&&report.source==='steam'?'%':''));
+const spell=n=>'<b data-no-translate>'+n+'</b>';
+function heading(){
+ const m=map(),hard=report?.maps[0],row=report?.maps.find(r=>r.map===m);
+ const why=today().map?'Haritayı bugün için sen seçtin.':hard?'Son maçlarında en düşük kazanma oranın bu haritada.':'';
+ return `<header class="ng-heading">
+  <div class="ng-mapbox"><h1><button type="button" class="tc-map" aria-expanded="false" aria-controls="practiceMaps"><img src="/static/map-scenes/de_${m}.webp" alt=""><span data-no-translate>${C.maps[m]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h1>
+   <div id="practiceMaps" class="ng-maps" role="group" aria-label="Harita" hidden>${Object.entries(C.maps).map(([id,name])=>`<button type="button" data-map="${id}" aria-pressed="${id===m}"><img src="/static/map-scenes/de_${id}.webp" alt="" loading="lazy"><span data-no-translate>${name}</span></button>`).join('')}</div></div>
+  <div class="tc-sides" role="group" aria-label="Süre">${Object.keys(lengths).map(n=>`<button type="button" data-minutes="${n}" aria-pressed="${Number(n)===state.minutes}">${n} dk</button>`).join('')}</div>
+  ${why?`<p class="tc-lead"><span>${why}</span>${row?` <span class="tr-record">${row.won} / ${row.played} galibiyet</span>`:''}</p>`:''}
+ </header>`;
+}
+function previous(id){
+ const found=Object.entries(state.days).filter(([d,v])=>d<dayKey()&&Number.isInteger(v.results?.[id])).sort(([a],[b])=>b.localeCompare(a))[0];
+ return found?found[1].results[id]:null;
+}
+function body(step){
+ let html='';
+ if(step.drill){
+   const [id,,text,question,of,where]=step.drill,last=previous(id),value=today().results?.[id];
+   html=`<p>${text}</p>${places[where]?`<p class="tr-where">${places[where]}</p>`:''}
+    ${where==='dm'?'<div class="tr-servers server-picks"></div>':''}
+    <label class="tr-result"><span>${question}</span><span class="tr-count"><input type="number" inputmode="numeric" min="0" max="${of}" data-result="${id}" value="${value??''}" aria-label="${question}"><span data-no-translate>/ ${of}</span></span></label>
+    ${last!==null?`<p class="tr-last"><span>Geçen sefer</span> ${spell(last+' / '+of)}</p>`:''}`;
+   if(where==='retake')html+='<button type="button" data-go="servers">Sunucu seç</button>';
+ }else if(step.id==='throws'){
+   const rows=throwsToday();
+   html='<p>Her atışı art arda üç kez tuttur. Tutturduğunu işaretle, yarın yerine yenisi gelir.</p>'+
+    (rows.length?`<ul class="tr-throws">${rows.map(r=>`<li><button type="button" data-throw="${esc(r.id)}"><span class="ng-icon" data-kind="${r.type}">${C.icon(r.type)}</span><span data-no-translate>${esc(r.title)}</span></button><label><input type="checkbox" data-learned="${esc(r.id)}"${state.throws[r.id]?' checked':''}>Tuttu</label></li>`).join('')}</ul>`:'<p>Bu haritada kayıtlı atış yok.</p>');
+ }else{
+   html='<p>Önce bir oyuncuyu seç ve yalnızca onu izle. Bombayı ne zaman attığına, nerede beklediğine bak.</p>'+
+    (step.round?`<button type="button" data-round="${esc(step.round.id)}"><span class="ng-side" data-side="${step.round.side}">${step.round.side}</span><span data-no-translate>${esc(step.round.title)} · ${esc(step.round.team)}</span></button>`:'<p>Bu haritada henüz taktik yok</p>');
+ }
+ return html;
+}
+function steps(){
+ const list=plan(),done=today().done||{};
+ if(!list.some(s=>s.id===open))open=list.find(s=>!done[s.id])?.id||'';
+ const finished=list.filter(s=>done[s.id]).length;
+ return `<section class="tc-panel tr-plan" aria-labelledby="trPlan">
+  <div class="ng-top"><h2 id="trPlan">Bugünün planı</h2><span data-no-translate>${finished} / ${list.length}</span></div>
+  <ol>${list.map((s,i)=>{
+    const on=s.id===open,ready=done[s.id];
+    return `<li data-step="${s.id}"${on?' data-open':''}${ready?' data-done':''}>
+     <button type="button" class="tr-step" data-open-step="${s.id}" aria-expanded="${on}"><b data-no-translate>${ready?'✓':i+1}</b><span><small>${s.kind}</small><strong>${s.drill?s.drill[1]:s.title}</strong></span><span class="tr-mins">${s.mins} dk</span></button>
+     ${on?`<div class="tr-body">${body(s)}<div class="tr-run"><output class="tr-clock" data-no-translate></output><button type="button" class="tc-button" data-timer></button><button type="button" data-finish>${ready?'Geri al':'Bitirdim'}</button></div></div>`:''}</li>`}).join('')}</ol>
+  ${finished===list.length?'<p class="tr-all">Bugünlük tamam. Şimdi maça gir, yarın plan yeni maçlarına göre değişir.</p>':''}
+ </section>`;
+}
+function chart(row){
+ const n=row.places.filter(p=>p!==null).length;
+ return `<figure class="tr-chart"><figcaption><span>Maç maç sıran</span> · <span>${topics[row.key].name}</span></figcaption>
+  <div dir="ltr" role="img" aria-label="Maç maç sıran" data-no-translate>${row.places.map(p=>`<i${p===null?' data-none':p<=5?' data-good':''} style="--h:${p===null?0:(11-p)*10}%"><b>${p===null?'—':Math.round(p)}</b></i>`).join('')}</div>
+  <p>${n>1?'Soldan sağa eskiden yeniye. 1 lobinin en iyisi, 10 sonuncusu.':''}</p></figure>`;
+}
+function why(){
+ const chosen=topic(),rows=report?.topics||[],row=rows.find(t=>t.key===chosen),lobby=report?.source==='faceit';
+ let lead='',action='';
+ if(status==='loading')lead='Son maçların okunuyor…';
+ else if(status==='unlinked'){lead='Planın kendi maçlarından kurulsun istersen FACEIT hesabını bağla. O zamana kadar konuyu kendin seç.';action='<button type="button" class="tc-button" data-connect>FACEIT hesabını bağla</button>'}
+ else if(status==='failed'){lead='Maç verine şu an ulaşılamadı. Konuyu kendin seçebilirsin.';action='<button type="button" data-reload>Tekrar dene</button>'}
+ else if(!rows.length)lead='Karşılaştırma için yeterli maç yok. En az 5 tam maçtan sonra konuyu maçların belirler.';
+ else if(lobby)lead=rows[0].place>5.5?'Aynı maçlardaki diğer 9 oyuncuya göre en geride olduğun konu üstte.':'Aynı maçlarda lobinin altında kaldığın bir konu yok. En az önde olduğun konu üstte.';
+ else lead=rows[0].drop>0?'Steam demolarında önceki maçlarına göre en çok düşen konu üstte.':'Steam demolarında önceki maçlarına göre düşen bir konu yok.';
+ const item=(id,r)=>{
+   const label=report?.source==='steam'&&steamLabels[id]||topics[id].label;
+   const compare=r?`<span class="tr-versus"><span><span>Sen</span> ${num(r.you,id)}</span>${r.lobby!=null?`<span><span>Lobi</span> ${num(r.lobby,id)}</span>`:r.before!=null?`<span><span>Önce</span> ${num(r.before,id)}</span>`:''}</span>`:'';
+   const line=r?.place?`<span class="tr-line" dir="ltr" style="--at:${(r.place-1)/9*100}%"${r.place<=5.5?' data-good':''} aria-hidden="true"></span>`:'';
+   return `<button type="button" data-topic="${id}" aria-pressed="${id===chosen}"><span class="tr-topic"><strong>${topics[id].name}</strong>${r?`<small>${label}</small>`:''}</span>${compare}${line}</button>`};
+ return `<aside class="tc-panel tr-why" aria-labelledby="trWhy" aria-busy="${status==='loading'}">
+  <h2 id="trWhy">Neye çalışmalısın?</h2><p>${lead}</p>${action}
+  ${status==='loading'?'<div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div>':
+    `<div class="tr-topics${rows.length?'':' tr-plain'}" role="group" aria-label="Bugünün konusu">${rows.length?rows.map(r=>item(r.key,r)).join(''):Object.keys(topics).map(id=>item(id)).join('')}</div>`}
+  ${rows.length?'<p class="tr-hint">Başka bir konuya basarsan bugünün planı ona göre değişir.</p>':''}
+  ${row?.places?chart(row):''}
+ </aside>`;
+}
+function week(){
+ const lang=document.documentElement.lang||'tr';
+ const days=[6,5,4,3,2,1,0].map(back=>{
+   const id=dayKey(back),mins=Object.values(state.days[id]?.done||{}).reduce((a,b)=>a+(Number(b)||0),0);
+   return {mins,name:new Date(id+'T12:00:00').toLocaleDateString(lang,{weekday:'short'}),now:!back};
+ });
+ const top=Math.max(45,...days.map(d=>d.mins)),sum=days.reduce((a,d)=>a+d.mins,0);
+ return `<section class="tc-panel tr-week" aria-labelledby="trWeek"><div class="ng-top"><h2 id="trWeek">Son 7 gün</h2><span>${sum} dk</span></div>
+  <div class="tr-days" data-no-translate>${days.map(d=>`<div${d.now?' data-now':''}><i style="--h:${d.mins/top*100}%"></i><b>${d.mins||''}</b><span>${esc(d.name)}</span></div>`).join('')}</div></section>
+ <section class="tc-panel tr-note"><label for="practiceNote"><h2>Çalışma notu</h2></label><p id="trAsk">Bir sonraki maçta neyi tekrar edeceksin?</p><textarea id="practiceNote" rows="3" maxlength="500" aria-describedby="trAsk">${esc(today().note||'')}</textarea><p class="tr-saved" role="status">Çalışmaların ve notların bu tarayıcıda saklanır.</p></section>`;
+}
+function render(){
+ if(!host.firstChild)host.innerHTML='<div class="ng tc tr"><div class="tr-head"></div><div class="tc-grid tr-grid"><div class="tr-left"></div><div class="tr-right"></div></div><div class="tr-foot"></div></div>';
+ const focus=host.contains(document.activeElement)?mark(document.activeElement):'',picks=$('.tr-servers'),keep=picks&&serversFor===map()?picks:null;
+ $('.tr-head').innerHTML=heading();$('.tr-left').innerHTML=steps();$('.tr-right').innerHTML=why();$('.tr-foot').innerHTML=week();
+ const box=$('.tr-servers');
+ if(box){if(keep)box.replaceWith(keep);else{serversFor=map();window.practiceServers(box,map())}}
+ paintClock();if(focus)$(focus)?.focus({preventScroll:true});
+}
+// Enough of an element's identity to find it again after the page is drawn anew.
+function mark(n){
+ for(const name of ['data-minutes','data-topic','data-open-step','data-map','data-learned','data-result','data-timer','data-finish','data-reload'])
+   if(n.hasAttribute(name))return '['+name+'="'+CSS.escape(n.getAttribute(name))+'"]';
+ return n.id?'#'+n.id:n.classList.contains('tc-map')?'.tc-map':'';
+}
+
+function stopTimer(){if(timer)clearInterval(timer.tick);timer=null;hush()}
+function hush(){try{sound?.close()}catch{}sound=null}
+// Booked on the audio clock: browsers slow page timers down while the game is in front.
+function book(seconds){
+ hush();const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+ try{
+   sound=new Audio();
+   for(const [after,pitch] of [[0,660],[.25,880]]){
+     const o=sound.createOscillator(),g=sound.createGain(),at=sound.currentTime+seconds+after;
+     o.frequency.value=pitch;g.gain.setValueAtTime(0,sound.currentTime);g.gain.setValueAtTime(.12,at);g.gain.exponentialRampToValueAtTime(.001,at+.22);
+     o.connect(g).connect(sound.destination);o.start(at);o.stop(at+.24);
+   }
+ }catch{sound=null}
+}
+const leftMs=()=>timer.left??Math.max(0,timer.ends-Date.now());
+function run(){
+ const step=plan().find(s=>s.id===open);if(!step)return;
+ if(timer?.step===open&&leftMs()>0){
+   if(timer.left==null){timer.left=leftMs();clearInterval(timer.tick);hush()}
+   else{timer.ends=Date.now()+timer.left;timer.left=null;timer.tick=setInterval(paintClock,250);book(leftMs()/1000)}
+ }else{
+   stopTimer();timer={step:open,left:null,ends:Date.now()+step.mins*6e4,tick:setInterval(paintClock,250)};book(step.mins*60);
+ }
+ paintClock();
+}
+function paintClock(){
+ const out=$('.tr-clock');if(!out)return;
+ const step=plan().find(s=>s.id===open),mine=timer?.step===open,secs=mine?Math.ceil(leftMs()/1000):(step?.mins||0)*60;
+ const text=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0'),b=$('[data-timer]');
+ if(out.textContent!==text)out.textContent=text;
+ out.toggleAttribute('data-over',mine&&!secs);
+ const label=!mine?'Süreyi başlat':!secs?'Yeniden başlat':timer.left==null?'Duraklat':'Devam et';
+ if(b.dataset.label!==label){b.dataset.label=label;b.textContent=label}
+ if(mine&&!secs)clearInterval(timer.tick);
+}
+function finish(){
+ const day=today(),step=plan().find(s=>s.id===open);if(!step)return;
+ day.done??={};
+ if(day.done[step.id]){delete day.done[step.id];if(!Object.keys(day.done).length)delete day.done}
+ else{day.done[step.id]=step.mins;if(timer?.step===step.id)stopTimer();open=''}
+ save();render();
+ $('[data-open-step][aria-expanded=true]')?.focus({preventScroll:true});
+}
+function change(edit){edit(today());stopTimer();open='';save();render()}
+function maps(show){
+ const b=$('.tc-map'),box=$('#practiceMaps');if(!b)return;
+ box.hidden=!show;b.setAttribute('aria-expanded',String(show));
+}
+async function go(tab,event,detail){await window.selectMainTab(tab);if(event)window.dispatchEvent(new CustomEvent(event,{detail}))}
+
+host.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.classList.contains('tc-map'))maps($('#practiceMaps').hidden);
+ else if(d.map)change(day=>{day.map=d.map;state.map=d.map});
+ else if(d.minutes)change(()=>{state.minutes=Number(d.minutes)});
+ else if(d.topic)change(day=>{day.topic=d.topic});
+ else if(d.openStep){open=open===d.openStep?'none':d.openStep;if(open==='none'){open='';b.setAttribute('aria-expanded','false');b.nextElementSibling?.remove();b.parentElement.removeAttribute('data-open')}else render()}
+ else if(d.timer!==undefined)run();
+ else if(d.finish!==undefined)finish();
+ else if(d.throw)go('lineups','clone:nades:open',{map:map(),id:d.throw});
+ else if(d.round)go('tactics','clone:tactics:map',{map:map(),id:d.round});
+ else if(d.go)go('servers');
+ else if(d.connect!==undefined){await go('settings');document.getElementById('connectionsTitle')?.scrollIntoView({block:'start'});document.getElementById('savedFaceitNickname')?.focus({preventScroll:true})}
+ else if(d.reload!==undefined){load(true);render()}
+});
+host.addEventListener('input',e=>{if(e.target.id==='practiceNote'){const v=e.target.value.slice(0,500);if(v)today().note=v;else delete today().note;save()}});
+host.addEventListener('change',e=>{
+ const d=e.target.dataset;
+ if(d.learned){if(e.target.checked)state.throws[d.learned]=dayKey();else delete state.throws[d.learned];save()}
+ else if(d.result){
+   const day=today(),v=e.target.value.trim(),n=Math.min(Number(e.target.max),Math.max(0,Math.round(Number(v))));
+   day.results??={};if(v===''||!Number.isFinite(n))delete day.results[d.result];else{day.results[d.result]=n;e.target.value=n}
+   save();
+ }
+});
+document.addEventListener('click',e=>{if(!host.hidden&&!e.target.closest?.('#trainingTab .ng-mapbox'))maps(false)});
+host.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.tc-map')?.getAttribute('aria-expanded')==='true'){maps(false);$('.tc-map').focus()}});
+window.addEventListener('clone:account-changed',()=>{restore();loadedAt=0;if(status!=='loading')status='idle';if(!host.hidden){load();render()}});
+window.addEventListener('clone:training:topic',e=>{if(topics[e.detail]&&key)change(day=>{day.topic=e.detail})});
+window.addEventListener('clone:language',()=>{if(!host.hidden&&host.firstChild)render()});
+window.loadTraining=async()=>{
+ restore();load();render();
+ await Promise.all([C.ready,tactics.length||fetch('/static/tactics/index.json?v=1').then(r=>r.json()).then(rows=>{tactics=rows}).catch(()=>{})]);
+ if(!host.hidden)render();
+};
 })();

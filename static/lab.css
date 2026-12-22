@@ -73,16 +73,12 @@ body .app-tabs .app-tab[aria-selected=true],body .esports-nav button[aria-presse
 body .tab-panel .exercise-card.is-next{border-color:var(--accent);background:linear-gradient(135deg,#293748,#24272c 75%)}
 .lab-coach{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,36px);padding:clamp(16px,2.3vw,32px);margin:20px 0}
 .lab-coach>div,.server-picks>article>div,.plot-controls>*{min-width:0}
-.lab-steps ol{padding-inline-start:22px;line-height:1.55;color:#d9dee8}
-.lab-steps li{margin:16px 0;padding-inline-start:6px}
-.lab-steps li::marker{color:var(--iris);font-weight:750}
 .server-picks{display:grid;gap:10px;padding:14px 0;overflow-wrap:anywhere}
 .server-picks article,.own-server{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:#191d23;border:1px solid var(--line);padding:14px;border-radius:14px}
 .server-picks article div:last-child{display:flex;flex-wrap:wrap;gap:8px}
 .server-picks :is(code,small){display:block;font-size:13px;margin:4px 0;color:var(--muted)}
 .server-picks .button-cta,body .server-picks button,#guestRefresh,#reloadTraining,#nextDrill{font-size:14px;min-height:42px;padding:10px 15px}
 .own-server span{color:#c5b6eb}
-body .practice-timer{flex-wrap:wrap;gap:10px;background:#22354b;border-radius:14px}
 body #results .dashboard,body #steamPerformanceLab{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding:clamp(14px,2vw,30px);overflow:visible;margin:18px 0}
 body #results .dashboard>*{margin-block:0;min-width:0}
 body #results .dashboard .dashboard-metrics,body .tab-panel .performance-map-grid,.life-grid,body .tab-panel .steam-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:12px;margin-block:16px}
@@ -135,7 +131,6 @@ body [hidden]{display:none!important}
 body:has(#landingPage:not([hidden])) .site-header .brand img.site-logo{object-fit:contain;width:clamp(106px,12vw,165px);object-position:left center;mix-blend-mode:normal}
 body .site-header .profile-widget-initials,body #profileWidgetInitials{background:#324965;color:#f2f0e9}
 body .tab-panel .exercise-title span,body .tab-panel .workspace-text-button{color:#aaccff}
-body .tab-panel .practice-timer{border-color:#506a89}
 body .tab-panel .server-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(164px,100%),1fr));align-items:end}
 body .tab-panel .server-filters :is(input,select){max-width:100%;min-width:0}
 .ping-form summary{font-size:14px;color:#bfdaff;cursor:pointer;padding-block:10px}
@@ -151,7 +146,6 @@ body #appTabs.app-tabs .app-tab:hover{color:#fff;background:#ffffff0d}
 body #appTabs.app-tabs .app-tab[aria-selected=true]{color:#acd4ff;background:#78a9d91c;border-color:#78a9d94d;box-shadow:inset 3px 0 #78a9d9}
 body #appTabs .workspace-nav-title span{color:#bac7d4}
 body #profileWidget .profile-avatar,body #profileWidget #profileWidgetInitials{background:#324965;color:#fff}
-body #practiceCity{margin:0 8px 12px;max-width:100%}
 body #appTabs .sidebar-toggle{color:var(--text);border-radius:10px}
 body .aim-sketch{margin:12px 0;display:grid;grid-template-columns:minmax(90px,42%) 1fr;gap:12px;align-items:center;font-size:13px;line-height:1.6}
 .aim-sketch svg{width:100%;border-radius:10px;background:var(--bg)}

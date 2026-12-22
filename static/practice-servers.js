@@ -66,7 +66,7 @@
       },Math.max(0,expires-Date.now())));
     }catch{if(box.dataset.run===run)box.innerHTML='<p>Listeye ulaşılamadı.</p><button class="secondary" data-reload-picks>Tekrar dene</button>'}
   }
-  window.practiceServers=(box,map,refresh)=>picks(box,'Deathmatch',map,el('practiceCity'),refresh);
+  window.practiceServers=(box,map,refresh)=>{box.dataset.map=map;return picks(box,'Deathmatch',map,null,refresh)};
   const guest=el('guestServers');
   const load=refresh=>picks(guest,el('serverMode').value,null,el('guestCity'),refresh);
   el('serverMode').onchange=()=>{el('guestCity').value='';load(false)};
@@ -80,7 +80,7 @@
     const btn=e.target.closest('[data-connect-copy],[data-reload-picks]');
     if(!btn)return;
     if(btn.hasAttribute('data-reload-picks')){
-      if(guest.contains(btn))load(true);else window.practiceServers(btn.parentElement,el('practiceMap').value,true);
+      if(guest.contains(btn))load(true);else window.practiceServers(btn.parentElement,btn.parentElement.dataset.map,true);
     }else if(valid(btn.dataset.connectCopy)){
       try{await navigator.clipboard.writeText('connect '+btn.dataset.connectCopy);btn.textContent='Kopyalandı'}
       catch{btn.textContent='connect '+btn.dataset.connectCopy}

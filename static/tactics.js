@@ -244,7 +244,8 @@ seek.oninput=()=>{const t=Number(seek.value);stop();time=t;frame()};
 document.addEventListener('click',e=>{if(!e.target.closest?.('.tc .ng-mapbox'))menu(false)});
 $('.ng-mapbox').addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#tacticMaps').hidden){menu(false);$('.tc-map').focus()}});
 window.addEventListener('clone:tactics:map',e=>{
- const next=Object.hasOwn(C.maps,e.detail)?e.detail:map;
+ const id=e.detail?.map??e.detail,next=Object.hasOwn(C.maps,id)?id:map;
+ if(e.detail?.id){active=e.detail.id;side='all'}
  if(index.length)showMap(next);else{map=next;load()}
 });
 reduced.addEventListener('change',stop);

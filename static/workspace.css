@@ -110,8 +110,6 @@
   margin-bottom: 1rem;
 }
 .practice-controls label { flex: 1 1 9rem; max-width: 17rem; }
-.practice-meter { flex: 1 1 10rem; color: #dedce0; }
-.practice-meter progress { width: 100%; accent-color: #78a9d9; }
 .practice-timer {
   background: #15171b;
   border: 1px solid #78a9d9;
@@ -119,20 +117,14 @@
   margin-bottom: 1rem;
   border-radius: 8px;
 }
-.practice-timer strong { font-variant-numeric: tabular-nums; font-size: 1.4rem; }
 .exercise-card { display: flex; flex-direction: column; }
 .exercise-title span { color: #ccdef7; font-size: .85rem; white-space: nowrap; }
 .exercise-card p { flex: 1; }
 .exercise-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .workspace-text-button { border: 1px solid transparent; background: transparent; color: #a6c7f0; }
-.practice-check { margin-top: .9rem; }
-.practice-check input { accent-color: #78a9d9; }
 .practice-supplement { margin-top: 1rem; }
 .practice-supplement h2 { font-size: 1.1rem; margin: 0 0 .7rem; }
 .practice-supplement textarea { margin: .5rem 0; resize: vertical; }
-.practice-suggestions { display: flex; flex-wrap: wrap; gap: .6rem; }
-.practice-suggestions button { display: inline-flex; gap: .45rem; align-items: center; text-align: left; }
-.practice-suggestions svg { flex: 0 0 1.15rem; width: 1.15rem; height: 1.15rem; }
 .tracking-results { margin-top: 1.5rem; }
 .tracking-results h2 { margin-top: 0; }
 .tab-panel :is(button, a, input, select, textarea):focus-visible {

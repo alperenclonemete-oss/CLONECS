@@ -27,15 +27,8 @@ body .tab-panel .performance-switch button[data-metric]:hover {border-color:var(
 body .plot-reader input[type=range]{width:100%;min-height:44px;padding:0;margin:0;cursor:pointer;accent-color:var(--cl-action);appearance:auto}
 body .tab-panel svg circle.plot-current{fill:var(--cl-ink);stroke:var(--cl-action);stroke-width:3px}
 body .tab-panel :is(.exercise-card,.practice-supplement,.connection-card){color:var(--cl-ink)}
-.daily-practice{margin-block:16px;line-height:1.55;overflow-wrap:anywhere}
 #dailyPlan:not(:empty),.atlas-source-note{margin-block:12px;padding:16px;background:var(--cl-surface);border-inline-start:3px solid var(--cl-action);color:var(--cl-sub)}
 #dailyPlan :is(h3,b),.atlas-source-note a{color:var(--cl-ink)}
-#dailyPlan form{display:grid;gap:12px;align-items:end;grid-template-columns:minmax(0,1fr) 100px auto}
-#dailyPlan label{display:grid;gap:4px;min-width:0}
-#dailyPlan label:first-child{grid-column:1/-1}
-#dailyPlan :is(input,textarea){width:100%;max-width:100%;background:var(--cl-black);color:var(--cl-ink);border:1px solid var(--cl-rule);padding:12px;font:inherit}
-#dailyPlan summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-#practiceTimer{flex-wrap:wrap;overflow-wrap:anywhere}
 .match-prefs,.esports-card-bottom{display:flex;gap:12px;flex-wrap:wrap}
 .match-prefs label{display:flex;align-items:center;gap:8px;cursor:pointer}
 body .match-prefs input[type=checkbox]{width:18px;height:18px;accent-color:var(--cl-action)}
@@ -46,7 +39,6 @@ body .esports-opponent .team-star[aria-pressed=true]{color:var(--cl-action)}
 .atlas-source-note{font-size:14px;line-height:1.6}
 .atlas-source-note a{display:block;padding:8px 0;text-underline-offset:4px}
 @media(max-width:720px){
-  #dailyPlan form{grid-template-columns:minmax(0,1fr)}
   .practice-workspace,.performance-lab,.plot-reader,.chart-card,.performance-chart,.esports-card,.server-filters select{min-width:0;max-width:100%}
   .performance-switch,.esports-card-bottom{flex-wrap:wrap}
   .server-filters label:not(.server-check){width:100%}
@@ -57,8 +49,6 @@ body .esports-opponent .team-star[aria-pressed=true]{color:var(--cl-action)}
 
 /* Newly loaded values must be visible on the first paint. */
 body #results > *, body #results .metric {animation:none!important}
-body #dailyPlan button[type=submit]{color:var(--cl-black);background:var(--cl-action);min-height:44px}
-body #dailyPlan textarea{resize:vertical;line-height:1.4}
 body .esports-card-bottom button{flex:1 1 auto}
 @media(max-width:560px){body .esports-card-bottom span{flex-basis:100%}}
 

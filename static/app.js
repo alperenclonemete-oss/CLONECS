@@ -229,7 +229,7 @@ async function loadProfile(nickname){
     if(signal){
       const detail={adr:'DM’de 20 kez durup kısa seri at. İlk mermi isabetini not et.',hs:'Kafa hizasını koruyarak 30 tekli atış dene. Vuruşları say.',kd:'Son iki ölümünü izle. Temasta takas alabilecek bir takım arkadaşın var mıydı?'}[signal.key];
       $('coach').insertAdjacentHTML('afterbegin','<div class="recommendation"><h3>'+({adr:'ADR',hs:'HS %',kd:'K/D'})[signal.key]+' · '+signal.previous.toFixed(2)+' → '+signal.recent.toFixed(2)+'</h3><p>Önceki 5 kayıt → son 5 kayıt</p><p>'+detail+'</p><button type="button" class="secondary" id="coachStart">Öneriyi başlat</button></div>');
-      $('coachStart').onclick=async()=>{await selectMainTab('training');$('dailySuggest')?.click()};
+      $('coachStart').onclick=async()=>{await selectMainTab('training');window.dispatchEvent(new CustomEvent('clone:training:topic',{detail:signal.key==='kd'?'survive':signal.key}))};
     }
     if(statsResult.status==='fulfilled'){
       const lifetime=statsResult.value.lifetime||{};
