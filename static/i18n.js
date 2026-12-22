@@ -40,7 +40,7 @@
       return word('analiz edilmiş kayıt')+': '+m[1]+'. '+word(m[2])+' '+word('Eksik değerler ortalamaya katılmaz.');
     if ((m = s.match(/^(Son|Kayıt|Sayfa|Adım|Bot sayacı|En düşük|En yüksek|son değer|Karşılaştırılan) ([-+\d.,%—]+)(.*)$/)))
       return word(m[1])+' '+m[2]+(m[3]?' '+word(m[3].trim()):'');
-    if ((m = s.match(/^([\d—]+(?: \/ [\d—]+)?) (.+)$/)) && rows.has(m[2])) return m[1]+' '+word(m[2]);
+    if ((m = s.match(/^([\d.—]+(?: \/ [\d.—]+)?) (.+)$/)) && rows.has(m[2])) return m[1]+' '+word(m[2]);
     if ((m = s.match(/^(.+?) (takım logosu|logosu|FACEIT profil fotoğrafı|profil fotoğrafı|favori takım|kaydını kaldır|kaydet|atışları|kayıt sırası grafiği|taktik çizim haritası)$/)))
       return word(m[2])+': '+m[1];
     if ((m = s.match(/^([^:]+): (.+)$/)) && rows.has(m[1])) return word(m[1])+': '+m[2];

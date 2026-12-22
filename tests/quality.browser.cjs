@@ -29,8 +29,8 @@ async function open(browser, mode) {
   await page.goto(endpoint);
   await page.waitForTimeout(750);
   assert(await page.locator('#cl-hero-title').isVisible());
-  assert.equal(await page.locator('.cl-feature-card').count(),3);
-  assert.equal(await page.locator('#all-tools .cl-tool').count(),9);
+  assert.equal(await page.locator('.vf').count(),8);
+  assert.equal(await page.locator('.vf-steps button').count(),32);
   assert.equal(await page.locator('html.lenis').count(),Number(mode==='desktop'));
   assert.equal(await page.locator('.pin-spacer').count(),0);
   return page;

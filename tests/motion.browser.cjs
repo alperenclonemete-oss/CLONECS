@@ -6,6 +6,17 @@ const {chromium} = require('playwright');
 const root = path.resolve(__dirname, '../static');
 const endpoint = 'http://localhost:8776';
 const errors = [];
+const asked = [];
+// Films need byte ranges, otherwise the browser cannot jump to a step.
+function film(route, name) {
+  const file = path.resolve(__dirname, '../clips/tour', path.basename(name));
+  asked.push(path.basename(name));
+  if (film.empty) return route.fulfill({status:503});
+  const body = fs.readFileSync(file), m = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range || '');
+  const from = m ? +m[1] : 0, to = m && m[2] ? +m[2] : body.length - 1;
+  return route.fulfill({status: m ? 206 : 200, contentType: 'video/mp4', body: body.subarray(from, to + 1),
+    headers: {'accept-ranges': 'bytes', ...(m ? {'content-range': `bytes ${from}-${to}/${body.length}`} : {})}});
+}
 async function open(browser, mode) {
   const mobile = mode === 'touch';
   const page = await browser.newPage({
@@ -20,6 +31,7 @@ async function open(browser, mode) {
     const url = new URL(route.request().url());
     if (url.origin !== endpoint) return route.abort();
     if (url.pathname.startsWith('/api/')) return route.fulfill({json:{authenticated:false,items:[]}});
+    if (url.pathname.startsWith('/tour/')) return film(route, url.pathname);
     const name = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/static\//,'');
     if (mode==='fallback' && name.includes('vendor/')) return route.abort();
     const file = path.resolve(root,name);
@@ -29,8 +41,8 @@ async function open(browser, mode) {
   await page.goto(endpoint);
   await page.waitForTimeout(750);
   assert(await page.locator('#cl-hero-title').isVisible());
-  assert.equal(await page.locator('.cl-feature-card').count(),3);
-  assert.equal(await page.locator('#all-tools .cl-tool').count(),9);
+  assert.equal(await page.locator('.vf').count(),8);
+  assert.equal(await page.locator('.vf-steps button').count(),32);
   assert.equal(await page.locator('html.lenis').count(),Number(mode==='desktop'));
   assert.equal(await page.locator('.pin-spacer').count(),0);
   return page;
@@ -62,6 +74,7 @@ async function open(browser, mode) {
       await p.locator('#authModal').waitFor({state:'hidden'});
       assert.equal(await hasLenis(),1);
     }
+    assert.equal(asked.length,0,'No film may load before the visitor reaches one');
     await p.mouse.move(800,540);
     await p.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
     await p.waitForTimeout(200);
@@ -71,13 +84,29 @@ async function open(browser, mode) {
     await p.keyboard.press('PageDown');
     await p.waitForTimeout(520);
     assert(await p.evaluate(()=>scrollY)>500);
-    await p.locator('#all-tools > summary').press('Enter');
-    assert.equal(await p.locator('#all-tools .cl-tool:visible').count(),9);
-    assert(await p.locator('#feature-config ul').isVisible());
-    await p.locator('#all-tools > summary').press('Enter');
-    await p.evaluate(()=>document.getElementById('features').scrollIntoView({behavior:'instant'}));
-    await p.waitForTimeout(600);
-    assert.equal(await p.locator('.cl-feature-card').first().evaluate(e=>getComputedStyle(e).opacity),'1');
+    const film1=p.locator('#feature-lineups'),film2=p.locator('#feature-tactics');
+    const playing=x=>x.locator('video').evaluate(v=>!v.paused&&v.readyState>1);
+    await film1.locator('.vf-screen').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
+    await p.locator('#feature-lineups.is-playing').waitFor();
+    await film2.locator('.vf-screen').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
+    await p.locator('#feature-tactics.is-playing').waitFor();
+    assert.equal(await playing(film1),false);assert.equal(await playing(film2),true);
+    assert.deepEqual([...new Set(asked)],['lineups-desktop-tr.mp4','tactics-desktop-tr.mp4']);
+    await film2.locator('.vf-steps button').nth(2).click();
+    await p.waitForFunction(()=>document.querySelectorAll('#feature-tactics .vf-steps button')[2].getAttribute('aria-current')==='step');
+    const third=await film2.locator('video').evaluate(async v=>[v.currentTime,(await fetch('/static/tour/times.json').then(r=>r.json())).tactics.desktop]);
+    assert(third[0]>=third[1][2]&&third[0]<third[1][3],'step 3 '+third);
+    assert.equal(await film2.locator('[aria-current]').count(),1);
+    await film2.locator('.vf-toggle').click();
+    await p.waitForTimeout(300);assert.equal(await playing(film2),false);
+    assert.equal(await film2.locator('.vf-toggle').getAttribute('aria-label'),'Videoyu oynat');
+    await p.evaluate(()=>scrollBy({top:60,behavior:'instant'}));
+    await p.waitForTimeout(500);assert.equal(await playing(film2),false,'A paused film stays paused');
+    await film2.locator('.vf-toggle').click();
+    await p.locator('#feature-tactics.is-playing').waitFor();
+    await p.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+    await p.waitForTimeout(400);assert.equal(await playing(film2),false);
+    console.log('PASS films load late, play one at a time, jump to a step and pause');
     await p.evaluate(()=>{
       const el=document.createElement('div');
       el.id='nested-scroll';
@@ -117,32 +146,26 @@ async function open(browser, mode) {
     assert(await p.locator('#registerPanel').isVisible());
     await p.keyboard.press('Escape');
     await p.locator('#authModal').waitFor({state:'hidden'});
-    for(const id of ['faceit','lineup','training']){
-      const target=id==='lineup'?'lineups':id;
-      await p.locator('[data-explore='+id+']').click();
-      assert(await p.locator('#feature-'+target+' ul').isVisible());
-      assert(await p.locator('#feature-'+target).evaluate(el=>el===document.activeElement));
+    for(const id of ['faceit','lineups','training']){
+      await p.locator('.vf-jump a[href="#feature-'+id+'"]').click();
+      assert(await p.locator('#feature-'+id).evaluate(el=>el===document.activeElement&&Math.abs(el.getBoundingClientRect().top)<200));
     }
     assert.equal(await p.locator('#newRoutine').count(),0);
     await p.locator('#preview-tab-lineup').click();
     await p.locator('#preview-lineup a').click();
-    await p.locator('.tour-switch button').nth(1).click();
-    assert(await p.locator('.tour-frames img').nth(1).evaluate(async img=>{await img.decode();return img.classList.contains('is-on')}));
+    assert(await p.locator('#feature-lineups').evaluate(el=>el===document.activeElement));
     assert.equal(await p.locator('#serverAddress,#serverConnect,.manual-address,.vt-sky img').count(),0);
     assert.equal(await p.locator('#serverMode,#guestRefresh,#guestServers').count(),3);
     assert.equal(await p.locator('#access article').count(),3);
     assert.equal(await p.locator('#access button').count(),1);
     assert.equal(await p.locator('#landingPage').getByText(/Kitchen Window|Kulenin en üst/).count(),0);
-    await p.locator('#tour-point').press('Home');
-    assert.equal(await p.locator('.tour-foot output').innerText(),'30%');
-    await p.locator('#tour-point').press('End');
-    assert.equal(await p.locator('.tour-foot output').innerText(),'74%');
-    await p.locator('#tour-play').click();
-    await p.waitForTimeout(1200);
-    await p.locator('#tour-play').click();
-    assert.notEqual(await p.locator('#tour-clock').innerText(),'05:00');
-    await p.locator('#tour-reset').click();
-    assert.equal(await p.locator('#tour-clock').innerText(),'05:00');
+    film.empty=true;
+    const servers=p.locator('#feature-servers');
+    await servers.locator('.vf-screen').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
+    await p.locator('#feature-servers.is-stuck').waitFor();
+    assert.equal(await servers.locator('.vf-toggle').isVisible(),false);
+    assert(await servers.locator('img').evaluate(async i=>{await i.decode();return i.naturalWidth>1000}),'The still picture stays when films run out');
+    film.empty=false;
     await p.locator('#faq summary').first().press('Enter');
     assert(await p.locator('#faq details p').first().isVisible());
     await p.locator('#access [data-auth-open]').press('Enter');
@@ -150,10 +173,9 @@ async function open(browser, mode) {
     await p.keyboard.press('Escape');
     await p.locator('#authModal').waitFor({state:'hidden'});
     await p.evaluate(()=>{location.hash='feature-config'});
-    await p.locator('#feature-config ul').waitFor({state:'visible'});
-    await p.locator('#all-tools > summary').press('Enter');
+    await p.waitForFunction(()=>document.activeElement.id==='feature-config');
     await p.evaluate(()=>history.replaceState(null,'','/'));
-    console.log('PASS guest CTAs, previews, FAQ, legacy link, lineup photos, sample plot, training timer, pricing and guest server finder');
+    console.log('PASS guest CTAs, previews, FAQ, old links, still pictures, pricing and guest server finder');
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.locator('html.lenis').waitFor({state:'detached'});
     assert.equal(await hasLenis(),0);
@@ -231,9 +253,13 @@ async function open(browser, mode) {
       if(mode==='touch'){
         await q.locator('#preview-tab-lineup').tap();
         await q.locator('#preview-lineup a').tap();
-        await q.locator('.tour-switch button').first().tap();
-        assert(await q.locator('.tour-frames img').first().evaluate(img=>img.classList.contains('is-on')));
-        await q.locator('[data-explore=training]').tap();
+        asked.length=0;
+        await q.locator('#feature-lineups .vf-screen').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
+        await q.locator('#feature-lineups.is-playing').waitFor();
+        assert.deepEqual([...new Set(asked)],['lineups-phone-tr.mp4']);
+        await q.locator('#feature-lineups .vf-steps button').nth(3).tap();
+        await q.waitForFunction(()=>document.querySelectorAll('#feature-lineups .vf-steps button')[3].getAttribute('aria-current')==='step');
+        assert.equal(await q.locator('#feature-lineups .vf-steps span').evaluateAll(l=>l.filter(e=>getComputedStyle(e).opacity!=='0').length)<=2,true);
         await q.waitForTimeout(750);
         await q.evaluate(()=>document.getElementById('lineupFeature').scrollIntoView({block:'center',behavior:'instant'}));
         await q.waitForTimeout(260);
@@ -248,6 +274,14 @@ async function open(browser, mode) {
         assert.equal(await q.locator('#try-routine').count(),0);
         await q.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
       }else{
+        if(mode==='reduce'){
+          asked.length=0;
+          const f=q.locator('#feature-faceit');
+          await f.locator('.vf-screen').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
+          await q.waitForTimeout(600);assert.equal(asked.length,0,'No film starts by itself with reduced motion');
+          await f.locator('.vf-toggle').click();
+          await q.locator('#feature-faceit.is-playing').waitFor();
+        }
         assert(await q.locator('#lineupGuidePanel a').isVisible());
         assert.equal(await q.locator('#skipThrow').isVisible(),false);
         assert.equal(await q.locator('#lineupScene img[src]').count(),0);

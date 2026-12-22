@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,6 +21,8 @@ class LineupClips(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         (Path(folder.name) / "demo-1.mp4").write_bytes(b"0123456789")
+        (Path(folder.name) / "tour").mkdir()
+        (Path(folder.name) / "tour" / "film-1.mp4").write_bytes(b"0123456789")
         swap = patch.object(c, "CLIPS", Path(folder.name))
         swap.start()
         self.addCleanup(swap.stop)
@@ -33,7 +36,7 @@ class LineupClips(unittest.TestCase):
         self.assertIn("immutable", r.headers["cache-control"])
         r = self.client.get("/clips/demo-1.mp4", headers={"Range": "bytes=2-4"})
         self.assertEqual((r.status_code, r.content), (206, b"234"))
-        self.assertEqual(sum(n for _, n in c._sent), 13)
+        self.assertEqual(sum(n for _, n, _ in c._sent), 13)
 
     def test_unknown_names_are_refused(self):
         for name in ("demo-2", "demo.1", "%2e%2e%2fmain"):
@@ -45,6 +48,27 @@ class LineupClips(unittest.TestCase):
             self.assertEqual(self.client.get("/clips/demo-1.mp4").status_code, 503)
             with patch.object(c, "DAY", -1):
                 self.assertEqual(self.client.get("/clips/demo-1.mp4").status_code, 200)
+
+    def test_films_leave_room_for_clips(self):
+        with patch.object(c, "DAILY_BYTES", 30), patch.object(c, "FILM_BYTES", 15):
+            self.assertEqual(self.client.get("/tour/film-1.mp4").content, b"0123456789")
+            self.assertEqual(self.client.get("/tour/film-1.mp4").status_code, 503)
+            self.assertEqual(self.client.get("/clips/demo-1.mp4").status_code, 200)
+            self.assertEqual(self.client.get("/clips/demo-1.mp4").status_code, 200)
+            self.assertEqual(self.client.get("/clips/demo-1.mp4").status_code, 503)
+        self.assertEqual(self.client.get("/tour/demo-1.mp4").status_code, 404)
+
+    def test_every_film_is_there(self):
+        times = json.loads((ROOT / "static/tour/times.json").read_text(encoding="utf-8"))
+        page = (ROOT / "static/index.html").read_text(encoding="utf-8")
+        self.assertEqual(sorted(re.findall(r'data-film="(\w+)"', page)), sorted(times))
+        names = {f"{film}-{view}-{lang}" for film in times for view in ("desktop", "phone") for lang in ("tr", "en")}
+        self.assertEqual(names, {p.stem for p in (ROOT / "clips/tour").glob("*.mp4")})
+        self.assertEqual(names, {p.stem for p in (ROOT / "static/tour").glob("*.webp")})
+        for film in times.values():
+            for view in ("desktop", "phone"):
+                self.assertEqual(len(film[view]), 5)
+                self.assertEqual(film[view], sorted(film[view]))
 
     def test_requested_bytes(self):
         for header, expected in (("", 10), ("bytes=0-1", 2), ("bytes=4-", 6), ("bytes=-3", 3), ("bytes=20-", 0), ("bytes=a", 10)):

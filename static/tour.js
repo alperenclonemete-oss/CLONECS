@@ -1,171 +1,94 @@
-// Public demos share the landing page's ScrollTrigger lifecycle.
-// Interactions take precedence: scrolling never changes a user's selected task or photo.
+// Home page films. A film is fetched only once the visitor stops on it, plays while it is on
+// screen and pauses when it is not. Files and chapter times come from tools/promo/record.cjs.
 (() => {
   const page = document.getElementById('landingPage');
   if (!page) return;
-  const find = selector => page.querySelector(selector);
-  const rows = [...page.querySelectorAll('.tour-row')];
-  const input = find('#tour-point');
-  const graph = find('.tour-plot-inner');
-  const photoButtons = [...page.querySelectorAll('.tour-switch button')];
-  const frames = [...page.querySelectorAll('.tour-frames img')];
-  const tasks = [...page.querySelectorAll('.tour-tasks button')];
-  const hints = [...page.querySelectorAll('.tour-task-help p')];
-  const clock = find('#tour-clock');
-  const start = find('#tour-play');
-  const ring = find('.tour-dial circle:last-child');
-  const locked = new Set();
+  const phone = matchMedia('(max-width: 700px)'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const quiet = () => reduced.matches || navigator.connection?.saveData;
+  let info, wait = 0;
+  const facts = () => info ||= fetch('/static/tour/times.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : Promise.reject(r.status)).catch(e => { info = null; throw e; });
 
-  // Reuse the labelled example from the hero. No extra match history is generated.
-  const curve = find('.tour-curve');
-  const lines = [...page.querySelectorAll('.vt-trace svg > path')].slice(-2);
-  const coords = lines[1].getAttribute('d').match(/[\d.]+/g).map(Number);
-  lines.forEach((path, index) => {
-    const copy = path.cloneNode(false);
-    if (!index) copy.setAttribute('fill','url(#tour-shade)');
-    curve.append(copy);
-  });
-  const count = coords.length / 2;
-  input.max = count;
-  const dots = Array.from({length:count},(_,i)=>{
-    const dot = document.createElement('i');
-    dot.style.left = coords[2*i]/420*100+'%';
-    dot.style.top = coords[2*i+1]+'%';
-    graph.append(dot);
-    return dot;
-  });
-  function cursor(position) {
-    const a=Math.floor(position), b=Math.ceil(position);
-    const mix=axis=>coords[2*a+axis]+(coords[2*b+axis]-coords[2*a+axis])*(position-a);
-    graph.style.setProperty('--px',mix(0)/420*100+'%');
-    graph.style.setProperty('--py',mix(1)+'%');
-  }
-  function plot(i) {
-    const percent = 100 - coords[i*2+1] + '%';
-    cursor(i);
-    dots.forEach((d,k)=>d.classList.toggle('past',k<=i));
-    input.value = i+1;
-    input.setAttribute('aria-valuetext', (i+1)+' / '+count+', '+percent);
-    find('#tour-index').textContent = String(i+1).padStart(2,'0')+' / '+String(count).padStart(2,'0');
-    find('.tour-foot output').value = percent;
-  }
-  input.addEventListener('input',()=>{locked.add(0);plot(input.valueAsNumber-1)});
-  input.addEventListener('pointermove',e=>{
-    if(e.pointerType!=='mouse'||e.buttons||!e.movementX)return;
-    const box = graph.getBoundingClientRect();
-    const n = Math.round(Math.min(1,Math.max(0,(e.clientX-box.left)/box.width))*(count-1));
-    if(input.valueAsNumber!==n+1){locked.add(0);plot(n)}
-  });
-  function select(buttons,index){
-    buttons.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(n===index)));
-  }
-  function photo(i){
-    select(photoButtons,i);
-    frames.forEach((frame,n)=>{
-      frame.classList.toggle('is-on',i===n);
-      frame.setAttribute('aria-hidden',String(i!==n));
-    });
-  }
-  photoButtons.forEach((btn,i)=>{
-    btn.addEventListener('click',()=>{locked.add(1);photo(i)});
-    // During the anchor scroll a delayed compatibility click can land outside
-    // the original button. Commit only a stationary single-finger tap.
-    let start=null;
-    btn.addEventListener('touchstart',e=>{
-      start=e.touches.length===1?e.touches[0]:null;
-    },{passive:true});
-    btn.addEventListener('touchcancel',()=>{start=null});
-    btn.addEventListener('touchend',e=>{
-      const first=start,last=e.changedTouches[0];
-      start=null;
-      if(!first||!last||first.identifier!==last.identifier||e.touches.length||
-        Math.hypot(last.clientX-first.clientX,last.clientY-first.clientY)>9)return;
-      if(e.cancelable)e.preventDefault();
-      btn.click();
-    },{passive:false});
-  });
+  const films = [...page.querySelectorAll('.vf')].map(root => {
+    const image = root.querySelector('img'), video = root.querySelector('video'), toggle = root.querySelector('.vf-toggle');
+    const steps = [...root.querySelectorAll('.vf-steps button')];
+    // held: the visitor paused it. asked: the visitor pressed play or a step.
+    const film = {root, video, seen: 0, held: false, asked: false, times: null, name: ''};
+    let tick = 0;
 
-  const total = 300000;
-  let remaining = total, end = 0, tickId = 0, selected = 0;
-  function drawTime(){
-    const seconds = Math.ceil(remaining/1000);
-    clock.textContent = [Math.floor(seconds/60),seconds%60].map(v=>String(v).padStart(2,'0')).join(':');
-    ring.style.strokeDashoffset = 100-remaining/total*100;
-    const action = end ? 1 : remaining>0 && remaining<total ? 2 : 0;
-    [...start.children].forEach((item,i)=>item.hidden = i!==action);
-  }
-  function tick(){
-    clearTimeout(tickId);
-    if(end) remaining = Math.max(0,end-Date.now());
-    if(!remaining) end=0;
-    drawTime();
-    if(end&&!document.hidden&&!page.hidden) tickId=setTimeout(tick,(remaining%1000||1000)+5);
-  }
-  function pause(){
-    if(!end)return;
-    remaining=Math.max(0,end-Date.now());
-    end=0;
-    tick();
-  }
-  function reset(){
-    end=0;
-    remaining=total;
-    tick();
-  }
-  function task(i){
-    selected=i;
-    select(tasks,i);
-    hints.forEach((p,n)=>p.hidden=n!==i);
-    reset();
-  }
-  tasks.forEach((btn,i)=>btn.addEventListener('click',()=>{
-    locked.add(2);
-    if(i!==selected)task(i);else drawTime();
-  }));
-  start.addEventListener('click',()=>{
-    locked.add(2);
-    if(end)return pause();
-    end=Date.now()+(remaining||total);
-    tick();
-  });
-  find('#tour-reset').addEventListener('click',()=>{locked.add(2);reset()});
-  document.addEventListener('visibilitychange',()=>{if(end)tick()});
-  new MutationObserver(()=>{if(page.hidden)pause()}).observe(page,{attributes:true,attributeFilter:['hidden']});
-  window.addEventListener('pagehide',pause);
-  plot(count-1);
+    const label = () => { toggle.setAttribute('aria-label', root.classList.contains('is-playing') ? 'Videoyu durdur' : 'Videoyu oynat'); };
+    function draw() {
+      const at = video.currentTime, t = film.times; if (!t) return;
+      let now = 0; steps.forEach((s, i) => { if (at >= t[i]) now = i; });
+      steps.forEach((s, i) => {
+        if (i === now) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current');
+        s.style.setProperty('--at', Math.min(1, Math.max(0, (at - t[i]) / (t[i + 1] - t[i]))));
+      });
+    }
+    function loop() { draw(); tick = video.paused ? 0 : requestAnimationFrame(loop); }
 
-  window.mountVantapTour = signal => {
-    const {gsap,ScrollTrigger}=window;
-    const atlas = find('.atlas-grid');
-    gsap.to(atlas,{yPercent:10,rotation:3,ease:'none',scrollTrigger:{
-      trigger:'#guestWelcome', start:'top top', end:'center top',scrub:true
-    }});
-    rows.forEach((row,j)=>{
-      const demo=row.querySelector('.tour-demo');
-      const copy=row.querySelector('.tour-copy');
-      const intro=gsap.from([copy,demo],{opacity:.2,y:28,duration:.5,stagger:.08,ease:'power2.out',
-        clearProps:'opacity,transform',scrollTrigger:{trigger:row,start:'top 93%',once:true}});
-      row.addEventListener('focusin',()=>intro.progress(1),{signal});
-      let last=-1;
-      function scrub({progress}){
-        if(locked.has(j))return;
-        const i=j===0 ? Math.round(progress*(count-1)) : Math.min(2,Math.floor(progress*3));
-        if(i!==last){
-          if(j===0)plot(i);
-          if(j===1)photo(i);
-          if(j===2)task(i);
-          last=i;
-        }
-        if(j===0)cursor(progress*(count-1));
-        if(j===2)ring.style.strokeDashoffset = (1-progress)*100;
-      }
-      const st=ScrollTrigger.create({trigger:demo,start:'top 87%',end:'center 43%',onUpdate:scrub,onRefresh:scrub});
-      scrub(st);
-    });
-    signal.addEventListener('abort',()=>{
-      if(!locked.has(0))plot(count-1);
-      if(!locked.has(1))photo(0);
-      if(!locked.has(2))task(0);
-    },{once:true});
+    // The picture follows the language and the screen; a new choice throws away the loaded film.
+    film.dress = () => {
+      const name = root.dataset.film + (phone.matches ? '-phone-' : '-desktop-') + (document.documentElement.lang === 'tr' ? 'tr' : 'en');
+      if (name === film.name) return;
+      film.name = name; film.times = null;
+      image.src = '/static/tour/' + name + '.webp';
+      root.classList.remove('is-live', 'is-stuck');
+      if (video.hasAttribute('src')) { video.removeAttribute('src'); video.load(); }
+      steps.forEach((s, i) => { s.style.removeProperty('--at'); if (i) s.removeAttribute('aria-current'); else s.setAttribute('aria-current', 'step'); });
+    };
+    film.play = async at => {
+      const name = film.name;
+      try {
+        const all = await facts(); if (name !== film.name) return;
+        film.times = all[root.dataset.film][phone.matches ? 'phone' : 'desktop'];
+        if (!video.hasAttribute('src')) video.src = '/tour/' + name + '.mp4?v=' + all[root.dataset.film].v;
+        if (at !== undefined) { video.currentTime = film.times[at] + .02; draw(); }
+        await video.play();
+        // It may have been scrolled away or paused while loading.
+        if (film.held || (!film.asked && film !== best())) video.pause();
+      } catch (e) { if (e?.name === 'NotAllowedError') film.held = true; }
+    };
+    video.addEventListener('playing', () => { root.classList.add('is-live', 'is-playing'); label(); if (!tick) loop(); });
+    video.addEventListener('pause', () => { root.classList.remove('is-playing'); label(); });
+    // Over the daily limit or offline: the still picture and the text stay.
+    video.addEventListener('error', () => { if (video.hasAttribute('src')) { root.classList.remove('is-live', 'is-playing'); root.classList.add('is-stuck'); film.held = true; } });
+    toggle.addEventListener('click', () => { if (video.paused) { film.held = false; film.asked = true; others(film); film.play(); } else { film.held = true; film.asked = false; video.pause(); } });
+    steps.forEach((s, i) => s.addEventListener('click', () => {
+      // No film to jump in: still show which line was chosen.
+      if (root.classList.contains('is-stuck')) { steps.forEach(x => x.removeAttribute('aria-current')); s.setAttribute('aria-current', 'step'); return; }
+      film.held = false; film.asked = true; others(film); film.play(i);
+    }));
+    label();
+    return film;
+  });
+  const others = one => films.forEach(f => { if (f !== one) { f.asked = false; f.video.pause(); } });
+  const best = () => {
+    if (document.hidden || page.hidden) return null;
+    const top = films.reduce((a, b) => b.seen > a.seen ? b : a);
+    return top.seen >= .45 ? top : null;
+  };
+  function settle() {
+    const top = best();
+    films.forEach(f => { if (f !== top && (!f.asked || !f.seen || document.hidden)) { f.asked = false; f.video.pause(); } });
+    if (top && top.video.paused && !top.held && !quiet() && !films.some(f => f.asked && f !== top)) top.play();
+  }
+  // A quick scroll past a film should not cost the visitor, or the site, a download.
+  const soon = () => { clearTimeout(wait); wait = setTimeout(settle, 220); };
+  const eye = new IntersectionObserver(list => {
+    for (const x of list) { const f = films.find(f => f.root === x.target.closest('.vf')); f.seen = Math.max(x.intersectionRatio, x.rootBounds ? x.intersectionRect.height / x.rootBounds.height : 0); }
+    soon();
+  }, {threshold: [0, .15, .3, .45, .6, .8, 1]});
+  films.forEach(f => { f.dress(); eye.observe(f.root.querySelector('.vf-screen')); });
+
+  const redress = () => { films.forEach(f => f.dress()); soon(); };
+  phone.addEventListener('change', redress);
+  reduced.addEventListener('change', () => { if (reduced.matches) films.forEach(f => f.video.pause()); });
+  window.addEventListener('clone:language', redress);
+  document.addEventListener('visibilitychange', soon);
+
+  window.mountVantapTour = () => {
+    const {gsap} = window;
+    gsap.to(page.querySelector('.atlas-grid'), {yPercent: 10, rotation: 3, ease: 'none', scrollTrigger: {trigger: '#guestWelcome', start: 'top top', end: 'center top', scrub: true}});
+    films.forEach(f => gsap.from(f.root.querySelector('.vf-screen'), {scale: .93, ease: 'none', scrollTrigger: {trigger: f.root, start: 'top bottom', end: 'top 45%', scrub: true}}));
   };
 })();

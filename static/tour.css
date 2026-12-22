@@ -1,0 +1,73 @@
+/* Home page: one film per tool. Wide films fill the page, the others sit beside their text. */
+#landingPage .vf-jump{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:18px}
+#landingPage .vf-jump a{display:flex;align-items:center;min-height:44px;color:#b9cbe2;font:650 16px var(--vt-type);text-decoration:underline;text-decoration-color:#b9cbe240;text-underline-offset:6px}
+#landingPage .vf-jump a:hover{color:#fff;text-decoration-color:currentColor}
+
+.vf{display:grid;gap:clamp(18px,1.9vw,28px);padding-block:clamp(48px,6vw,92px);scroll-margin-top:12px;outline:0}
+.vf:first-of-type{padding-top:clamp(34px,4vw,60px)}
+#landingPage .vf-head h3{margin:0;color:#f2f0e9;font:800 clamp(32px,3.4vw,52px)/1.08 var(--vt-type);letter-spacing:-.045em}
+#landingPage .vf-head p{margin:0;color:#c6cfdc;font:550 clamp(16px,1.3vw,19px)/1.6 var(--vt-type);max-width:46ch;text-wrap:pretty}
+.vf:focus-visible .vf-head h3{outline:2px solid #9fd5ff;outline-offset:8px;border-radius:4px}
+
+.vf-screen{position:relative;aspect-ratio:16/9;overflow:hidden;background:#14171d;border:1px solid #c9e0ff24;border-radius:clamp(14px,1.8vw,28px);box-shadow:0 34px 60px -34px #02040b}
+.vf-screen :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vf-screen video{opacity:0}
+.vf.is-live .vf-screen video{opacity:1}
+#landingPage .vf-toggle{position:absolute;inset-inline-end:14px;bottom:14px;display:grid;place-items:center;width:46px;height:46px;min-height:0;padding:0;color:#fff;background:#10141ccc;border:1px solid #ffffff2b;border-radius:50%!important}
+#landingPage .vf-toggle:hover{background:#2a3b54}
+.vf-toggle svg{width:20px;height:20px;fill:currentColor}
+.vf-toggle svg+svg,.vf.is-playing .vf-toggle svg:first-child{display:none}
+.vf.is-playing .vf-toggle svg+svg{display:block}
+#landingPage .vf.is-stuck .vf-toggle{display:none}
+
+.vf-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px clamp(16px,1.8vw,28px)}
+.vf-steps li{min-width:0}
+#landingPage .vf-steps button{position:relative;display:flex;align-items:flex-start;justify-content:flex-start;width:100%;height:100%;min-height:44px;padding:16px 0 8px;color:#9fadbf;background:none;border:0;border-radius:0!important;box-shadow:none;font:600 16px/1.45 var(--vt-type);text-align:start;white-space:normal;transform:none}
+#landingPage .vf-steps button:hover{color:#fff;background:none}
+#landingPage .vf-steps button[aria-current]{color:#f2f5fb}
+#landingPage .vf-steps button:focus-visible{outline:2px solid #9fd5ff;outline-offset:6px}
+.vf-steps i{position:absolute;inset:0 0 auto;height:3px;overflow:hidden;background:#ffffff1f;border-radius:3px}
+.vf-steps i::after{content:"";position:absolute;inset:0;background:#9accff;transform:scaleX(var(--at,0));transform-origin:0 0}
+[dir=rtl] .vf-steps i::after{transform-origin:100% 0}
+[dir=rtl] #landingPage .vf :is(h3,p){text-align:right}
+.vf-note{margin:0;color:#a3b0c2;font:550 14px/1.5 var(--vt-type)}
+
+@media(min-width:701px){
+ /* Heading, film and steps fit on the screen together. */
+ .vf-wide{width:min(88%,max(640px,(100svh - 265px)*16/9));margin-inline:auto}
+ .vf-wide .vf-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:clamp(24px,4vw,64px)}
+ .vf-wide .vf-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1000px){
+ .vf-side{grid-template:"head screen" auto "steps screen" auto "note screen" 1fr/minmax(0,4fr) minmax(0,9fr);column-gap:clamp(30px,4vw,64px)}
+ .vf-side.vf-flip{grid-template:"screen head" auto "screen steps" auto "screen note" 1fr/minmax(0,9fr) minmax(0,4fr)}
+ .vf-side .vf-head{grid-area:head}
+ .vf-side .vf-screen{grid-area:screen;align-self:center}
+ .vf-side .vf-steps{grid-area:steps}
+ .vf-side .vf-note{grid-area:note}
+ #landingPage .vf-side .vf-head h3{font-size:clamp(30px,2.9vw,44px)}
+ #landingPage .vf-side .vf-head p{font-size:17px;margin-top:14px}
+}
+@media(max-width:999px){.vf{scroll-margin-top:62px}.vf-wide{width:100%}#landingPage .vf-side .vf-head p{margin-top:12px}}
+@media(min-width:701px) and (max-width:999px){.vf-side .vf-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Phones get their own recording, and the four steps become one bar with the current line under it. */
+@media(max-width:700px){
+ #landingPage .vf-jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+ .vf{gap:18px;padding-block:44px}
+ #landingPage .vf-wide .vf-head p{margin-top:12px}
+ .vf-screen{aspect-ratio:4/5}
+ .vf-steps{position:relative;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-bottom:24px}
+ #landingPage .vf-steps button{position:static;height:44px;padding:0}
+ .vf-steps li{position:relative}
+ .vf-steps li,.vf-steps button{position:static}
+ .vf-steps i{position:relative;display:block;inset:auto;width:100%}
+ .vf-steps span{position:absolute;inset:16px 0 auto;opacity:0;pointer-events:none}
+ .vf-steps [aria-current] span{opacity:1}
+ .vf-note{margin-top:-8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .vf-screen video{transition:opacity .25s}
+ #landingPage .vf-steps button{transition:color .2s}
+ .vf-steps span{transition:opacity .2s}
+}

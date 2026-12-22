@@ -34,23 +34,13 @@
     event.preventDefault();
     select((next + tabs.length) % tabs.length, true);
   });
-  for (const button of document.querySelectorAll('[data-explore]')) {
-    button.addEventListener('click',()=>{
-      const target=document.getElementById(button.getAttribute('aria-controls'));
-      const tools=document.getElementById('all-tools');
-      tools.open=true;
-      target.focus({preventScroll:true});
-      target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    });
-  }
-  // Preserve old #feature-* deep links, including keyboard and back navigation.
+  // #feature-* links open their film, #faq-* links their answer, also from the keyboard and on the way back.
   function reveal(hash){
     if(!hash.startsWith('#'))return;
     const el=document.getElementById(hash.slice(1));
-    if(el?.matches('#landingPage:not([hidden]) .cl-tool')){
-      el.closest('details').open=true;
+    if(el?.matches('#landingPage:not([hidden]) .vf')){
       el.focus({preventScroll:true});
-      el.scrollIntoView({behavior:'instant',block:'center'});
+      el.scrollIntoView({behavior:'instant',block:'start'});
       return;
     }
     if(!el?.matches('#landingPage:not([hidden]) details'))return;
