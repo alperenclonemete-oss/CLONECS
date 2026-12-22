@@ -580,7 +580,7 @@ async def update_password(payload: dict[str, Any], request: Request, response: R
 async def save_faceit_profile(payload: dict[str, Any], request: Request):
     user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
     if not user:
-        raise HTTPException(status_code=401, detail="Önce CS2 Coach hesabına giriş yap.")
+        raise HTTPException(status_code=401, detail="Önce giriş yap.")
     nickname = faceit_nickname(str(payload.get("nickname", "")))
     profile = await faceit_get("/players", {"nickname": nickname, "game": FACEIT_GAME_ID})
     if not profile.get("player_id"):

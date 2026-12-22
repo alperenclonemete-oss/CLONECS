@@ -69,7 +69,7 @@ async function check(browser,mode){
   if(process.env.CL_CHECKS)await p.waitForTimeout(300);
   if(process.env.CL_CHECKS && ['de','ar','hi','zh','ru'].includes(lang))await p.screenshot({path:path.join(process.env.CL_CHECKS,'locale-'+lang+'-'+mode+'.png')});
   if(lang==='en'){
-    const untranslated=await p.evaluate(()=>{const w=document.createTreeWalker(document.body,4),o=new Set();for(let n;n=w.nextNode();)if(!n.parentElement.closest('script,style,code,.language-picker')&&/[şçğüöİı]/i.test(n.data.replace(/i/ig,'')))o.add(n.data.trim());return [...o]});
+    const untranslated=await p.evaluate(()=>{const w=document.createTreeWalker(document.body,4),o=new Set();for(let n;n=w.nextNode();)if(!n.parentElement.closest('script,style,code,.language-picker,#settingsLanguage')&&/[şçğüöİı]/i.test(n.data.replace(/i/ig,'')))o.add(n.data.trim());return [...o]});
     assert.deepEqual(untranslated,[]);
   }
   await p.locator('#authActions [data-auth-open=login]').click();

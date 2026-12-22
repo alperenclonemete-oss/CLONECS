@@ -1,0 +1,49 @@
+/* Settings. Shares the frame (.ng, .tc) with lineups, tactics, training and servers. */
+#settingsTab{container-type:inline-size}
+body #settingsTab .ng-heading{margin:0;padding:0 0 4px;border:0}
+.st [hidden]{display:none!important}
+.st .st-grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px;align-items:start}
+.st .st-col{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0}
+.st .tc-panel{gap:6px}
+.st .st-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:4px 14px;padding:16px 0;border-top:var(--line)}
+.st h2+.st-row{border-top:0}
+.st .st-row:last-of-type{padding-bottom:4px}
+.st .st-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;corner-shape:squircle;background:#2b3646;color:#e2eaf6;font:800 14px/1 var(--vt-type);overflow:hidden}
+.st .st-icon svg{width:20px;height:20px}
+.st .st-icon svg:not([fill=currentColor]){fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.st .st-icon img{width:100%;height:100%;object-fit:cover}
+.st .st-text{min-width:0;overflow-wrap:anywhere}
+.st h3{margin:0;font:700 16px/1.35 var(--vt-type);letter-spacing:normal;color:#f4f7ff}
+.st .st-text p{max-width:58ch}
+.st .st-text p[data-on]{color:#a5dfb5}
+.st .st-text p[data-alert]{color:#f0cf86}
+.st .st-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:end}
+.st .st-actions :is(button,a){white-space:nowrap}
+.st a.st-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 16px;border-radius:14px;corner-shape:squircle;background:#a4d4ff;color:#101722;font:800 14px/1.3 var(--vt-type);text-decoration:none}
+.st a.st-link:hover{background:#c1dfff}
+.st button.st-danger{background:#40272a;border-color:#ff9c9447;color:#ffcdc7}
+.st form{grid-column:2/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;justify-items:start;max-width:460px;margin:0;padding-top:10px}
+.st form label{display:grid;gap:6px;width:100%;font:600 14px/1.4 var(--vt-type);color:#dbe4f1}
+.st form input{width:100%;min-height:44px;margin:0;padding:9px 14px;font:600 16px/1.3 var(--vt-type);color:#f4f7ff;background:#161c26;border:1px solid #afcbf34d;border-radius:14px;corner-shape:squircle}
+.st form input::placeholder{color:#93a3b9;font-weight:500}
+.st form ol{display:grid;gap:4px;margin:0;padding-inline-start:20px;font-size:14px;line-height:1.55;color:#dbe4f1}
+.st .profile-message,.st #accountPersistenceNote{padding:8px 0 0;font-size:14px}
+.st .profile-message.error{color:#ffb3ac}
+.st .profile-message.success{color:#a5dfb5}
+.st button.st-saved{width:100%;justify-content:start;text-align:start;gap:12px;min-height:52px;background:#161e2a}
+.st .st-saved b{margin-inline-start:auto;font-size:16px;color:var(--ice);font-variant-numeric:tabular-nums}
+.st .st-side{gap:12px}
+.st .st-side #settingsSaved{display:grid;gap:8px}
+#settingsTab .st #settingsLanguage{appearance:none;width:100%;min-height:46px;margin:0;padding:9px 38px 9px 14px;font:700 16px/1.3 var(--vt-type);color:#e2eaf6;border:var(--line);border-radius:14px;corner-shape:squircle;cursor:pointer;
+ background:#222934 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2eaf6' stroke-width='2.4'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
+[dir=rtl] #settingsTab .st #settingsLanguage{padding:9px 14px 9px 38px;background-position:left 12px center}
+.st option{background:#1b222d;color:#e2eaf6}
+.st :is(select,a):focus-visible{outline:3px solid #a7d6ff;outline-offset:2px}
+.st .pwa-install{justify-self:start;margin:0}
+@container(max-width:819px){.st .st-grid{grid-template-columns:minmax(0,1fr)}.st .st-grid,.st .st-col{gap:12px}}
+@container(max-width:560px){
+ .st .tc-panel{padding:16px}
+ .st .st-row{grid-template-columns:40px minmax(0,1fr);gap:10px 12px}
+ .st .st-actions{grid-column:2;justify-content:start}
+ .st form{grid-column:1/-1;padding-top:4px}
+}

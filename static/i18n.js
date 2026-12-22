@@ -69,8 +69,6 @@
     if (!attr && lang!=='tr' && node.parentElement.matches('.season-summary b') && /^%[\d.]+$/.test(original)) {
       output=(Number(original.slice(1))/100).toLocaleString(lang,{style:'percent',minimumFractionDigits:1,numberingSystem:'latn'});
     }
-    if (!attr && node.parentElement.closest('.settings-hero h1') && lang==='ru')
-      output=original.replace('Oyuncu','Центр').replace('Merkezi','игрока');
     records[attr]={original,output};
     if (output===current) return;
     if (attr) node.setAttribute(attr,output);
@@ -84,7 +82,6 @@
     if (node.nodeType===3) {
       const parent=node.parentElement;
       if (!parent || parent.closest(skipped)) return;
-      if (parent.id==='settingsFaceitCopy' && window.activeAccountData?.faceit_nickname) return;
       if (parent.id==='profileMenuFaceit' && node.data!=='FACEIT profili bağlanmadı' && !originals.has(node)) return;
       if (node.data.trim()) localize(node);
     } else if (node.nodeType===1 && !node.closest(skipped)) {

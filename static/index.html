@@ -6,12 +6,12 @@
   <title>Vantap GG | CS2 analiz, lineup ve antrenman</title>
   <meta name="description" content="FACEIT ve Steam CS2 istatistiklerini incele. 10 haritada lineuplar, pro oyuncu ayarları, takım taktikleri ve antrenman programları. Ücretsiz hesap oluştur.">
   <link rel="icon" type="image/svg+xml" href="/static/vantap-mark.svg">
-  <link rel="stylesheet" href="/static/style.css?v=vt1">
+  <link rel="stylesheet" href="/static/style.css?v=vt24">
 <link rel="stylesheet" href="/static/i18n.css?v=vt21">
 <link rel="manifest" href="/static/manifest.webmanifest?v=vt1"><meta name="theme-color" content="#78a9d9"><link rel="apple-touch-icon" href="/static/vantap-icon-192.png"><link rel="stylesheet" href="/static/esports.css?v=vt1">
 <link rel="stylesheet" href="/static/mobile.css?v=vt1">
 <link rel="stylesheet" href="/static/landing.css?v=vt23">
-<link rel="stylesheet" href="/static/workspace.css?v=vt18">
+<link rel="stylesheet" href="/static/workspace.css?v=vt24">
 <link rel="stylesheet" href="/static/landing-sections.css?v=vt21">
   <link rel="stylesheet" href="/static/motion.css?v=vt21">
   <link rel="stylesheet" href="/static/quality.css?v=vt18">
@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="/static/nades.css?v=vt19"><link rel="stylesheet" href="/static/tactics.css?v=vt19"><link rel="stylesheet" href="/static/training.css?v=vt19">
 <link rel="stylesheet" href="/static/server-browser.css?v=vt20">
 <link rel="stylesheet" href="/static/pro-config.css?v=vt19">
+<link rel="stylesheet" href="/static/settings.css?v=vt24">
 </head>
 <body>
 <div class="wrap">
@@ -38,7 +39,6 @@
       </button>
       <div id="profileDropdown" class="profile-dropdown" role="menu" hidden>
         <div class="profile-dropdown-head"><strong id="profileMenuAccount"></strong><span id="profileMenuSteam">Steam hesabı bağlı değil</span><span id="profileMenuFaceit">FACEIT profili bağlanmadı</span></div>
-        <button type="button" role="menuitem" data-profile-menu="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg> Profilim</button>
         <button type="button" role="menuitem" data-profile-menu="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-3-6 3z"/></svg> Kaydedilenler</button>
         <button type="button" role="menuitem" data-profile-menu="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-5v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.05 16.95l-1.41 1.41m12.72 0-1.42-1.41M7.05 7.05 5.64 5.64"/></svg> Ayarlar</button>
         <button type="button" role="menuitem" id="logoutButton" class="profile-logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5m4-10 4 3-4 3m4-3H9"/></svg> Çıkış yap</button>
@@ -332,66 +332,77 @@
       <div id="steamNotConnected" class="workspace-empty" hidden><h2>Steam hesabı bağlı değil</h2><p>Steam verilerini görüntülemek için hesabını ayarlardan bağla.</p><button type="button" data-open-connections class="secondary">Bağlantı ayarları</button></div>
       <div id="steamStatus" class="provider-status" role="status"></div>
       <div id="steamResults" class="steam-results"></div>
-    </section><section id="lineupsTab" class="tab-panel" hidden></section><section id="serversTab" class="tab-panel" hidden></section><section id="trainingTab" class="tab-panel" hidden></section><section id="esportsTab" class="tab-panel" hidden></section><section id="tacticsTab" class="tab-panel" hidden></section><section id="settingsTab" class="tab-panel settings-tab" hidden>
-      <div id="settingsContent">
-        <header class="workspace-heading"><div><h1>Profilim</h1><p>Hesap bağlantıların ve kaydettiklerin.</p></div></header>
-        <div class="settings-overview" id="settingsOverview"></div>
-        <section class="settings-section" id="accountConnections" aria-labelledby="connectionsTitle">
-          <h2 id="connectionsTitle">Hesap bağlantıları</h2>
-          <div class="connection-list">
-            <article class="connection-card">
-              <div class="connection-head"><div><h3>Steam</h3><p id="settingsSteamCopy"></p></div>
-                <a id="steamConnectSetting" class="secondary" href="/api/auth/steam?intent=link">Steam’i bağla</a>
-                <button id="steamDisconnectToggle" class="secondary" type="button" aria-expanded="false" aria-controls="steamDisconnectForm" hidden>Bağlantıyı kaldır</button>
+    </section><section id="lineupsTab" class="tab-panel" hidden></section><section id="serversTab" class="tab-panel" hidden></section><section id="trainingTab" class="tab-panel" hidden></section><section id="esportsTab" class="tab-panel" hidden></section><section id="tacticsTab" class="tab-panel" hidden></section><section id="settingsTab" class="tab-panel" hidden>
+      <div id="settingsContent" class="ng tc st">
+        <header class="ng-heading"><h1>Ayarlar</h1><p id="settingsLead" class="tc-lead" hidden>FACEIT veya Steam hesabını bağla, analizlerin kendi maçlarından gelsin.</p></header>
+        <div class="st-grid">
+          <div class="st-col">
+            <section class="tc-panel" id="accountConnections" aria-labelledby="connectionsTitle">
+              <h2 id="connectionsTitle">Bağlantılar</h2>
+              <div class="st-row">
+                <span class="st-icon" data-logo="faceit" aria-hidden="true"></span>
+                <div class="st-text"><h3>FACEIT</h3><p id="settingsFaceitCopy"></p></div>
+                <div class="st-actions">
+                  <button id="faceitEdit" type="button" aria-expanded="false" aria-controls="faceitLinkForm" hidden>Değiştir</button>
+                  <button id="faceitDisconnect" type="button" aria-label="FACEIT bağlantısını kaldır" hidden>Kaldır</button>
+                </div>
+                <form id="faceitLinkForm">
+                  <label for="savedFaceitNickname">FACEIT adın veya profil linkin<input id="savedFaceitNickname" name="nickname" placeholder="faceit.com/…/players/…" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="2" maxlength="200" required></label>
+                  <button type="submit" class="tc-button">Kaydet</button>
+                </form>
               </div>
-              <form id="steamDisconnectForm" class="connection-form" hidden>
-                <p id="steamDisconnectCopy"></p>
-                <label id="steamReplacementLabel" hidden>Yeni Vantap GG kullanıcı adı<input name="username" autocomplete="username" minlength="3" maxlength="32"></label>
-                <label><span id="steamPasswordLabel">Vantap GG parolan</span><input name="password" type="password" minlength="8" maxlength="128" required></label>
-                <button type="submit" class="disconnect-button">Steam bağlantısını kaldır</button>
-              </form>
-            </article>
-            <article class="connection-card">
-              <div class="connection-head"><div><h3>FACEIT</h3><p id="settingsFaceitCopy"></p></div>
-                <button id="faceitDisconnect" type="button" class="secondary" hidden>Bağlantıyı kaldır</button>
+              <div class="st-row">
+                <span class="st-icon" data-logo="steam" aria-hidden="true"></span>
+                <div class="st-text"><h3>Steam</h3><p id="settingsSteamCopy"></p></div>
+                <div class="st-actions">
+                  <a id="steamConnectSetting" class="st-link" href="/api/auth/steam?intent=link">Steam’i bağla</a>
+                  <button id="steamDisconnectToggle" type="button" aria-label="Steam bağlantısını kaldır" aria-expanded="false" aria-controls="steamDisconnectForm" hidden>Kaldır</button>
+                </div>
+                <form id="steamDisconnectForm" hidden>
+                  <p id="steamDisconnectCopy"></p>
+                  <label id="steamReplacementLabel" hidden>Yeni Vantap GG kullanıcı adı<input name="username" autocomplete="username" minlength="3" maxlength="32"></label>
+                  <label><span id="steamPasswordLabel">Vantap GG parolan</span><input name="password" type="password" minlength="8" maxlength="128" required></label>
+                  <button type="submit" class="st-danger">Steam bağlantısını kaldır</button>
+                </form>
               </div>
-              <form id="faceitLinkForm" class="connection-form">
-                <label for="savedFaceitNickname">Kullanıcı adı veya profil URL’si<input id="savedFaceitNickname" name="nickname" placeholder="Nickname veya faceit.com/…/players/Nickname" minlength="2" maxlength="200" required></label>
-                <button type="submit" class="button-cta">Profili kaydet</button>
-              </form>
-            </article>
+              <div id="trackingSettings"></div>
+              <p id="accountPersistenceNote" hidden></p>
+              <p id="profileMessage" class="profile-message" role="status"></p>
+            </section>
+            <section class="tc-panel" id="accountSecurity" aria-labelledby="securityTitle">
+              <h2 id="securityTitle">Hesap</h2>
+              <div class="st-row">
+                <span class="st-icon" id="settingsAvatar" aria-hidden="true" data-no-translate></span>
+                <div class="st-text"><h3 id="settingsName" data-no-translate></h3><p id="settingsLogin"></p></div>
+                <div class="st-actions"><button id="settingsLogout" type="button">Çıkış yap</button></div>
+              </div>
+              <div class="st-row" id="passwordRow">
+                <span class="st-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                <div class="st-text"><h3>Parola</h3><p>Parolanı değiştirince diğer cihazlardaki oturumların kapanır.</p></div>
+                <div class="st-actions"><button id="passwordToggle" type="button" aria-expanded="false" aria-controls="passwordForm">Parolayı değiştir</button></div>
+                <form id="passwordForm" hidden>
+                  <input name="username" autocomplete="username" readonly hidden>
+                  <label>Şu anki parolan<input name="current_password" type="password" autocomplete="current-password" maxlength="128" required></label>
+                  <label>Yeni parola<input name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+                  <label>Yeni parola (tekrar)<input name="repeat_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+                  <button type="submit" class="tc-button">Yeni parolayı kaydet</button>
+                </form>
+              </div>
+              <div class="st-row">
+                <span class="st-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="12" height="9" rx="1.5"/><path d="M6 18h6"/><rect x="16" y="9" width="5" height="10" rx="1.2"/></svg></span>
+                <div class="st-text"><h3>Açık oturumlar</h3><p>Bütün telefon ve bilgisayarlarda hesabından çıkarsın, bu cihaz dahil.</p></div>
+                <div class="st-actions"><button id="logoutAllToggle" type="button" aria-expanded="false" aria-controls="logoutAllForm">Tüm cihazlardan çık</button></div>
+                <form id="logoutAllForm" hidden><button type="submit" class="st-danger">Evet, hepsinden çık</button></form>
+              </div>
+              <p id="securityMessage" class="profile-message" role="status"></p>
+            </section>
           </div>
-          <p id="accountPersistenceNote" class="account-copy" hidden></p>
-          <p id="profileMessage" class="profile-message" role="status"></p>
-        </section>
-        <section class="settings-section" id="accountSecurity" aria-labelledby="securityTitle">
-          <h2 id="securityTitle">Güvenlik</h2>
-          <div class="connection-list">
-            <article class="connection-card">
-              <div class="connection-head"><div><h3>Parola</h3><p id="passwordCopy"></p></div>
-                <button id="passwordToggle" class="secondary" type="button" aria-expanded="false" aria-controls="passwordForm">Parolayı değiştir</button>
-              </div>
-              <form id="passwordForm" class="connection-form" hidden>
-                <input name="username" autocomplete="username" readonly hidden>
-                <label>Şu anki parolan<input name="current_password" type="password" autocomplete="current-password" maxlength="128" required></label>
-                <label>Yeni parola<input name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
-                <label>Yeni parola (tekrar)<input name="repeat_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
-                <button type="submit" class="button-cta">Yeni parolayı kaydet</button>
-              </form>
-            </article>
-            <article class="connection-card">
-              <div class="connection-head"><div><h3>Oturumlar</h3><p>Hesabının açık olduğu bütün telefon ve bilgisayarlarda oturumu kapatır. Bu cihaz da dahildir.</p></div>
-                <button id="logoutAllToggle" class="secondary" type="button" aria-expanded="false" aria-controls="logoutAllForm">Tüm cihazlardan çık</button>
-              </div>
-              <form id="logoutAllForm" class="connection-form" hidden>
-                <button type="submit" class="disconnect-button">Evet, hepsinden çık</button>
-              </form>
-            </article>
+          <div class="st-col">
+            <section class="tc-panel st-side" aria-labelledby="savedTitle"><h2 id="savedTitle">Kaydettiklerin</h2><div id="settingsSaved"></div></section>
+            <section class="tc-panel st-side" aria-labelledby="languageTitle"><h2 id="languageTitle">Dil</h2><select id="settingsLanguage" aria-labelledby="languageTitle" data-no-translate></select></section>
+            <section class="tc-panel st-side" id="settingsApp" aria-labelledby="appTitle"><h2 id="appTitle">Uygulama</h2><p>Vantap’ı ana ekranına ekle, uygulama gibi açılsın.</p></section>
           </div>
-          <p id="securityMessage" class="profile-message" role="status"></p>
-        </section>
-        <div id="trackingSettings"></div>
-        <section class="settings-section"><div class="settings-section-head"><h2>Kaydedilenler</h2><button id="settingsRefreshSaved" class="secondary" type="button">Yenile</button></div><div id="settingsSaved" class="settings-saved-grid"></div></section>
+        </div>
       </div>
     </section><section id="configsTab" class="tab-panel" hidden>
       <div class="config-shell">
@@ -427,18 +438,18 @@
 <script src="/static/lineup-catalog.js?v=vt16" defer></script>
 
 <script src="/static/server-places.js?v=vt20" defer></script><script src="/static/practice-servers.js?v=vt23" defer></script>
-<script src="/static/app.js?v=vt23" defer></script>
+<script src="/static/app.js?v=vt24" defer></script>
   <script src="/static/tour.js?v=vt21" defer></script>
   <script src="/static/landing-motion.js?v=vt4" defer></script>
 <script src="/static/ui-motion.js?v=vt1" defer></script>
-<script src="/static/performance-model.js?v=vt6" defer></script><script src="/static/performance-lab.js?v=vt23" defer></script><script src="/static/tracking-ui.js?v=vt23" defer></script>
+<script src="/static/performance-model.js?v=vt6" defer></script><script src="/static/performance-lab.js?v=vt23" defer></script><script src="/static/tracking-ui.js?v=vt24" defer></script>
 <script src="/static/nade-notes.js?v=vt23" defer></script>
 <script src="/static/nade-lineups.js?v=vt23" defer></script>
 <script src="/static/server-browser.js?v=vt20" defer></script>
 <script src="/static/training.js?v=vt23" defer></script><script src="/static/tactics.js?v=vt23" defer></script>
-<script src="/static/settings-ui.js?v=vt1" defer></script>
-<script src="/static/i18n-extra.js?v=vt23" defer></script>
-<script src="/static/i18n.js?v=vt23" defer></script>
+<script src="/static/settings-ui.js?v=vt24" defer></script>
+<script src="/static/i18n-extra.js?v=vt24" defer></script>
+<script src="/static/i18n.js?v=vt24" defer></script>
 <script src="/static/admin-link.js?v=vt1" defer></script>
-<script src="/static/esports.js?v=vt23" defer></script><script src="/static/tactical-board.js?v=vt17" defer></script><script src="/static/pwa.js?v=vt1" defer></script><script src="/static/mobile.js?v=vt1" defer></script></body>
+<script src="/static/esports.js?v=vt23" defer></script><script src="/static/tactical-board.js?v=vt17" defer></script><script src="/static/pwa.js?v=vt24" defer></script><script src="/static/mobile.js?v=vt1" defer></script></body>
 </html>

@@ -576,7 +576,7 @@ $('profileDropdown').addEventListener('click',async event=>{
   const favorite=event.target.closest('[data-toggle-favorite]');if(favorite){favorite.disabled=true;try{const saved=await toggleFavoriteConfig(favorite.dataset.favoriteName,favorite.dataset.favoriteTeam);updateFavoriteButton(favorite,saved)}catch(error){accountMessage('Favori kaydedilemedi: '+error.message,'error')}finally{favorite.disabled=false}return;}
   const item=event.target.closest('[data-profile-menu]');if(!item)return;const action=item.dataset.profileMenu;
   closeProfileMenu();
-  if(action==='home'||action==='settings'||action==='saved'){await selectMainTab('settings');window.renderPlayerCenter?.(action==='saved'?'saved':action==='settings'?'connections':'home');}
+  if(action==='settings'||action==='saved'){await selectMainTab('settings');if(action==='saved')$('savedTitle').scrollIntoView({block:'center'});}
 });
 $('configProfile').addEventListener('click',async event=>{const favorite=event.target.closest('[data-toggle-favorite]');if(!favorite)return;favorite.disabled=true;try{const saved=await toggleFavoriteConfig(favorite.dataset.favoriteName,favorite.dataset.favoriteTeam);updateFavoriteButton(favorite,saved)}catch(error){accountMessage('Favori kaydedilemedi: '+error.message,'error')}finally{favorite.disabled=false}});
 $('configFavoritesGrid').addEventListener('click',event=>{const item=event.target.closest('[data-favorite-config]');if(item)renderTop30Player(item.dataset.favoriteConfig,item.dataset.favoriteTeam)});
@@ -679,6 +679,9 @@ async function setAccountState(data,openSavedProfile=false){
   $('steamConnectSetting').hidden=Boolean(data.steam_id);
   $('steamDisconnectToggle').hidden=!data.steam_id;
   $('faceitDisconnect').hidden=!data.faceit_nickname;
+  $('faceitEdit').hidden=!data.faceit_nickname;
+  $('faceitEdit').setAttribute('aria-expanded','false');
+  $('faceitLinkForm').hidden=Boolean(data.faceit_nickname);
   $('steamReplacementLabel').hidden=!data.steam_only_login;
   const steamForm=$('steamDisconnectForm');
   steamForm.elements.username.required=Boolean(data.steam_only_login);
@@ -686,9 +689,8 @@ async function setAccountState(data,openSavedProfile=false){
   steamForm.elements.password.autocomplete=data.steam_only_login?'new-password':'current-password';
   $('steamPasswordLabel').textContent=data.steam_only_login?'Yeni Vantap GG parolan':'Vantap GG parolan';
   $('steamDisconnectCopy').textContent=data.steam_only_login?'Önce Vantap GG giriş bilgilerini belirle. Böylece Steam bağlantısını kaldırdıktan sonra hesabına erişebilirsin.':'Parolanı doğrula. Steam maç takibi de durdurulacak.';
-  $('passwordToggle').hidden=Boolean(data.steam_only_login);
+  $('passwordRow').hidden=Boolean(data.steam_only_login);
   $('passwordForm').elements.username.value=data.username||'';
-  $('passwordCopy').textContent=data.steam_only_login?'Bu hesap Steam ile giriş yapıyor. Değiştirilecek bir parola yok.':'Parolanı değiştirince diğer cihazlardaki oturumların kapanır.';
   const persistenceNote=$('accountPersistenceNote');
   persistenceNote.hidden=Boolean(data.persistent_storage);
   persistenceNote.textContent=data.persistent_storage?'':'Sunucuda kalıcı depolama etkin değil. Hesap değişiklikleri yeniden başlatmada kaybolabilir.';
@@ -809,12 +811,19 @@ async function saveFaceitProfile(event){
       form.reset();
       notify('');
       if(!$('faceitTab').hidden&&activeAccountData.account_id===owner)await selectMainTab('faceit');
-    }else notify('FACEIT profili kaydedildi. Analizin FACEIT sekmesinde hazır.','success');
+    }else notify('FACEIT hesabın kaydedildi. Analizin FACEIT Analiz sayfasında.','success');
   }catch(error){if(activeAccountData.account_id===owner)notify(error.message,'error')}
   finally{button.disabled=false}
 }
 $('faceitLinkForm').addEventListener('submit',saveFaceitProfile);
 $('inlineFaceit').addEventListener('submit',saveFaceitProfile);
+$('faceitEdit').addEventListener('click',event=>{
+  const form=$('faceitLinkForm');
+  form.hidden=!form.hidden;
+  event.currentTarget.setAttribute('aria-expanded',String(!form.hidden));
+  if(!form.hidden)$('savedFaceitNickname').select();
+});
+$('settingsLogout').addEventListener('click',()=>$('logoutButton').click());
 $('faceitDisconnect').addEventListener('click',async event=>{
   const button=event.currentTarget;
   button.disabled=true;

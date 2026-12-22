@@ -2,8 +2,16 @@
 (() => {
   const host=document.getElementById('steamTab');
   const settings=document.getElementById('trackingSettings');
-  const section=document.createElement('section');section.className='settings-section match-tracking';
-  section.innerHTML=`<h2>Steam maç takibi</h2><p>Başlangıç maçını ve Steam maç geçmişi erişimini bir kez bağla. Yeni maçlar arka planda işlenir. Eski maçların tamamı geriye dönük getirilemez.</p><p><a href="https://help.steampowered.com/en/wizard/HelpWithGameIssue/?appid=730&issueid=128" target="_blank" rel="noopener noreferrer">Steam’den maç erişim kodlarını al ↗</a></p><form id="matchTrackingForm"><label>Maç geçmişi erişim kodu<input name="auth_code" type="password" autocomplete="off" placeholder="XXXX-XXXXX-XXXX" maxlength="32" required></label><label>Başlangıç maç paylaşım kodu<input name="share_code" autocomplete="off" placeholder="CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx" maxlength="64" required></label><button type="submit" class="button-cta">Otomatik takibi bağla</button></form><div class="tracking-actions"><button type="button" id="trackingRefresh">Durumu yenile</button><button type="button" id="trackingDisconnect" hidden>Takibi durdur</button></div><p id="trackingStatus" role="status" aria-live="polite"></p>`;
+  const section=document.createElement('div');section.className='st-row';
+  section.innerHTML=`<span class="st-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>
+    <div class="st-text"><h3>Maç takibi</h3><p id="trackingStatus" role="status" aria-live="polite"></p></div>
+    <div class="st-actions"><button type="button" id="trackingToggle" aria-expanded="false" aria-controls="matchTrackingForm" hidden></button><button type="button" id="trackingDisconnect" hidden>Takibi durdur</button></div>
+    <form id="matchTrackingForm" hidden>
+      <ol><li><a href="https://help.steampowered.com/en/wizard/HelpWithGameIssue/?appid=730&issueid=128" target="_blank" rel="noopener noreferrer">Steam’in kod sayfasını aç ↗</a></li><li>Sayfadaki iki kodu buraya yapıştır.</li></ol>
+      <label>Erişim kodu<input name="auth_code" type="password" autocomplete="off" placeholder="XXXX-XXXXX-XXXX" maxlength="32" required></label>
+      <label>Son maçının kodu<input name="share_code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx" maxlength="64" required></label>
+      <button type="submit" class="tc-button">Takibi aç</button>
+    </form>`;
   settings.append(section);
   const results=document.createElement('section');
   results.className='match-tracking tracking-results';
@@ -12,7 +20,11 @@
   const track=document.createElement('section');
   track.className='cs-track';track.hidden=true;
   host.append(track,results);
-  const stateNames={pending:'İşleyicinin ilk kontrolü bekleniyor',active:'Maç geçmişi takibi açık',error:'Bağlantı kontrolü gerekiyor',queued:'Analiz sırası bekleniyor',processing:'Demo işleniyor',retry:'Tekrar denenecek',failed:'Analiz tamamlanamadı'};
+  const stateNames={pending:'İşleyicinin ilk kontrolü bekleniyor',active:'Takip açık, yeni maçların kendiliğinden gelir.',error:'Takip durdu. Kodlarını kontrol et.',queued:'Analiz sırası bekleniyor',processing:'Demo işleniyor',retry:'Tekrar denenecek',failed:'Analiz tamamlanamadı'};
+  const invite='Takibi bir kez aç, yeni maçların kendiliğinden analiz edilsin. Eski maçlar gelmez.';
+  const toggle=document.getElementById('trackingToggle'),form=document.getElementById('matchTrackingForm');
+  const openForm=open=>{form.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)form.querySelector('input').focus({preventScroll:true});else form.reset()};
+  toggle.addEventListener('click',()=>openForm(form.hidden));
   let generation=0;
   let snapshot='';
   function render(data){
@@ -23,15 +35,20 @@
     const complete=(data.matches||[]).filter(item=>item.status==='complete'&&item.result);
     const pending=(data.matches||[]).filter(item=>item.status!=='complete'||!item.result);
     const status=!data.configured?'Otomatik takip sunucusu henüz etkinleştirilmedi.':
-      data.tracking?(stateNames[data.tracking.status]||'Bekleniyor'):'Steam maç takibi';
-    const note=!data.configured?'':data.tracking?data.tracking.error: 'Başlangıç maçını ve Steam maç geçmişi erişimini bir kez bağla. Yeni maçlar arka planda işlenir. Eski maçların tamamı geriye dönük getirilemez.';
+      data.tracking?(stateNames[data.tracking.status]||'Bekleniyor'):'Maç takibi';
+    const note=!data.configured?'':data.tracking?data.tracking.error:invite;
     track.innerHTML=`<div><strong>${esc(status)}</strong>${note?'<p>'+esc(note)+'</p>':''}</div>
-      ${data.configured?'<button type="button" data-manage-tracking>'+ (data.tracking?'Bağlantı ayarları':'Otomatik takibi bağla')+'</button>':''}`;
+      ${data.configured?'<button type="button" data-manage-tracking>'+ (data.tracking?'Bağlantı ayarları':'Takibi aç')+'</button>':''}`;
     track.dataset.state=data.configured?data.tracking?.status||'idle':'idle';
     track.hidden=false;
     document.getElementById('trackingResultStatus').textContent=complete.length||pending.length?'':data.tracking?'İlk maç analizi bekleniyor.':'Henüz analiz edilen maç yok.';
-    document.getElementById('trackingStatus').textContent=status+(data.tracking?.error?' · '+data.tracking.error:'');
-    document.querySelector('#matchTrackingForm button').disabled=!data.configured;
+    const line=document.getElementById('trackingStatus');
+    line.textContent=!data.configured||data.tracking?status+(data.tracking?.error?' · '+data.tracking.error:''):invite;
+    line.toggleAttribute('data-on',data.configured&&data.tracking?.status==='active');
+    line.toggleAttribute('data-alert',data.configured&&data.tracking?.status==='error');
+    toggle.hidden=!data.configured;
+    toggle.textContent=data.tracking?'Kodları değiştir':'Takibi aç';
+    toggle.classList.toggle('tc-button',!data.tracking);
     document.getElementById('trackingDisconnect').hidden=!data.tracking;
     const summary=data.summary;
     document.getElementById('trackingSummary').innerHTML=summary?.count?`<details class="cs-weighted"><summary><span>Analiz özeti</span> · ${esc(summary.count)} <span>maç</span></summary>
@@ -66,7 +83,7 @@
     if(e.target.closest('[data-manage-tracking]')){
       await selectMainTab('settings');
       section.scrollIntoView({block:'center'});
-      section.querySelector('input').focus({preventScroll:true});
+      openForm(true);
     }
     if(e.target.closest('#moreDemos')){
       const first=results.querySelector('.cs-demo[hidden]');
@@ -108,7 +125,7 @@
     document.getElementById('trackingSummary').replaceChildren();
     document.getElementById('trackingResultStatus').textContent='';
     document.getElementById('trackingStatus').textContent='';
-    document.getElementById('matchTrackingForm').reset();
+    openForm(false);toggle.hidden=true;document.getElementById('trackingDisconnect').hidden=true;
   }
   function showError(message){
     snapshot='';
@@ -124,14 +141,23 @@
       if(current===generation&&steamId===window.activeAccountData?.steam_id)render(data);
     }catch(error){if(current===generation)showError(error.message)}
   }
-  document.getElementById('matchTrackingForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button');button.disabled=true;const g=++generation;try{const data=await api('/api/cs2/tracking',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});form.reset();if(g===generation)render(data)}catch(error){document.getElementById('trackingStatus').textContent=error.message}finally{button.disabled=false}});
-  document.getElementById('trackingRefresh').addEventListener('click',refresh);
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const button=form.querySelector('button'),g=++generation;
+    button.disabled=true;
+    try{
+      const data=await api('/api/cs2/tracking',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+      openForm(false);
+      if(g===generation){render(data);toggle.focus({preventScroll:true})}
+    }catch(error){snapshot='';const line=document.getElementById('trackingStatus');line.textContent=error.message;line.removeAttribute('data-on');line.setAttribute('data-alert','')}
+    finally{button.disabled=false}
+  });
   document.getElementById('trackingDisconnect').addEventListener('click',async()=>{try{await api('/api/cs2/tracking',{method:'DELETE'});await refresh()}catch(e){document.getElementById('trackingStatus').textContent=e.message}});
   const settingsTab=document.getElementById('settingsTab');
   const observe=new MutationObserver(()=>{if(!host.hidden||!settingsTab.hidden)refresh()});
   for(const page of [host,settingsTab])observe.observe(page,{attributes:true,attributeFilter:['hidden']});
   window.addEventListener('clone:account-changed',()=>{reset();if(!host.hidden||!settingsTab.hidden)refresh()});
   window.addEventListener('clone:tracking-refresh',refresh);
-  setInterval(()=>{if(!host.hidden&&!document.hidden)refresh()},30000);
+  setInterval(()=>{if((!host.hidden||!settingsTab.hidden)&&!document.hidden)refresh()},30000);
   reset();
 })();
