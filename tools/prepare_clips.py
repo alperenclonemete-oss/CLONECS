@@ -5,7 +5,8 @@
 plan.json names the demo throw each recording shows. A recording is linked only when that throw
 starts, aims and lands where the catalog says, so the map and the video can never disagree.
 review.json holds the choices made by eye: {"reject": [ids], "throw_only": [ids]}. "throw_only"
-drops the landing shot when nothing useful can be seen in it.
+drops the landing shot when nothing useful can be seen in it. An optional "early" ({id: seconds})
+holds the first picture that long when a recording began late, so the release meets the aim step.
 """
 import argparse
 import hashlib
@@ -42,16 +43,24 @@ def mismatch(row, throw):
     return ""
 
 
-def encode(ffmpeg, source, name, throw_only):
+def timed(early):
+    """Filter that delays the throw by `early` seconds and leaves the landing where it is."""
+    if not early:
+        return "fps=30"
+    return (f"fps=30,split[a][b];[a]trim=end={LANDING - early:.2f},setpts=PTS-STARTPTS,tpad=start_duration={early}:start_mode=clone[a1];"
+            f"[b]trim=start={LANDING},setpts=PTS-STARTPTS[b1];[a1][b1]concat=n=2:v=1")
+
+
+def encode(ffmpeg, source, name, throw_only, early=0):
     clip, poster = CLIPS / f"{name}.mp4", POSTERS / f"{name}.webp"
     if not clip.exists():
         part = clip.with_suffix(".part.mp4")
         cut = ["-t", str(LANDING - .05)] if throw_only else []
-        subprocess.run([ffmpeg, "-y", "-v", "error", "-i", str(source), *cut, "-an", "-map_metadata", "-1", "-vf", "fps=30", "-c:v", "libx264", "-preset", "slower",
+        subprocess.run([ffmpeg, "-y", "-v", "error", "-i", str(source), *cut, "-an", "-map_metadata", "-1", "-vf", timed(early), "-c:v", "libx264", "-preset", "slower",
                         "-crf", "30", "-pix_fmt", "yuv420p", "-force_key_frames", f"{AIM},{LANDING}", "-threads", "3", "-movflags", "+faststart", str(part)], check=True)
         part.replace(clip)
     if not poster.exists():
-        subprocess.run([ffmpeg, "-y", "-v", "error", "-ss", str(AIM), "-i", str(source), "-frames:v", "1", "-vf", "scale=640:-2", "-c:v", "libwebp", "-quality", "72", str(poster)], check=True)
+        subprocess.run([ffmpeg, "-y", "-v", "error", "-ss", str(AIM - early), "-i", str(source), "-frames:v", "1", "-vf", "scale=640:-2", "-c:v", "libwebp", "-quality", "72", str(poster)], check=True)
     return hashlib.sha256(clip.read_bytes()).hexdigest()[:8]
 
 
@@ -75,17 +84,17 @@ def main():
         if reason:
             refused[shot["id"]] = reason
         else:
-            jobs.append((source, shot["id"], shot["id"] in review["throw_only"]))
+            jobs.append((source, shot["id"], shot["id"] in review["throw_only"], review.get("early", {}).get(shot["id"], 0)))
     CLIPS.mkdir(exist_ok=True)
     POSTERS.mkdir(exist_ok=True)
     with ThreadPoolExecutor(max(1, (os.cpu_count() or 4) // 4)) as pool:
         versions = list(pool.map(lambda job: encode(ffmpeg, *job), jobs))
     for row in seed:
         row.pop("clip", None)
-    for (_, name, _), version in zip(jobs, versions):
+    for (_, name, *_), version in zip(jobs, versions):
         rows[name]["clip"] = version
     x.SEED.write_text(json.dumps(seed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    size = sum((CLIPS / f"{name}.mp4").stat().st_size for _, name, _ in jobs)
+    size = sum((CLIPS / f"{name}.mp4").stat().st_size for _, name, *_ in jobs)
     print(f"{len(jobs)} klip bağlandı ({size / 1e6:.0f} MB), {len(refused)} klip elendi: {refused}")
 
 

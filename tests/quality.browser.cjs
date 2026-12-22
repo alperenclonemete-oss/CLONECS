@@ -225,7 +225,9 @@ async function run(browser,mode){
   await act('#nadeList [data-active]');assert.match(await text('.ng-teams'),/FURIA/);
   await act('#nadeCards [data-close-detail]');await p.selectOption('#proTeam','');
   assert.equal(await p.locator('#nadeCards .ng-top>span').innerText(),everyone);
-  await act('#nadeList [data-active]');
+  // Throws with a clip come first in the list, so open one that still shows photos.
+  await p.evaluate(()=>{const r=LineupCatalog.read().maps.mirage.lineups.find(i=>!i.clip&&i.aimImage&&i.landingImage);
+    window.dispatchEvent(new CustomEvent('clone:nades:open',{detail:{map:'mirage',id:r.id}}))});
   assert.equal(await p.locator('#nadeCards .ng-instructions button').count(),3);
   await act('#nadeCards .ng-instructions [data-step="1"]');
   await act('#nadeCards [data-photo]');
