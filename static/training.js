@@ -298,7 +298,7 @@ host.addEventListener('click',async e=>{
  else if(d.finish!==undefined)finish();
  else if(d.throw)go('lineups','clone:nades:open',{map:map(),id:d.throw});
  else if(d.round)go('tactics','clone:tactics:map',{map:map(),id:d.round});
- else if(d.go)go('servers');
+ else if(d.go)go('servers','clone:servers:open',{mode:'retake',map:map()});
  else if(d.connect!==undefined){await go('settings');document.getElementById('connectionsTitle')?.scrollIntoView({block:'start'});document.getElementById('savedFaceitNickname')?.focus({preventScroll:true})}
  else if(d.reload!==undefined){load(true);render()}
 });

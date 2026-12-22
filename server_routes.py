@@ -45,6 +45,36 @@ def number(value):
         return None
 
 
+# What the site shows: practice modes on competitive maps. Surf, KZ, BHOP and similar stay out.
+_MODES = {
+    "deathmatch": ("dm", ""), "dm": ("dm", ""), "dmsingleallweapons": ("dm", ""), "dmmultipmr": ("dm", "MultiCFG"),
+    "multicfg": ("dm", "MultiCFG"), "multicfgdm": ("dm", "MultiCFG"), "riflesonly": ("dm", "Rifle"), "nosound": ("dm", "No sound"),
+    "hsdm": ("hs", ""), "headshotonly": ("hs", ""), "pistoldm": ("pistol", ""), "pistolsonly": ("pistol", ""),
+    "awpdm": ("awp", ""), "awp": ("awp", ""), "retake": ("retake", ""), "pistolretake": ("retake", "Pistol"),
+    "duels": ("duel", ""), "5x5": ("5x5", ""),
+}
+_MAPS = {"ancient", "anubis", "cache", "dust2", "inferno", "mirage", "nuke", "overpass", "train", "vertigo"}
+# The four providers spell the same place differently; a few give only a region code.
+_REGIONS = {"eu-de": ("", "DE"), "sa-br": ("", "BR"), "sa-ar": ("", "AR"), "me-uae": ("", "AE"), "asia-in": ("", "IN"),
+            "asia-hk": ("Hong Kong", "HK"), "asia-sp": ("Singapore", "SG"), "aus-sy": ("Sydney", "AU"),
+            "na-ch": ("Chicago", "US"), "na-da": ("Dallas", "US"), "na-la": ("Los Angeles", "US")}
+_CITIES = {"San Paulo": "Sao Paulo", "São Paulo": "Sao Paulo", "HongKong": "Hong Kong", "Kiev": "Kyiv", "Nürnberg": "Nuremberg"}
+_COUNTRIES = {"UK": "GB", "SEA": "SG", "OCE": "AU", "PO": "PL"}
+
+
+def listing(row):
+    """One provider row in the site's own words, or None when it is not a practice server."""
+    mode = _MODES.get(re.sub(r"[^a-z0-9]", "", row.get("mode", "").lower()))
+    game_map = next((m for m in row.get("map", "").lower().split("_") if m in _MAPS), None)
+    if not mode or not game_map or row["players"] is None:
+        return None
+    city, country = _REGIONS.get(row["city"], (row["city"], row["country"].upper()))
+    city = _CITIES.get(city, city)
+    return dict(address=row["address"], provider=row["provider"], group=mode[0], style=mode[1], map=game_map, city=city,
+                country="HK" if city == "Hong Kong" else _COUNTRIES.get(country, country),
+                players=row["players"], capacity=row["capacity"])
+
+
 def normalize(provider, payload):
     rows = []
     if provider == "warmup":
@@ -157,10 +187,14 @@ def steam_rows(key, items):
         code = re.search(r"\[([A-Z]{2})\]", name)
         if code and code[1] != known["country"].upper():
             continue
+        players = number(row.get("players"))
+        capacity = steam_capacity(name, row.get("max_players"))
+        if capacity is None and (known.get("capacity") or 0) >= (players or 0):
+            capacity = known.get("capacity")
         clean[endpoint] = dict(id=f"{key}:{endpoint}", provider=key, address=endpoint,
             name=name, mode=steam_mode(name), city=known["city"], country=known["country"],
-            map=str(row.get("map") or "")[:100], players=number(row.get("players")),
-            capacity=steam_capacity(name, row.get("max_players")), bots=number(row.get("bots")), stale=False)
+            map=str(row.get("map") or "")[:100], players=players,
+            capacity=capacity, bots=number(row.get("bots")), stale=False)
     return list(clean.values())
 
 
@@ -235,19 +269,15 @@ async def server_directory(retry: str = ""):
     for key, (name, url, endpoint) in PROVIDERS.items():
         cached = _cache.get(key, {})
         age = time.time() - cached.get("updatedAt", 0)
-        usable = age < 30 * 86400
-        rows = cached.get("servers", []) if usable else []
+        live = age < 86400 and not cached.get("stale", True)
+        # Old numbers would send players to full or closed servers, so only fresh rows are listed.
+        rows = [r for r in map(listing, (s for s in cached.get("servers", []) if not s["stale"])) if r] if live else []
+        servers += rows
         providers.append(dict(id=key, name=name, url=url, count=len(rows), updatedAt=cached.get("updatedAt"),
             source=cached.get("source", "provider"), directError=cached.get("directError"),
             steamStatus=cached.get("steamStatus"), checkedAt=cached.get("checkedAt"), error=cached.get("error"),
             retryAfter=max(0, 20 - int(time.time() - cached.get("checkedAt", 0))),
-            status="directory" if not endpoint else "unavailable" if not rows else "stale" if cached.get("stale") or age >= 86400 else "updated"))
-        for row in rows:
-            if row["stale"] or cached.get("stale", True) or age >= 86400:
-                servers.append({**row, "map": "", "players": None, "capacity": None, "bots": None,
-                                "proSlots": None, "legendSlots": None, "stale": True})
-            else:
-                servers.append(row)
+            status="directory" if not endpoint else "updated" if live else "unavailable"))
     # Configured by the operator. This is not a live occupancy or ping measurement.
     own = address(os.getenv("CLONE_WARMUP_ADDRESS", ""))
     return {"providers": providers, "servers": servers, "cloneWarmup": {"address": own} if own else None}

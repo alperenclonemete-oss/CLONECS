@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import unittest, asyncio, time
 from unittest.mock import patch
 import httpx
@@ -31,7 +33,7 @@ class DirectoryTests(unittest.IsolatedAsyncioTestCase):
             if req.url.host == "cybershoke.net": return httpx.Response(403)
             if req.url.host == "xplay.gg": raise httpx.ReadTimeout("timeout")
             if req.url.host == "warmupserver.net": return httpx.Response(200,json=[])
-            return httpx.Response(200,json=[dict(Game="cs2",Address="1.1.1.1:27015")])
+            return httpx.Response(200,json=[dict(Game="cs2",Address="1.1.1.1:27015",Mode="retake",MapName="de_mirage",Region="eu-de",NumPlayersLive=2,MaxPlayers=10)])
         with patch.object(s,"_cache",{}), patch.object(s,"_checked",0):
             async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as c:
                 await asyncio.gather(*(s.refresh(c,k) for k in s.PROVIDERS))
@@ -46,7 +48,7 @@ class DirectoryTests(unittest.IsolatedAsyncioTestCase):
     async def test_refresh_all_respects_recent_checks(self):
         async def respond(request):
             self.assertEqual(request.url.host, "pracc.com")
-            return httpx.Response(200,json=[dict(Game="cs2",Address="1.1.1.1:27015")])
+            return httpx.Response(200,json=[dict(Game="cs2",Address="1.1.1.1:27015",Mode="retake",MapName="de_mirage",Region="eu-de",NumPlayersLive=2,MaxPlayers=10)])
         cache={key: {"checkedAt":time.time()} for key in s.PROVIDERS}
         cache["pracc"]["checkedAt"] -= 21
         client=httpx.AsyncClient(transport=httpx.MockTransport(respond))
@@ -59,7 +61,7 @@ class DirectoryTests(unittest.IsolatedAsyncioTestCase):
         called=[]
         async def respond(request):
             called.append(request.url.host)
-            return httpx.Response(200,json=[dict(Game="cs2",Address="1.1.1.1:27015")])
+            return httpx.Response(200,json=[dict(Game="cs2",Address="1.1.1.1:27015",Mode="retake",MapName="de_mirage",Region="eu-de",NumPlayersLive=2,MaxPlayers=10)])
         cache={"pracc":{"stale":True,"error":"timeout","checkedAt":time.time()-21}}
         client=httpx.AsyncClient(transport=httpx.MockTransport(respond))
         with patch.object(s,"_cache",cache), patch.object(s,"_checked",time.monotonic()), patch.object(s.httpx,"AsyncClient",return_value=client):
@@ -69,19 +71,37 @@ class DirectoryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(result["servers"]),1)
             self.assertNotIn("error",cache["pracc"])
 
-    async def test_failure_retains_then_expires(self):
-        s._cache={'warmup':{'servers':[{'stale':False,'address':'1.1.1.1:27015'}],'updatedAt':time.time(),'stale':False}}
+    async def test_failure_drops_the_provider(self):
+        row = dict(stale=False, address="1.1.1.1:27015", provider="warmup", mode="MultiCFG", map="de_nuke", city="Warsaw", country="PO", players=3, capacity=24)
+        cache = {"warmup": {"servers": [row, dict(row, stale=True)], "updatedAt": time.time(), "stale": False}}
         async def fail(request): return httpx.Response(503)
-        async with httpx.AsyncClient(transport=httpx.MockTransport(fail)) as c:
-            await s.refresh(c,'warmup')
-        self.assertTrue(s._cache['warmup']['stale'])
-        s._checked=time.monotonic()
-        result=await s.server_directory()
-        self.assertTrue(result['servers'][0]['stale'])
-        s._cache['warmup']['updatedAt']=time.time()-86401
-        self.assertEqual((await s.server_directory())['servers'][0]['map'],'')
-        s._cache['warmup']['updatedAt']=time.time()-30*86400-1
-        self.assertEqual((await s.server_directory())['servers'],[])
+        with patch.object(s, "_cache", cache), patch.object(s, "_checked", time.monotonic()):
+            self.assertEqual(len((await s.server_directory())["servers"]), 1)
+            async with httpx.AsyncClient(transport=httpx.MockTransport(fail)) as c:
+                await s.refresh(c, "warmup")
+            result = await s.server_directory()
+            self.assertEqual(result["servers"], [])
+            self.assertEqual(result["providers"][0]["status"], "unavailable")
+
+    def test_listing_uses_one_name_per_mode_map_and_place(self):
+        def row(mode, game_map, city="Istanbul", country="tr", players=1):
+            found = s.listing(dict(address="1.1.1.1:27015", provider="p", mode=mode, map=game_map, city=city, country=country, players=players, capacity=9))
+            return found and (found["group"], found["style"], found["map"], found["city"], found["country"])
+        self.assertEqual(row("MULTICFGDM", "de_dust2_fps", "San Paulo", "br"), ("dm", "MultiCFG", "dust2", "Sao Paulo", "BR"))
+        self.assertEqual(row("dm · single_all_weapons", "de_mirage", "eu-de", ""), ("dm", "", "mirage", "", "DE"))
+        self.assertEqual(row("Duels", "duels_mirage_1x1", "HongKong", "cn"), ("duel", "", "mirage", "Hong Kong", "HK"))
+        for mode, game_map in (("SURF", "surf_utopia"), ("KZ", "de_mirage"), ("Deathmatch", "aim_map"), ("", "de_mirage")):
+            self.assertIsNone(row(mode, game_map))
+        self.assertIsNone(row("Retake", "de_mirage", players=None))
+
+    def test_every_known_city_has_a_position(self):
+        places = (Path(s.__file__).parent / "static/server-places.js").read_text(encoding="utf-8")
+        snapshot = json.loads((Path(s.__file__).parent / "static/server-directory-snapshot.json").read_text(encoding="utf-8"))
+        for provider in snapshot.values():
+            for row in filter(None, map(s.listing, provider["servers"])):
+                name = f"{row['city']},{row['country']}," if row["city"] else f"{row['country']}:'"
+                self.assertIn(name, places)
+
     def test_actual_slots_and_submodes(self):
         self.assertEqual(s.steam_capacity("DM #12 (20 SLOTS)", 64), 20)
         self.assertIsNone(s.steam_capacity("DM #12", 64))
@@ -115,7 +135,7 @@ class DirectoryTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(provider["source"], "steam")
             self.assertIn("403", provider["directError"])
             row, = result["servers"]
-            self.assertEqual((row["players"], row["capacity"], row["map"], row["mode"]), (5,10,"de_cache","Retake"))
+            self.assertEqual((row["players"], row["capacity"], row["map"], row["group"]), (5,10,"cache","retake"))
 
     async def test_failed_steam_lookup_clears_old_numbers(self):
         async def respond(req):
@@ -125,8 +145,6 @@ class DirectoryTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(s, "_checked", time.monotonic()):
             async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as c:
                 await s.refresh(c, "cybershoke")
-            row, = (await s.server_directory())["servers"]
-            self.assertTrue(row["stale"])
-            self.assertEqual((row["players"],row["capacity"],row["bots"],row["map"]), (None,None,None,""))
+            self.assertEqual((await s.server_directory())["servers"], [])
 
 if __name__=='__main__':unittest.main()

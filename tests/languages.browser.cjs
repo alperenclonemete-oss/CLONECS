@@ -55,7 +55,7 @@ async function check(browser,mode){
  };
  assert.equal(await select.locator('option').count(),10);
  const trTitle=await p.locator('#cl-hero-title').textContent();
- const before=await p.locator('#directorySort').inputValue();
+ const before=await p.locator('#svHere').inputValue();
  for(const lang of codes){
   await change(lang);
   await inspect(lang,'landing');
@@ -94,7 +94,7 @@ async function check(browser,mode){
   assert.equal(await p.locator('.profile .name').first().textContent(),'Harita');
   assert.equal(await p.locator('.season-title').first().textContent()==='Maç özeti',lang==='tr');
   assert.equal(await p.locator('.season-summary b').first().textContent(),'30');
-  assert.equal(await p.locator('#directorySort').inputValue(),before);
+  assert.equal(await p.locator('#svHere').inputValue(),before);
   if(lang==='en'){
     assert.match(await p.locator('#faceitPerformanceLab output').innerText(),/No date.*Win/);
     assert.match(await p.locator('.season-summary').innerText(),/40.0%/);

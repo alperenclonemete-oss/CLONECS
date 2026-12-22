@@ -38,8 +38,9 @@ async function open(browser, mode) {
 
 
 const rows=Array.from({length:30},(_,i)=>({match_id:'game'+i,map:'de_mirage',won:i<12,finished_at:i===0?null:1700000000-i*1000}));
-const servers=[{address:'1.1.1.1:27015',provider:'warmup',name:'Slot',players:25,capacity:24,bots:0,proSlots:25,legendSlots:26,mode:'DM',city:'Berlin',map:'de_mirage'},
- {address:'1.1.1.1:27016',provider:'warmup',name:'Bot',players:1,capacity:22,bots:4,mode:'DM',city:'Berlin',map:'de_nuke'}];
+const server=(n,city,country,players,more)=>({address:'1.1.1.'+n+':27015',provider:'warmup',group:'dm',style:'',map:'mirage',city,country,players,capacity:20,...more});
+const servers=[server(1,'New York','US',12),server(2,'Frankfurt','DE',19),server(3,'Frankfurt','DE',8),server(4,'Frankfurt','DE',20),server(5,'Istanbul','TR',0),
+ server(6,'Istanbul','TR',3,{map:'nuke',style:'MultiCFG'}),server(7,'','DE',5,{group:'retake'}),server(8,'Frankfurt','DE',7),server(9,'Frankfurt','DE',6)];
 // Phones: nothing may be wider than the screen and no button or badge may break inside a word.
 const phone=()=>{
   const wide=document.documentElement.scrollWidth-document.documentElement.clientWidth,broken=[];
@@ -77,7 +78,7 @@ async function run(browser,mode){
       if(offline)return route.fulfill({status:503});
       if(u.searchParams.get('retry')==='xplay')retries++;
       const provider=(id,count)=>({id,name:id,url:'https://example.org',count,status:count?'updated':'unavailable',error:count?'':'Erişim engellendi (403)',checkedAt:1700000000,updatedAt:count?1700000000:null});
-      return json({servers,providers:[provider('warmup',2),provider('xplay',0)]});
+      return json({servers,providers:[provider('warmup',9),provider('xplay',0)]});
     }
     if(url.startsWith('/api/esports/'))return json({status:'ok',data:[{id:17,status:'not_started',scheduled_at:'2030-04-05T19:00:00Z',name:'A, B;\r\nATTENDEE:bad',opponents:[{type:'Team',opponent:{id:4,name:'Team A'}},{type:'Team',opponent:{id:5,name:'Team B'}}],results:[{team_id:4,score:12}]}]});
     return json({items:[],authenticated:false});
@@ -178,7 +179,7 @@ async function run(browser,mode){
   assert.deepEqual(await p.locator('[data-topic]').evaluateAll(n=>n.map(b=>[b.dataset.topic,b.getAttribute('aria-pressed')])),[['flash','true'],['adr','false']]);
   assert.match(await text('[data-topic=flash]'),/Sen 2\.4[\s\S]*Lobi 5\.1/);
   await act('[data-minutes="20"]');assert.equal(await text('.tr-clock'),'5:00');assert.equal(await text('[data-timer]'),'Süreyi başlat');
-  await p.locator('.tr-servers article').waitFor();
+  await p.locator('.tr-servers article').first().waitFor();
   await act('[data-timer]');await p.waitForTimeout(1100);assert.match(await text('.tr-clock'),/4:5\d/);
   await act('[data-timer]');const paused=await text('.tr-clock');
   await p.waitForTimeout(1050);assert.equal(await text('.tr-clock'),paused);
@@ -300,23 +301,24 @@ async function run(browser,mode){
   await act('.ng-instructions [data-step="1"]');
   assert.match(await text('.ng-sketch'),/Pitch.*Yaw/);
   await shot('lineups');
-  await tab('servers');assert.match(await text('#serverProviders'),/403/);
+  // Nearest first, at most three per place, no full servers, empty ones last.
+  await tab('servers');await p.locator('.server-row').first().waitFor();
+  const order=()=>p.locator('.server-row').evaluateAll(n=>n.map(x=>+x.dataset.address.split(/[.:]/)[3]));
+  await p.selectOption('#svHere','Istanbul');assert.deepEqual(await order(),[6,3,8,9,1,5]);
+  assert.match(await text('.server-row'),/İstanbul[\s\S]*Nuke · MultiCFG[\s\S]*3 \/ 20[\s\S]*~5 ms/);
+  await p.selectOption('#svHere','New York');assert.equal((await order())[0],1);
+  await p.selectOption('#svHere','Istanbul');
+  // One real ping corrects the whole place.
+  await act('[data-address^="1.1.1.3:"] [data-edit]');await p.fill('.sv-ping input','190');await act('.sv-ping button');
+  assert.deepEqual(await order(),[6,1,3,8,9,5]);assert.equal(await p.locator('.sv-ping[data-real]').count(),3);
+  await p.selectOption('#svPlace','Frankfurt');assert.deepEqual(await order(),[3,8,9,2]);
+  await act('.server-row [data-save]');await act('#serverSaved');assert.deepEqual(await order(),[3]);
+  await act('[data-mode=retake]');await p.selectOption('#svPlace','');assert.deepEqual(await order(),[7]);assert.match(await text('.server-row'),/Almanya/);
+  await act('#serversTab .tc-map');await act('#serverMaps [data-map=nuke]');assert.equal(await p.locator('.server-row').count(),0);
+  await act('[data-mode=dm]');assert.deepEqual(await order(),[6]);
+  await act('#serversTab .tc-map');await act('#serverMaps [data-map=""]');await shot('servers');
+  await act('.sv-sources summary');assert.match(await text('#serverProviders'),/403/);
   await act('#serverProviders [data-retry]');await p.waitForTimeout(150);assert.equal(retries,1);
-  await p.selectOption('#directorySort','open');
-  assert.match(await text('.server-occupancy'),/1 \/ 22.*|1 \/ 22/);
-  assert.match(await text('.server-occupancy'),/Bot sayacı 4/);
-  await act('#serverAvailable');assert.equal(await p.locator('.server-card').count(),1);
-  await act('[data-toggle-ping]');
-  await p.fill('[data-ping] input','43');await act('[data-ping] button');
-  assert.match(await text('[data-toggle-ping]'),/43 ms/);
-  await p.selectOption('#directorySort','ping');
-  await act('#sdMore');await p.selectOption('#sdMax','30');
-  assert.equal(await p.locator('.server-card').count(),0);
-  await p.selectOption('#sdMax','50');assert.equal(await p.locator('.server-card').count(),1);
-  await act('[data-source="warmup"]');assert.equal(await p.inputValue('#serverProvider'),'warmup');
-  await act('#sdRetake');assert.equal(await p.locator('.server-card').count(),0);
-  await act('#dmOnly');assert.equal(await p.locator('.server-card').count(),1);
-  await act('.server-save');await act('#serverSaved');await shot('servers');
   offline=true;await act('#serverRefresh');await p.waitForTimeout(150);
   assert.match(await text('#serverStatus'),/güncellenemedi/);
   await tab('esports');await act('[data-view=upcoming]');await act('[data-follow="4"]');
