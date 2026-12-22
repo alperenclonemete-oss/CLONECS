@@ -81,5 +81,5 @@ body #trainingTab .ng-heading{margin:0;padding:0 0 4px;border:0}
  .tr .tc-sides{flex:1 1 100%}.tr .tc-sides button{flex:1}
  .tr button.tr-step{padding:12px;gap:12px}.tr .tr-body{padding:0 12px 12px}
  .tr .tr-clock{min-width:78px;font-size:28px}
- .tr .tr-run button{flex:1}
+ .tr .tr-run button{flex:1 1 auto;padding-inline:12px;white-space:nowrap}
 }

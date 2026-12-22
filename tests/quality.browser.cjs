@@ -40,6 +40,19 @@ async function open(browser, mode) {
 const rows=Array.from({length:30},(_,i)=>({match_id:'game'+i,map:'de_mirage',won:i<12,finished_at:i===0?null:1700000000-i*1000}));
 const servers=[{address:'1.1.1.1:27015',provider:'warmup',name:'Slot',players:25,capacity:24,bots:0,proSlots:25,legendSlots:26,mode:'DM',city:'Berlin',map:'de_mirage'},
  {address:'1.1.1.1:27016',provider:'warmup',name:'Bot',players:1,capacity:22,bots:4,mode:'DM',city:'Berlin',map:'de_nuke'}];
+// Phones: nothing may be wider than the screen and no button or badge may break inside a word.
+const phone=()=>{
+  const wide=document.documentElement.scrollWidth-document.documentElement.clientWidth,broken=[];
+  for(const e of document.querySelectorAll('button,.ng-side,.ng-meta span')){
+    if(!e.offsetWidth)continue;
+    const walk=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);
+    for(let n;n=walk.nextNode();)for(const m of n.data.matchAll(/[^\s/\u002d–→·]+/g)){
+      const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);
+      if(new Set([...r.getClientRects()].filter(x=>x.width>1).map(x=>Math.round(x.top))).size>1)broken.push(m[0]);
+    }
+  }
+  return {wide,broken:[...new Set(broken)]};
+};
 async function run(browser,mode){
   const p=await open(browser,mode),touch=mode==='touch';
   const shot=async name=>{
@@ -326,6 +339,17 @@ async function run(browser,mode){
   await p.route('**/api/player?*',r=>r.fulfill({status:503,json:{detail:'Profil alınamadı'}}));
   await p.evaluate(()=>loadProfile('Test'));
   assert.equal(await p.locator('#results .loading-card').count(),0);
+  if(touch)for(const width of [390,340]){
+    await p.setViewportSize({width,height:800});
+    for(const name of ['faceit','steam','lineups','servers','configs','training','tactics','esports','settings']){
+      await tab(name);await p.waitForTimeout(150);
+      assert.deepEqual(await p.evaluate(phone),{wide:0,broken:[]},name+' '+width);
+      if(name==='lineups')for(const map of ['overpass','ancient']){
+        await act('#mapPicker');await act('#lineupsTab [data-map="'+map+'"]');await p.waitForTimeout(150);
+        assert.deepEqual(await p.evaluate(phone),{wide:0,broken:[]},map+' '+width);
+      }
+    }
+  }
   await p.evaluate(()=>setAccountState({authenticated:false}));
   await p.close();
   console.log('PASS',mode,'stats, chart, training, config, roles, HE links, server filters/retry/error, privacy, ICS');

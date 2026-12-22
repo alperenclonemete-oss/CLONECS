@@ -112,9 +112,10 @@ body #lineupsTab .ng-heading{margin:0;padding:0 0 4px;border:0}
 .ng #nadeList em{font:500 13px/1.4 var(--vt-type);color:var(--dim)}
 .ng .ng-number{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#eef5ff;color:#101722;font-size:14px}
 .ng .ng-meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim)}
-.ng .ng-side{padding:2px 7px;border-radius:6px;font-weight:800;color:#f0cf86;background:#f0cf861f}
+.ng .ng-side{flex:none;white-space:nowrap;padding:2px 7px;border-radius:6px;font-weight:800;color:#f0cf86;background:#f0cf861f}
 .ng .ng-side[data-side=CT]{color:#9fd0ff;background:#9fd0ff1f}
-.ng #nadeList .ng-meta{order:-1}
+.ng #nadeList .ng-meta{order:-1;flex-wrap:wrap;gap:4px 8px}
+.ng .ng-meta>span{overflow-wrap:normal}
 .ng-icon{flex:none;display:grid;place-items:center;width:28px;height:28px}
 .ng .ng-title{justify-content:start;flex-wrap:nowrap}
 .ng .ng-title>div{display:grid;gap:6px}
@@ -167,4 +168,8 @@ body #lineupsTab .ng-heading{margin:0;padding:0 0 4px;border:0}
  .ng #nadeCards,.ng .ng-radar{padding:12px}
  .ng .ng-title h2{font-size:18px}
  .ng #nadeList button{gap:10px}
+}
+@container(max-width:350px){
+ .ng .ng-heading h1{font-size:24px}
+ .ng :is(#mapPicker,.tc-map) img{width:44px;height:34px}
 }

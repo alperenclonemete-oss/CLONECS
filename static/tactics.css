@@ -93,7 +93,7 @@ body #tacticsTab #tacticalBoard{background:none;padding:14px 0 0;margin:0;displa
 }
 @container(max-width:819px){
  .tc .tc-grid,.tc .tc-detail{grid-template-columns:minmax(0,1fr);gap:12px}
- .tc .tc-list{order:-1;display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:10px;scrollbar-width:thin}
+ .tc .tc-list{order:-1;display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:10px;scroll-padding-inline:10px;scrollbar-width:thin}
  .tc .tc-list button{flex:0 0 min(236px,72%);scroll-snap-align:start}
  .tc .tc-panel{padding:12px}
  .tc .tc-detail>section:first-child:not(.tc-empty){position:static}

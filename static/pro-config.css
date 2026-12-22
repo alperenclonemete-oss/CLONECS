@@ -144,5 +144,8 @@
 @container (max-width:540px){
  #configsTab .config-shell .pc-title{display:grid;grid-template-columns:minmax(0,1fr);position:static;gap:10px}
  #configsTab #pcSaved{position:static;justify-self:start;max-width:100%}
- #configsTab .pc-switch button{overflow-wrap:anywhere}
+ #configsTab .config-shell .pc-tools{display:grid;grid-template-columns:minmax(0,1fr)}
+ #configsTab .config-shell .pc-tools>*{grid-area:auto;width:100%;max-width:none}
+ #configsTab .config-shell .pc-switch button{font-size:13px;overflow-wrap:normal}
+ #configsTab .config-shell #pcFilter{font-size:16px;padding-inline:14px}
 }

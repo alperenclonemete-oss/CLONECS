@@ -41,7 +41,9 @@ class SecurityTests(unittest.TestCase):
         page = self.client.get("/")
         self.assertIn("script-src 'self';", page.headers["content-security-policy"])
         self.assertEqual(page.headers["x-frame-options"], "DENY")
-        self.assertNotIn("cache-control", page.headers)
+        self.assertEqual(page.headers["cache-control"], "no-cache")
+        self.assertEqual(self.client.get("/static/training.js").headers["cache-control"], "no-cache")
+        self.assertNotIn("cache-control", self.client.get("/static/vantap-icon-192.png").headers)
         self.assertNotIn("strict-transport-security", page.headers)
         self.assertEqual(self.client.get("/api/account").headers["cache-control"], "no-store")
         for path in ("/docs", "/redoc", "/openapi.json"):

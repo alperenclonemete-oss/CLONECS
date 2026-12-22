@@ -150,6 +150,9 @@ class SecurityMiddleware:
                     extra["strict-transport-security"] = "max-age=31536000"
                 if path.startswith("/api/"):
                     extra["cache-control"] = "no-store"
+                elif path == "/" or path.endswith((".js", ".css", ".json")):
+                    # Without this, phones may keep showing the previous version for hours.
+                    extra["cache-control"] = "no-cache"
                 raw += [(k.encode(), v.encode()) for k, v in extra.items() if k.encode() not in present]
                 message = {**message, "headers": raw}
             await send(message)
