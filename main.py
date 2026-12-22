@@ -44,6 +44,14 @@ from esports_routes import router as esports_router
 app.include_router(esports_router)
 from lineup_admin import router as lineup_admin_router, init_lineups
 app.include_router(lineup_admin_router)
+from lineup_clips import router as lineup_clips_router
+app.include_router(lineup_clips_router)
+from lineup_clips import router as lineup_clips_router
+app.include_router(lineup_clips_router)
+from lineup_clips import router as lineup_clips_router
+app.include_router(lineup_clips_router)
+from lineup_clips import router as lineup_clips_router
+app.include_router(lineup_clips_router)
 
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 

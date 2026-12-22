@@ -1,0 +1,60 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+import lineup_clips as c
+from security import limiter
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class LineupClips(unittest.TestCase):
+    def setUp(self):
+        limiter.clear()
+        c._sent.clear()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        (Path(folder.name) / "demo-1.mp4").write_bytes(b"0123456789")
+        swap = patch.object(c, "CLIPS", Path(folder.name))
+        swap.start()
+        self.addCleanup(swap.stop)
+        app = FastAPI()
+        app.include_router(c.router)
+        self.client = TestClient(app)
+
+    def test_serves_whole_and_partial_clips(self):
+        r = self.client.get("/clips/demo-1.mp4")
+        self.assertEqual((r.status_code, r.content, r.headers["content-type"]), (200, b"0123456789", "video/mp4"))
+        self.assertIn("immutable", r.headers["cache-control"])
+        r = self.client.get("/clips/demo-1.mp4", headers={"Range": "bytes=2-4"})
+        self.assertEqual((r.status_code, r.content), (206, b"234"))
+        self.assertEqual(sum(n for _, n in c._sent), 13)
+
+    def test_unknown_names_are_refused(self):
+        for name in ("demo-2", "demo.1", "%2e%2e%2fmain"):
+            self.assertEqual(self.client.get(f"/clips/{name}.mp4").status_code, 404)
+
+    def test_daily_allowance(self):
+        with patch.object(c, "DAILY_BYTES", 15):
+            self.assertEqual(self.client.get("/clips/demo-1.mp4").status_code, 200)
+            self.assertEqual(self.client.get("/clips/demo-1.mp4").status_code, 503)
+            with patch.object(c, "DAY", -1):
+                self.assertEqual(self.client.get("/clips/demo-1.mp4").status_code, 200)
+
+    def test_requested_bytes(self):
+        for header, expected in (("", 10), ("bytes=0-1", 2), ("bytes=4-", 6), ("bytes=-3", 3), ("bytes=20-", 0), ("bytes=a", 10)):
+            self.assertEqual(c.requested_bytes(header, 10), expected, header)
+
+    def test_catalog_and_files_agree(self):
+        rows = {r["id"] for r in json.loads((ROOT / "static/lineup-seed.json").read_text(encoding="utf-8")) if r.get("clip")}
+        self.assertEqual(rows, {p.stem for p in (ROOT / "clips").glob("*.mp4")})
+        self.assertEqual(rows, {p.stem for p in (ROOT / "static/lineup-posters").glob("*.webp")})
+
+
+if __name__ == "__main__":
+    unittest.main()

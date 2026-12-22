@@ -2,7 +2,7 @@
 'use strict';
 const C=window.LineupCatalog,esc=C.esc,host=document.getElementById('lineupsTab'),notes=window.NadeNotes;
 const $=s=>host.querySelector(s);
-let map='mirage',type='all',team='all',clan='',floor='upper',active=null,selected=[],query='',savedOnly=false;
+let map='dust2',type='all',team='all',clan='',floor='upper',active=null,selected=[],query='',savedOnly=false;
 let floorAuto=true,step=0,visible=6,groups=[],chosen=null,visibleRows=[],lastFocus=null;
 let favorites;try{favorites=JSON.parse(localStorage.getItem('clonecs-nade-favorites')||'[]');if(!Array.isArray(favorites))favorites=[]}catch{favorites=[]}
 const types={smoke:'Smoke',flash:'Flash',molotov:'Molotof',he:'HE'};
@@ -86,6 +86,11 @@ function alternate(r){
 }
 const actions={j:'Zıplayarak at (jump throw).',mj:'Sol ve sağ tuşu birlikte kullanarak orta kuvvetle jump throw yap.',sj:'Bir adım atıp jump throw yap.',rj:'Koşarak jump throw yap.',l:'Sol tıkla at.',s:'Adım atarak bırak.',r:'Koşarak at.',w:'W ile ileri hareket ederken jump throw yap.',m:'Sol ve sağ tuşu birlikte kullanarak orta kuvvetle at.'};
 const videoOf=r=>typeof r.video==='string'&&/^\/api\/lineup-videos\/[a-f0-9]{32}$/.test(r.video)?r.video:'';
+// Clips recorded from the match itself: the throw, a cut 4 seconds in, then the landing.
+const clipOf=r=>!videoOf(r)&&world(r)&&/^[a-f0-9]{8}$/.test(r.clip)?'/clips/'+r.id+'.mp4?v='+r.clip:'';
+const posterOf=r=>'/static/lineup-posters/'+r.id+'.webp';
+const clipMoments=[0,2.6,2.6];
+const clipAim='Nişanı videodaki kareyle eşleştir. Bu adıma basınca video o karede durur.';
 function recipe(r){
  if(own(r.source)||r.coordinateSpace==='manual'||videoOf(r))return [r.from,r.aim,r.throwType];
  if(r.source==='LineupX'&&notes.photos[r.id]){
@@ -116,9 +121,10 @@ function diagram(r,i){
 }
 const photos=r=>[r.standImage,r.aimImage,r.landingImage].map(C.image);
 function guide(r){
- const media=photos(r),video=videoOf(r),words=recipe(r),current=media[step];
+ const media=photos(r),video=videoOf(r),clip=clipOf(r),words=recipe(r),current=media[step];
  const cmd=world(r)?'setpos_exact '+r.worldStart.join(' ')+'; setang '+r.viewAngles.join(' '):'';
- const visual=video?`<video class="ng-video" controls playsinline preload="metadata" src="${esc(video)}"></video>`:current?
+ if(clip&&r.status==='demo-extracted')words[1]=clipAim;
+ const visual=clip?`<video class="ng-video" data-clip controls muted loop playsinline ${scrollMode()==='smooth'?'autoplay':''} preload="metadata" aria-label="${esc(r.title)}" poster="${esc(posterOf(r))}" src="${esc(clip)}"></video>`:video?`<video class="ng-video" controls playsinline preload="metadata" src="${esc(video)}"></video>`:current?
   `<button data-photo="${step}" aria-label="Fotoğrafı büyüt"><img src="${esc(current)}" alt="${labels[step]}"><span>⤢</span></button>`:diagram(r,step);
  return `<div class="ng-top"><button data-close-detail>Geri</button>
   <button data-favorite="${r.id}" aria-pressed="${favorites.includes(r.id)}">${favorites.includes(r.id)?'Kaydedildi':'Kaydet'}</button></div>
@@ -132,7 +138,7 @@ function guide(r){
   <p class="ng-credit">${r.status==='demo-extracted'?'<span>Maç kaydından çıkarıldı. Güncel oyunda tekrar test edilmedi.</span>'+(Array.isArray(r.events)?'<span data-no-translate>'+esc(r.events.join(', '))+'</span>':''):`${sourceLink(r)} · ${esc(own(r.author)?'Vantap GG':r.author)}${own(r.source)?'':'<span>Güncel oyunda tekrar test edilmedi.</span>'}${r.source==='LineupX'?'<span>2024 fotoğraf arşivi · Noktalar yaklaşık.</span>':''}`}</p>
   ${alternate(r)}`;
 }
-const meta=(r,full)=>`<small class="ng-meta"><span class="ng-side" data-side="${esc(r.team)}">${esc(r.team)}</span>${full?'<span>'+types[r.type]+'</span>':''}${multiFloor()?'<span>'+floorName(r.startFloor)+'</span>':''}${full?'':teamNote(r)}</small>`;
+const meta=(r,full)=>`<small class="ng-meta"><span class="ng-side" data-side="${esc(r.team)}">${esc(r.team)}</span>${full?'<span>'+types[r.type]+'</span>':''}${multiFloor()?'<span>'+floorName(r.startFloor)+'</span>':''}${!full&&(clipOf(r)||videoOf(r))?'<span data-no-translate>Video</span>':''}${full?'':teamNote(r)}</small>`;
 function teamNote(r){
  if(clan)return '<span data-no-translate>'+C.used(r)[clan]+'×</span>';
  const names=Object.keys(C.used(r));
@@ -144,7 +150,7 @@ function list(rows){
  const grouped=selected.length>0;
  return `<div class="ng-top"><h2>${grouped?'Bu bölgedeki atışlar':clan?'<span data-no-translate>'+esc(clan)+'</span>':'Atışlar'}</h2>${grouped?'<button data-close-detail>Haritaya dön</button>':'<span>'+rows.length+'</span>'}</div>
  <div id="nadeList">${rows.slice(0,grouped?rows.length:visible).map((r,i)=>{
-   const pic=C.image(r.landingImage)||C.image(r.aimImage),how=recipe(r)[2];
+   const pic=C.image(r.landingImage)||C.image(r.aimImage)||(clipOf(r)?posterOf(r):''),how=recipe(r)[2];
    return `<button data-active="${r.id}" data-kind="${r.type}">${grouped?'<b class="ng-number">'+(i+1)+'</b>':'<span class="ng-icon">'+C.icon(r.type)+'</span>'}
     <span><strong>${esc(r.title)}</strong>${meta(r)}${grouped&&how&&how.length<90?'<em>'+esc(how)+'</em>':''}</span>${pic?'<img src="'+esc(pic)+'" loading="lazy" alt="">':''}</button>`;
  }).join('')}</div>
@@ -164,11 +170,16 @@ function targetGroups(rows,reach){
    g.items.push(r);
    g.x=g.items.reduce((s,i)=>s+i.tx,0)/g.items.length;g.y=g.items.reduce((s,i)=>s+i.ty,0)/g.items.length;
  }
+ // Put the pin on a real landing spot. An average can end up inside a wall.
+ for(const g of found){
+   const from=r=>Math.hypot(g.x-r.tx,g.y-r.ty),best=g.items.reduce((a,b)=>from(b)<from(a)?b:a);
+   g.x=best.tx;g.y=best.ty;
+ }
  return found;
 }
 // Push overlapping pins apart. hx/hy keep the real spot, so a thin line can point back to it.
 function spread(pins,width,height){
- pins.forEach((p,i)=>{p.px=p.hx+Math.cos(i*2.4)*.5;p.py=p.hy+Math.sin(i*2.4)*.5});
+ pins.forEach((p,i)=>{p.px=p.hx+Math.cos(i*2.4)*.01;p.py=p.hy+Math.sin(i*2.4)*.01});
  for(let round=0;round<400;round++){
    let moved=false;
    for(let i=0;i<pins.length;i++)for(let j=i+1;j<pins.length;j++){
@@ -210,16 +221,15 @@ function drawRadar(){
    }
    marks+=`<span class="ng-goal" data-kind="${rows[0].type}" style="${at(pins[0].hx,pins[0].hy)}">${C.icon(rows[0].type)}</span>`;
  }else{
-   // Small screens get smaller pins and wider sharing, so nothing has to overlap.
-   const small=width<440;
-   surface.classList.toggle('ng-small',small);
-   let reach=Math.max(4.5,(small?26:18)*cw/width),pins;
-   for(let tries=0;tries<8;tries++,reach*=1.25){
+   // Pins may touch, so they stay where the grenade really lands. Share more only when one would drift away.
+   let reach=20*cw/width,pins;
+   for(let tries=0;tries<4;tries++,reach*=1.2){
      groups=targetGroups(onFloor(),reach);
-     pins=spread(groups.map((g,i)=>({hx:X(g.x),hy:Y(g.y),w:g.items.length>1?small?38:46:small?26:30,h:small?26:30,g,i})),width,height);
-     if(!pins.some((a,i)=>pins.slice(i+1).some(b=>Math.abs(a.px-b.px)<(a.w+b.w)/2&&Math.abs(a.py-b.py)<(a.h+b.h)/2)))break;
+     pins=spread(groups.map((g,i)=>({hx:X(g.x),hy:Y(g.y),w:19,h:19,g,i})),width,height);
+     if(!pins.some(p=>Math.hypot(p.px-p.hx,p.py-p.hy)>16))break;
    }
-   for(const p of pins){
+   // Upper right pins go first, so none of them covers the number of another.
+   for(const p of [...pins].sort((a,b)=>(a.py-a.px)-(b.py-b.px))){
      const names=p.g.items.map(r=>r.title).join(', ');
      if(Math.hypot(p.px-p.hx,p.py-p.hy)>8)lines+=line(p.px,p.py,p.hx,p.hy,'ng-lead')+`<circle data-kind="${p.g.type}" cx="${p.hx.toFixed(1)}" cy="${p.hy.toFixed(1)}" r="3.5"/>`;
      marks+=`<button class="ng-pin" data-group="${p.i}" data-kind="${p.g.type}" style="${at(p.px,p.py)}" aria-label="${esc(names)}" title="${esc(names)}">${C.icon(p.g.type)}${p.g.items.length>1?'<b>'+p.g.items.length+'</b>':''}</button>`;
@@ -241,7 +251,7 @@ function render(){
  for(const r of all)for(const name of Object.keys(C.used(r)))clans[name]=(clans[name]||0)+1;
  if(!clans[clan])clan='';
  const opts={type,team,clan,savedOnly,favorites};
- const priority=r=>videoOf(r)?4:withPhotos(r)?3:r.aim&&r.from?2:r.aim?1:0;
+ const priority=r=>videoOf(r)||clipOf(r)?4:withPhotos(r)?3:r.aim&&r.from?2:r.aim?1:0;
  visibleRows=C.filterRows(matches(all),opts).sort((a,b)=>clan?C.used(b)[clan]-C.used(a)[clan]:priority(b)-priority(a)||total(b)-total(a));
  chosen=visibleRows.find(r=>r.id===active)||null;
  if(!chosen){
@@ -283,7 +293,11 @@ function choose(r){
 function selectStep(i){
  step=i;
  cards.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.step===step)));
- if(!videoOf(chosen)){
+ const clip=$('.ng-video[data-clip]');
+ if(clip){
+   clip.currentTime=clipMoments[i];
+   if(i===1)clip.pause();else clip.play().catch(()=>{});
+ }else if(!videoOf(chosen)){
    const t=document.createElement('template');t.innerHTML=guide(chosen);
    $('.ng-media').replaceChildren(...t.content.querySelector('.ng-media').childNodes);
  }
@@ -391,6 +405,13 @@ host.onclick=async e=>{
  render();
  for(const k of ['team','type','floor'])if(a[k])$('[data-'+k+'="'+a[k]+'"]')?.focus({preventScroll:true});
 };
+// Without its clip, a throw still has the map drawing.
+host.addEventListener('error',e=>{
+ if(!e.target.matches?.('.ng-video[data-clip]')||!chosen)return;
+ chosen.clip='';
+ const t=document.createElement('template');t.innerHTML=guide(chosen);
+ $('.ng-media').replaceChildren(...t.content.querySelector('.ng-media').childNodes);
+},true);
 window.addEventListener('clone:nades:open',async e=>{
  const d=e.detail||{};if(!Object.hasOwn(C.maps,d.map))return;
  await C.ready;resetFilters();pickMap(d.map);

@@ -208,10 +208,12 @@ async function run(browser,mode){
   await p.fill('#nadeSearch','kule');
   assert.match(await text('#nadeList'),/Market Door Smoke/);
   await p.fill('#nadeSearch','');
-  // Landing pins never overlap, and a shared pin opens numbered start points that match the list.
-  const boxes=await p.locator('#radarSurface [data-group]').evaluateAll(n=>n.map(e=>e.getBoundingClientRect()).map(r=>[r.left,r.top,r.right,r.bottom]));
+  // Landing pins may touch, but every centre stays clickable and close to the real spot. Then a shared pin opens numbered start points that match the list.
+  const boxes=await p.locator('#radarSurface [data-group]').evaluateAll(n=>n.map(e=>e.getBoundingClientRect()).map(r=>[r.left+r.width/2,r.top+r.height/2]));
   assert(boxes.length>5);
-  boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>assert(a[0]>=b[2]-1||b[0]>=a[2]-1||a[1]>=b[3]-1||b[1]>=a[3]-1,'pins overlap')));
+  boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>assert(Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))>=18,'pins cover each other')));
+  const drift=await p.locator('#radarSurface .ng-lead').evaluateAll(n=>n.map(l=>Math.hypot(l.x1.baseVal.value-l.x2.baseVal.value,l.y1.baseVal.value-l.y2.baseVal.value)));
+  assert(drift.every(d=>d<30),'a pin left its landing spot');
   await act('#radarSurface .ng-pin:has(b)');
   const starts=await p.locator('#radarSurface [data-pick]').count();
   assert(starts>1);assert.equal(await p.locator('#nadeList [data-active]').count(),starts);
