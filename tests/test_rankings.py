@@ -27,20 +27,26 @@ def test_new_ranks_keep_lineups():
             module.rerank(text, day, module._bundled)
 
 
-@pytest.mark.parametrize("listing,page,date_shown", [
-    (httpx.Response(200, json=[{"name": "standings_global_2026_12_08.md"}, {"name": "details"}]), True, "2026-12-08"),
-    (httpx.Response(200, json=[{"name": "standings_global_2026_12_07.md"}]), False, "2026-12-07"),
-    (httpx.Response(403, json={"message": "rate limit"}), False, "2026-12-07"),
-    (httpx.Response(200, json={"message": "odd"}), False, "2026-12-07"),
+def test_mondays():
+    assert module.mondays(date(2026, 12, 7), date(2026, 12, 23)) == [date(2026, 12, 21), date(2026, 12, 14)]
+    assert module.mondays(date(2026, 12, 7), date(2026, 12, 13)) == []
+    assert len(module.mondays(date(2020, 1, 1), date(2026, 12, 23))) == 10
+
+
+@pytest.mark.parametrize("status,text,date_shown", [
+    (200, table(module._bundled["teams"]), "2026-12-14"),
+    (404, "", "2026-12-07"),
+    (429, "", "2026-12-07"),
+    (200, "<html>odd</html>", "2026-12-07"),
 ])
-def test_refresh(listing, page, date_shown):
+def test_refresh(status, text, date_shown):
     def answer(request):
-        if request.url.host == "api.github.com":
-            return httpx.Response(listing.status_code, content=listing.content)
-        assert page and request.url.host == "raw.githubusercontent.com"
-        return httpx.Response(200, text=table(module._bundled["teams"]))
+        assert request.url.host == "raw.githubusercontent.com"
+        wanted = request.url.path.endswith("/live/2026/standings_global_2026_12_14.md")
+        return httpx.Response(status, text=text) if wanted else httpx.Response(404)
     real = httpx.AsyncClient
     with patch.object(module, "_current", module._bundled), \
+            patch.object(module, "mondays", lambda *_: [date(2026, 12, 21), date(2026, 12, 14)]), \
             patch.object(module.httpx, "AsyncClient", lambda **k: real(transport=httpx.MockTransport(answer), **k)):
         asyncio.run(module.refresh())
         assert asyncio.run(module.rankings())["ranking_date"] == date_shown

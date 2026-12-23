@@ -1,6 +1,6 @@
 """Team ranks from Valve's published standings, refreshed once a day. Line-ups and settings ship with the site."""
 import asyncio
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import logging
 import os
@@ -14,7 +14,6 @@ router = APIRouter()
 _bundled = json.loads((Path(__file__).parent / "static/pro-teams.json").read_text(encoding="utf8"))
 _current = _bundled
 REPO = "ValveSoftware/counter-strike_regional_standings"
-FILE = re.compile(r"standings_global_(\d{4})_(\d{2})_(\d{2})\.md")
 ROW = re.compile(r"^\|\s*(\d{1,4})\s*\|\s*(\d{1,5})\s*\|\s*(.+?)\s*\|", re.M)
 
 
@@ -33,29 +32,27 @@ def rerank(text, day, previous):
             "source_url": f"https://github.com/{REPO}/blob/main/live/{day.year}/standings_global_{day:%Y_%m_%d}.md"}
 
 
+def mondays(after, today):
+    """Valve publishes on Mondays. Newest first, and never more than ten weeks of them."""
+    latest = today - timedelta(days=today.weekday())
+    return [day for week in range(10) if (day := latest - timedelta(weeks=week)) > after]
+
+
 async def refresh():
     global _current
     try:
+        # The files are asked for by date: GitHub's listing API refuses servers that share an address.
         async with httpx.AsyncClient(timeout=8, headers={"User-Agent": "cs2-standings-reader"}) as client:
-            year = datetime.now(timezone.utc).year
-            for folder in (year, year - 1):
-                listing = await client.get(f"https://api.github.com/repos/{REPO}/contents/live/{folder}")
-                if listing.status_code == 404:
+            for day in mondays(date.fromisoformat(_current["ranking_date"]), datetime.now(timezone.utc).date()):
+                page = await client.get(f"https://raw.githubusercontent.com/{REPO}/main/live/{day.year}/standings_global_{day:%Y_%m_%d}.md")
+                if page.status_code == 404:
                     continue
-                listing.raise_for_status()
-                days = [date(*map(int, m.groups())) for f in listing.json() if (m := FILE.fullmatch(f["name"]))]
-                if days:
-                    break
-            else:
-                raise ValueError("No standings")
-            day = max(days)
-            if day.isoformat() <= _current["ranking_date"]:
+                page.raise_for_status()
+                _current = rerank(page.text, day, _bundled)
                 return
-            page = await client.get(f"https://raw.githubusercontent.com/{REPO}/main/live/{day.year}/standings_global_{day:%Y_%m_%d}.md")
-            page.raise_for_status()
-        _current = rerank(page.text, day, _bundled)
-    except (httpx.HTTPError, KeyError, ValueError, AttributeError, TypeError):
-        logging.warning("Ranking refresh failed. Serving the last good ranking.")
+    except (httpx.HTTPError, KeyError, ValueError) as error:
+        status = error.response.status_code if isinstance(error, httpx.HTTPStatusError) else error
+        logging.warning("Ranking refresh failed (%s: %s). Serving the last good ranking.", type(error).__name__, status)
 
 
 async def daily():
