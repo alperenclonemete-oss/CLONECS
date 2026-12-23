@@ -288,8 +288,8 @@ $('results').addEventListener('click',async e=>{
 
 let proConfigItems=[];
 let proConfigLoaded=false;
-let hltvTeams=[];
-let hltvRankingMeta={};
+let proTeams=[];
+let rankingMeta={};
 let playerConfigFiles=[];
 let playerPhotoFiles=[];
 let favoriteConfigs=[];let favoriteOwner='';
@@ -345,13 +345,13 @@ function configMetric(label,value){const clean=configValue(value);return clean?`
 function configKey(value){return configImageSlug(value)}
 const pcPlayer=name=>proConfigItems.find(row=>configKey(row.name)===configKey(name))||{};
 const pcFile=name=>playerConfigFiles.find(row=>configKey(row.player)===configKey(name)&&/^\/static\/configs\/[\w.-]+\.cfg$/.test(row.file));
-const pcTeam=name=>hltvTeams.find(t=>configKey(t.name)===configKey(name));
-const pcTime=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T00:00:00Z').toLocaleDateString(document.documentElement.lang,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):date;
+const pcTeam=name=>proTeams.find(t=>configKey(t.name)===configKey(name));
+const pcTime=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T00:00:00Z').toLocaleDateString(document.documentElement.lang,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(date)?pcTime(new Date(date+' UTC').toISOString().slice(0,10)):date;
 function teamLogoImage(t,alt=''){
   if(!t)return '';
   const slug=t.logo||configImageSlug(t.name);
   const src=slug==='gamerlegion'?'gamerlegion.svg':slug==='aurora'?'aurora-current.svg':slug+'.png';
-  const source=hltvRankingMeta.logo_urls?.[t.rank]||'/static/team-logos/'+src;
+  const source='/static/team-logos/'+src;
   return `<img src="${esc(source)}" data-club="${esc(slug)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer" data-img-error="remove">`;
 }
 function pcPhoto(name,team){
@@ -375,7 +375,7 @@ function pcSight(p,mini=false){
   const shape=arms+(dot?`<rect x="${-thick/2}" y="${-thick/2}" width="${thick}" height="${thick}"/>`:'');
   const scale=Math.max(mini?20:40,2*(len+Math.abs(gap)+2));
   return `<svg class="pc-sight" viewBox="${-scale/2} ${-scale/2} ${scale} ${scale}" aria-hidden="true">
-    ${outline?`<g fill="none" stroke="black" stroke-width="${2*(x.outline||1)}">${shape}</g>`:''}
+    ${outline?`<g fill="none" stroke="rgb(${x.outlineRed||0},${x.outlineGreen||0},${x.outlineBlue||0})" stroke-opacity="${(x.outlineAlpha??255)/255}" stroke-width="${2*(x.outline||1)}">${shape}</g>`:''}
     <g fill="${esc(rgb)}" opacity="${x.alphaEnabled===false?1:(x.alpha??255)/255}">${shape}</g></svg>`;
 }
 function pcCard(name,team,fav=false){
@@ -396,7 +396,7 @@ const pcSquadPhotos=new Map();
 function renderConfigTeams(){
   const q=configKey($('configSearch').value),filter=$('pcFilter').value;
   const eligible=name=>!filter||(filter==='cfg'?pcFile(name):pcPlayer(name).crosshair_code);
-  const rows=hltvTeams.map(t=>({...t,players:t.players.filter(name=>eligible(name)&&(!q||configKey(t.name).includes(q)||configKey(t.logo).includes(q)||configKey(name).includes(q)))})).filter(t=>t.players.length);
+  const rows=proTeams.map(t=>({...t,players:t.players.filter(name=>eligible(name)&&(!q||configKey(t.name).includes(q)||configKey(t.logo).includes(q)||configKey(name).includes(q)))})).filter(t=>t.players.length);
   const players=pcView==='players'||(!!q&&rows.every(t=>!configKey(t.name).includes(q)&&!configKey(t.logo).includes(q)));
   $('pcTeams').setAttribute('aria-pressed',String(!players));
   $('pcPlayers').setAttribute('aria-pressed',String(players));
@@ -423,7 +423,7 @@ async function showSquad(team){
       ${response.stale||response.status!=='ok'?'<p>Güncelleme başarısız</p>':''}
       <div class="pc-extra">${others.map(p=>`<button data-no-translate type="button" data-squad-player="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div>`;
     box.hidden=false;
-    box.onclick=e=>{const b=e.target.closest('[data-squad-player]');if(b)renderTop30Player(b.dataset.squadPlayer,team.name)};
+    box.onclick=e=>{const b=e.target.closest('[data-squad-player]');if(b)goConfigPlayer(b.dataset.squadPlayer,team.name)};
   }catch{/* The dated ranking remains available when the optional supplemental feed is down. */}
 }
 function openConfigTeam(team){
@@ -431,7 +431,7 @@ function openConfigTeam(team){
   $('configSelectedTeam').textContent=team;
   $('configSelectedTeam').dataset.noTranslate='';
   $('pcBadge').innerHTML=teamLogoImage(t);
-  $('vtArchiveDate').textContent=pcTime(hltvRankingMeta.ranking_date);
+  $('pcRank').textContent='#'+t.rank;
   $('configPlayersGrid').innerHTML=t.players.map(n=>pcCard(n,team)).join('');
   showSquad(t);setConfigView('players');$('configBackTeams').focus({preventScroll:true});
 }
@@ -464,16 +464,17 @@ function pcPreview(p){
       ${pcSight(p)}
       <div class="pc-scenes" data-no-translate>${scene.map((label,i)=>`<button type="button" data-bg="${['mirage','dust2','nuke'][i]}" aria-pressed="${!i}">${label}</button>`).join('')}</div>
     </div>
-    <div class="pc-scope"><div class="pc-info"><h3>Crosshair</h3><small>Yaklaşık önizleme</small></div>
+    <div class="pc-scope"><div class="pc-info"><h3>Crosshair</h3><small>${p.demo?esc(p.demo.event)+' demosundan':'Yaklaşık önizleme'}</small></div>
     <div class="pc-specs">${[['Uzunluk',x.length],['Kalınlık',x.thickness],['Boşluk',x.gap]].map(([l,v])=>`<div><span>${l}</span><b>${esc(v)}${x.format==='legacy-v1'?'':' px'}</b></div>`).join('')}</div>
-    ${code?`<div class="pc-code"><code data-no-translate dir="ltr">${esc(code)}</code><button type="button" data-copy-crosshair="${esc(code)}">Kodu kopyala</button></div>`:'<small>Önizleme yayımlanan ölçülere dayanır. Paylaşım kodu bulunmuyor.</small>'}
+    ${code?`<div class="pc-code"><code data-no-translate dir="ltr">${esc(code)}</code><button type="button" data-copy-crosshair="${esc(code)}">Kodu kopyala</button></div>`:`<small>${/^legacy/.test(x.format)?'Eski crosshair’i. CS2 güncellemesinden sonra kodu çalışmıyor.':'Önizleme yayımlanan ölçülere dayanır. Paylaşım kodu bulunmuyor.'}</small>`}
     </div></section>`;
 }
-function renderConfigPlayer(name,team,displayTeam=team){
+const pcReturnView=()=>!$('configFavoritesView').hidden?'favorites':!$('configPlayersView').hidden?'players':'teams';
+function renderConfigPlayer(name,team,displayTeam=team,from=pcReturnView()){
   const p=pcPlayer(name),t=pcTeam(displayTeam),file=pcFile(name);
-  pcReturn=!$('configFavoritesView').hidden?'favorites':!$('configPlayersView').hidden?'players':'teams';
-  pcFocus=document.activeElement;
-  $('configBackPlayers').textContent=pcReturn==='favorites'?'← Favori CFG’lerim':'← Oyunculara dön';
+  pcReturn=from;
+  if($('configProfileView').hidden)pcFocus=document.activeElement;
+  $('configBackPlayers').textContent=pcReturn==='favorites'?'← Favori CFG’lerim':pcReturn==='players'?'← Takıma dön':'← Oyunculara dön';
   const links=new Map();
   for(const src of [{url:p.source_url,label:p.source_label},...p.source_urls||[],{url:p.github_source,label:'GitHub'},{url:file?.source_url,label:'CFG'}]){
     if(/^https:\/\//.test(src?.url)&&!links.has(src.url))links.set(src.url,src.label||'Kaynak');
@@ -482,26 +483,42 @@ function renderConfigPlayer(name,team,displayTeam=team){
   const hz=n=>n?n+' Hz':'';
   const aim=pcStats('Mouse',[['DPI',p.dpi],['Oyun içi sens',p.sensitivity],['eDPI',p.edpi],['Zoom sens',p.zoom_sensitivity],['Polling rate',hz(p.hz)],['Mouse',p.mouse],['Mousepad',p.mousepad]]);
   const screen=pcStats('Görüntü',[['Çözünürlük',p.resolution],['En-boy / ölçek',p.aspect_ratio],['Yenileme hızı',hz(p.refresh_rate)],['Ölçekleme',p.scaling_mode],['Parlaklık',p.brightness]]);
-  const model=pcStats('Viewmodel',[['FOV',p.viewmodel_fov],['X konumu',p.viewmodel_offset_x],['Y konumu',p.viewmodel_offset_y],['Z konumu',p.viewmodel_offset_z],['Preset',p.viewmodel_presetpos]]);
+  const model=pcStats('Viewmodel',[['FOV',p.viewmodel_fov],['X konumu',p.viewmodel_offset_x],['Y konumu',p.viewmodel_offset_y],['Z konumu',p.viewmodel_offset_z],['Silah eli',typeof p.left_handed==='boolean'?(p.left_handed?'Sol':'Sağ'):'']]);
   $('configProfile').innerHTML=`<article class="pc-detail">
     <div class="pc-top"><section class="pc-id">
       <div class="pc-cover">${pcPhoto(name,t)}${teamLogoImage(t)}</div>
       <div class="pc-details"><h2 data-no-translate>${esc(name)}</h2><p data-no-translate>${esc(displayTeam)}${p.role?' · '+esc(p.role):''}</p>
       <div class="pc-actions">${favoriteButton(name,displayTeam)}${file?`<a href="${esc(file.file)}" download>CFG indir ↓</a>`:''}</div></div></section>
-      ${pcPreview(p)||'<div class="pc-empty">Bu oyuncunun doğrulanmış ayarları henüz bulunamadı.</div>'}</div>
+      ${pcPreview(p)||'<div class="pc-empty">Bu oyuncunun crosshair’i henüz yok.</div>'}</div>
     <div class="pc-stats">${aim}${screen}${model}</div>
     ${commands.length?`<details class="pc-commands"><summary>CFG · ${commands.length}</summary><pre data-no-translate dir="ltr"><code>${commands.map(esc).join('\n')}</code></pre></details>`:''}
-    <footer class="pc-links">${[...links].map(([url,label])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')}<span data-no-translate>${esc(p.source_updated||p.source_checked||'')}</span></footer></article>`;
+    <footer class="pc-links">${[...links].map(([url,label])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')}<span data-no-translate>${esc(pcTime(p.source_updated||p.source_checked||''))}</span></footer></article>`;
   setConfigView('profile');$('configBackPlayers').focus({preventScroll:true});
 }
-function renderTop30Player(name,team){renderConfigPlayer(name,team)}
+// Every step gets its own place in the browser history, so the phone's back button walks back through them.
+function goConfig(rest,data={}){VantapNav.view(rest,{...data,up:1})}
+function goConfigTeam(team){goConfig('team/'+configKey(team));openConfigTeam(team)}
+function goConfigPlayer(name,team){const from=pcReturnView();goConfig('player/'+configKey(name),{name,team,from});renderConfigPlayer(name,team)}
+window.addEventListener('clone:route',async event=>{
+  const {tab,rest,data}=event.detail;if(tab!=='configs')return;
+  await loadProConfigs();
+  if(!proConfigLoaded||VantapNav.inside('configs')!==rest)return;
+  const [kind,id]=rest.split('/'),focus=pcFocus;
+  const team=kind==='team'&&proTeams.find(t=>configKey(t.name)===id);
+  const home=kind==='player'&&proTeams.find(t=>t.players.some(n=>configKey(n)===id));
+  if(team)openConfigTeam(team.name);
+  else if(kind==='player'&&(data.name||home))renderConfigPlayer(data.name||home.players.find(n=>configKey(n)===id),data.team||home.name,undefined,data.from||'teams');
+  else if(kind==='saved'){renderFavoriteConfigs();setConfigView('favorites')}
+  else setConfigView('teams');
+  if(kind!=='player'&&focus?.isConnected&&focus.offsetParent)focus.focus({preventScroll:true});
+});
 async function rankingSource(){
   try{
     const r=await fetch('/api/rankings',{cache:'no-store',signal:AbortSignal.timeout(4500)});
     const data=r.ok&&await r.json();
     if(Array.isArray(data?.teams)&&data.teams.length)return {ok:true,json:async()=>data};
   }catch{}
-  return fetch('/static/hltv-top30.json');
+  return fetch('/static/pro-teams.json');
 }
 async function loadProConfigs(){
   if(proConfigLoaded)return;
@@ -516,21 +533,19 @@ async function loadProConfigs(){
       api('/api/pro-configs',{signal:AbortSignal.timeout(8000)}).catch(()=>null),
       rankingSource(),local('player-config-index',[]),local('player-photo-index',[])
     ]);
-    if(!response.ok)throw new Error('HLTV takım listesi yüklenemedi.');
+    if(!response.ok)throw new Error('Takım listesi yüklenemedi.');
     const ranking=await response.json();
-    hltvRankingMeta=ranking;
-    hltvTeams=ranking.teams.filter(t=>typeof t.name==='string'&&Array.isArray(t.players)&&t.players.length>0);
-    if(!hltvTeams.length)throw new Error('Takım listesi boş. Sayfayı yenileyip tekrar dene.');
+    rankingMeta=ranking;
+    proTeams=ranking.teams.filter(t=>typeof t.name==='string'&&Array.isArray(t.players)&&t.players.length>0);
+    if(!proTeams.length)throw new Error('Takım listesi boş. Sayfayı yenileyip tekrar dene.');
     const bundled=data?.items?.length&&!data.fallback?{}:await local('pro_players',{});
     proConfigItems=mergeProConfigItems(data?.items,bundled.players);
     playerConfigFiles=files;playerPhotoFiles=photos;
     renderConfigTeams();proConfigLoaded=true;
-    const people=hltvTeams.flatMap(t=>t.players);
-    const count=people.filter(pcFile).length;
+    const people=proTeams.flatMap(t=>t.players);
     const date=pcTime(ranking.ranking_date);
-    $('configStatus').innerHTML=`<a href="${esc(ranking.source_url)}" target="_blank" rel="noopener noreferrer" data-no-translate>HLTV · ${esc(date)} ↗</a>
-      <span>${hltvTeams.length} <span>takım</span></span><span>${people.length} <span>oyuncu</span></span><span>${count} CFG</span>
-      ${ranking.update?.state==='failed'?'<span>Güncelleme başarısız</span>':''}`;
+    $('configStatus').innerHTML=`<a href="${esc(ranking.source_url)}" target="_blank" rel="noopener noreferrer" ><span>Valve sıralaması</span> · <span data-no-translate>${esc(date)}</span> ↗</a>
+      <span>${proTeams.length} <span>takım</span></span><span>${people.length} <span>oyuncu</span></span>`;
   }catch(error){$('configTeamsGrid').innerHTML='';$('configStatus').textContent=error.message}
 }
 $('appTabs').addEventListener('click',async event=>{const button=event.target.closest('[data-tab]');if(!button)return;const tab=button.dataset.tab;await selectMainTab(tab==='faceit'&&!activeAccountData.faceit_nickname&&activeAccountData.steam_id?'steam':tab);});
@@ -541,12 +556,12 @@ for(const id of ['pcTeams','pcPlayers'])$(id).onclick=()=>{
   if(pcView==='teams')$('configSearch').value='';
   renderConfigTeams();
 };
-$('pcSaved').onclick=()=>{renderFavoriteConfigs();setConfigView('favorites')};
+$('pcSaved').onclick=()=>{goConfig('saved');renderFavoriteConfigs();setConfigView('favorites')};
 $('configsTab').addEventListener('click',event=>{
   const player=event.target.closest('[data-config-player]');
-  if(player)renderTop30Player(player.dataset.configPlayer,player.dataset.favoriteTeam);
+  if(player)goConfigPlayer(player.dataset.configPlayer,player.dataset.favoriteTeam);
   const team=event.target.closest('[data-config-team]');
-  if(team)openConfigTeam(team.dataset.configTeam);
+  if(team)goConfigTeam(team.dataset.configTeam);
   const switcher=event.target.closest('[data-bg],[data-zoom]');
   if(!switcher)return;
   const box=switcher.closest('.pc-stage');
@@ -554,8 +569,8 @@ $('configsTab').addEventListener('click',event=>{
   else box.dataset.mag=switcher.dataset.zoom;
   for(const btn of switcher.parentElement.children)btn.setAttribute('aria-pressed',String(btn===switcher));
 });
-$('configProfile').addEventListener('click',async event=>{const button=event.target.closest('[data-copy-crosshair]');if(!button)return;try{await navigator.clipboard.writeText(button.dataset.copyCrosshair);button.textContent='Kopyalandı';setTimeout(()=>button.textContent='Kodu kopyala',1500);}catch{$('configStatus').textContent='Panoya erişilemedi; crosshair kodunu seçip kopyalayabilirsin.';}});
-function setConfigView(view){window.scrollTo({top:0,behavior:'instant'});$('configTeamsView').hidden=view!=='teams';$('configPlayersView').hidden=view!=='players';$('configProfileView').hidden=view!=='profile';$('configFavoritesView').hidden=view!=='favorites'}
+$('configProfile').addEventListener('click',async event=>{const button=event.target.closest('[data-copy-crosshair]');if(!button)return;try{await navigator.clipboard.writeText(button.dataset.copyCrosshair);button.textContent='Kopyalandı';setTimeout(()=>button.textContent='Kodu kopyala',1500);}catch{getSelection().selectAllChildren(button.previousElementSibling);button.textContent='Kopyalanamadı';}});
+function setConfigView(view){$('configsTab').dataset.view=view;window.scrollTo({top:0,behavior:'instant'});$('configTeamsView').hidden=view!=='teams';$('configPlayersView').hidden=view!=='players';$('configProfileView').hidden=view!=='profile';$('configFavoritesView').hidden=view!=='favorites'}
 async function selectMainTab(target){
   const selected=typeof target==='string'?target:(target?'configs':'faceit');
   const panels={esports:$('esportsTab'),training:$('trainingTab'),tactics:$('tacticsTab'),servers:$('serversTab'),faceit:$('faceitTab'),steam:$('steamTab'),configs:$('configsTab'),lineups:$('lineupsTab'),studio:$('studioTab'),settings:$('settingsTab')};
@@ -579,10 +594,9 @@ $('profileDropdown').addEventListener('click',async event=>{
   if(action==='settings'||action==='saved'){await selectMainTab('settings');if(action==='saved')$('savedTitle').scrollIntoView({block:'center'});}
 });
 $('configProfile').addEventListener('click',async event=>{const favorite=event.target.closest('[data-toggle-favorite]');if(!favorite)return;favorite.disabled=true;try{const saved=await toggleFavoriteConfig(favorite.dataset.favoriteName,favorite.dataset.favoriteTeam);updateFavoriteButton(favorite,saved)}catch(error){accountMessage('Favori kaydedilemedi: '+error.message,'error')}finally{favorite.disabled=false}});
-$('configFavoritesGrid').addEventListener('click',event=>{const item=event.target.closest('[data-favorite-config]');if(item)renderTop30Player(item.dataset.favoriteConfig,item.dataset.favoriteTeam)});
-$('configBackFavorites').addEventListener('click',()=>setConfigView('teams'));
-$('configBackTeams').addEventListener('click',()=>setConfigView('teams'));
-$('configBackPlayers').addEventListener('click',()=>{setConfigView(pcReturn);if(pcFocus?.isConnected&&pcFocus!==document.body)pcFocus.focus()});
+$('configFavoritesGrid').addEventListener('click',event=>{const item=event.target.closest('[data-favorite-config]');if(item)goConfigPlayer(item.dataset.favoriteConfig,item.dataset.favoriteTeam)});
+const pcBack=()=>VantapNav.up(1,()=>{VantapNav.view('',{},true);setConfigView('teams')});
+for(const id of ['configBackFavorites','configBackTeams','configBackPlayers'])$(id).addEventListener('click',pcBack);
 document.addEventListener('click',event=>{if(!$('profileWidget').contains(event.target))closeProfileMenu();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeProfileMenu();closeAuthModal();}});
 function setAuthMode(mode){

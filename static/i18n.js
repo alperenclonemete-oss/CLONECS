@@ -25,6 +25,7 @@
     if (s.startsWith('Bağlı · ')) return word('Bağlı')+s.slice(5);
     if (s.includes(' · ')) return s.split(' · ').map(phrase).join(' · ');
     let m;
+    if ((m=s.match(/^(.+) demosundan$/))) return word('{0} demosundan').replace('{0}',()=>m[1]);
     if ((m=s.match(/^(\d{4}-\d\d-\d\d) sıralaması$/))) return word('sıralaması')+' '+m[1];
     if ((m=s.match(/^(\d+) takım \/ (\d+) oyuncu$/))) return m[1]+' '+word('takım')+' / '+m[2]+' '+word('oyuncu');
     if ((m=s.match(/^(\d+) yerel \+ (\d+) uzak kaynaklı portre( ·)?$/)))

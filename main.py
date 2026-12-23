@@ -138,7 +138,7 @@ async def faceit_get(path: str, params: dict[str, Any] | None = None) -> dict[st
 
 PRO_CONFIG_SNAPSHOT = BASE_DIR / "static" / "pro_players.json"
 PRO_CONFIG_INDEX = BASE_DIR / "static" / "player-config-index.json"
-PRO_ROSTER_SNAPSHOT = BASE_DIR / "static" / "hltv-top30.json"
+PRO_ROSTER_SNAPSHOT = BASE_DIR / "static" / "pro-teams.json"
 
 
 def _read_local_json(path: Path) -> Any | None:
@@ -224,7 +224,7 @@ async def pro_configs():
     fallback_items = _local_pro_config_fallback()
     return {
         "items": fallback_items,
-        "source": "static/player-config-index.json + static/hltv-top30.json",
+        "source": "static/player-config-index.json + static/pro-teams.json",
         "generated_at": None,
         "cached": True,
         "fallback": True,

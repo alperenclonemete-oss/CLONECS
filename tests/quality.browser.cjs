@@ -208,7 +208,7 @@ async function run(browser,mode){
   await act('#configTeamsGrid [data-config-player="donk"]');
   await act('[data-bg="nuke"]');await act('[data-zoom="4"]');
   assert.equal(await p.locator('.pc-stage[data-scene="nuke"][data-mag="4"] .pc-sight').count(),1);
-  assert.match(await text('.pc-code code'),/CSGO-/);
+  assert.match(await text('.pc-code code'),/^CS[A-Za-z0-9]{44}$/);
   await act('#configBackPlayers');assert.equal(await p.inputValue('#configSearch'),'donk');
   await p.fill('#configSearch','');await act('[data-config-team="BIG"]');
   await act('#configPlayersGrid [data-config-player="JDC"]');
@@ -216,7 +216,13 @@ async function run(browser,mode){
   assert.equal(await p.locator('[data-copy-crosshair]').count(),0);
   await act('#configBackPlayers');assert.equal(await text('#configSelectedTeam'),'BIG');
   await act('#configBackTeams');
-  await p.evaluate(()=>{const team=hltvTeams.find(t=>t.players.some(v=>v.toLowerCase()==='donk'));renderConfigPlayer('donk',team.name)});
+  // The browser's back button takes the same steps, and never leaves the page.
+  await act('[data-config-team="Spirit"]');await act('#configPlayersGrid [data-config-player="donk"]');
+  assert.equal(await p.evaluate(()=>location.hash),'#/configs/player/donk');
+  await p.goBack();await p.locator('#configPlayersView').waitFor();assert.equal(await text('#configSelectedTeam'),'Spirit');
+  await p.goForward();await p.locator('.pc-code code').waitFor();
+  await p.goBack();await p.goBack();await p.locator('#configTeamsView').waitFor();assert.equal(await p.evaluate(()=>location.hash),'#/configs');
+  await p.evaluate(()=>{const team=proTeams.find(t=>t.players.some(v=>v.toLowerCase()==='donk'));renderConfigPlayer('donk',team.name)});
   const values=await p.locator('.config-metric b').allTextContents();
   for(const v of ['800','1.25','1000'])assert(values.includes(v),JSON.stringify(values.slice(0,5)));
   // Tactics are real rounds: the players move, a grenade jumps to its throw, a player shows a whole path.

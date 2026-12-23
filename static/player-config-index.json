@@ -1,133 +1,77 @@
 [
   {
     "team": "Vitality",
-    "rank": 4,
+    "rank": 3,
     "player": "mezii",
     "source_url": "https://confighub.gg/cs2/mezii",
     "file": "/static/configs/01-mezii.cfg"
   },
   {
-    "team": "Vitality",
-    "rank": 4,
-    "player": "apEX",
-    "source_url": "https://confighub.gg/cs2/apex",
-    "file": "/static/configs/01-apex.cfg"
-  },
-  {
-    "team": "Vitality",
-    "rank": 4,
-    "player": "ropz",
-    "source_url": "https://confighub.gg/cs2/ropz",
-    "file": "/static/configs/01-ropz.cfg"
-  },
-  {
-    "team": "Vitality",
-    "rank": 4,
-    "player": "flameZ",
-    "source_url": "https://confighub.gg/cs2/flamez",
-    "file": "/static/configs/01-flamez.cfg"
-  },
-  {
-    "team": "Vitality",
-    "rank": 4,
-    "player": "ZywOo",
-    "source_url": "https://confighub.gg/cs2/zywoo",
-    "file": "/static/configs/01-zywoo.cfg"
-  },
-  {
     "team": "FURIA",
-    "rank": 1,
+    "rank": 2,
     "player": "YEKINDAR",
     "source_url": "https://confighub.gg/cs2/yekindar",
     "file": "/static/configs/02-yekindar.cfg"
   },
   {
     "team": "FURIA",
-    "rank": 1,
+    "rank": 2,
     "player": "molodoy",
     "source_url": "https://confighub.gg/cs2/molodoy",
     "file": "/static/configs/02-molodoy.cfg"
   },
   {
     "team": "FURIA",
-    "rank": 1,
+    "rank": 2,
     "player": "yuurih",
     "source_url": "https://confighub.gg/cs2/yuurih",
     "file": "/static/configs/02-yuurih.cfg"
   },
   {
     "team": "FURIA",
-    "rank": 1,
+    "rank": 2,
     "player": "FalleN",
     "source_url": "https://confighub.gg/cs2/fallen",
     "file": "/static/configs/02-fallen.cfg"
   },
   {
     "team": "FURIA",
-    "rank": 1,
+    "rank": 2,
     "player": "KSCERATO",
     "source_url": "https://confighub.gg/cs2/kscerato",
     "file": "/static/configs/02-kscerato.cfg"
   },
   {
     "team": "Natus Vincere",
-    "rank": 5,
+    "rank": 7,
     "player": "iM",
     "source_url": "https://confighub.gg/cs2/im",
     "file": "/static/configs/03-im.cfg"
   },
   {
-    "team": "Natus Vincere",
-    "rank": 5,
-    "player": "makazze",
-    "source_url": "https://confighub.gg/cs2/makazze",
-    "file": "/static/configs/03-makazze.cfg"
-  },
-  {
-    "team": "Natus Vincere",
-    "rank": 5,
-    "player": "b1t",
-    "source_url": "https://confighub.gg/cs2/b1t",
-    "file": "/static/configs/03-b1t.cfg"
-  },
-  {
-    "team": "Natus Vincere",
-    "rank": 5,
-    "player": "w0nderful",
-    "source_url": "https://confighub.gg/cs2/w0nderful",
-    "file": "/static/configs/03-w0nderful.cfg"
-  },
-  {
-    "team": "Natus Vincere",
-    "rank": 5,
-    "player": "Aleksib",
-    "source_url": "https://confighub.gg/cs2/aleksib",
-    "file": "/static/configs/03-aleksib.cfg"
-  },
-  {
     "team": "Falcons",
-    "rank": 13,
+    "rank": 8,
     "player": "m0NESY",
     "source_url": "https://confighub.gg/cs2/m0nesy",
     "file": "/static/configs/04-m0nesy.cfg"
   },
   {
     "team": "Falcons",
-    "rank": 13,
+    "rank": 8,
     "player": "NiKo",
     "source_url": "https://confighub.gg/cs2/niko",
     "file": "/static/configs/04-niko.cfg"
   },
   {
     "team": "Falcons",
-    "rank": 13,
+    "rank": 8,
     "player": "TeSeS",
     "source_url": "https://confighub.gg/cs2/teses",
     "file": "/static/configs/04-teses.cfg"
   },
   {
     "team": "Aurora",
-    "rank": 8,
+    "rank": 6,
     "player": "kyxsan",
     "source_url": "https://confighub.gg/cs2/kyxsan",
     "file": "/static/configs/04-kyxsan.cfg"
@@ -136,7 +80,8 @@
     "team": "Falcons",
     "player": "kyousuke",
     "source_url": "https://confighub.gg/cs2/kyousuke",
-    "file": "/static/configs/04-kyousuke.cfg"
+    "file": "/static/configs/04-kyousuke.cfg",
+    "rank": 8
   },
   {
     "team": "PARIVISION",
@@ -146,13 +91,6 @@
     "file": "/static/configs/05-xielo.cfg"
   },
   {
-    "team": "1win",
-    "rank": 10,
-    "player": "BELCHONOKK",
-    "source_url": "https://confighub.gg/cs2/belchonokk",
-    "file": "/static/configs/05-belchonokk.cfg"
-  },
-  {
     "team": "PARIVISION",
     "rank": 15,
     "player": "Jame",
@@ -160,247 +98,137 @@
     "file": "/static/configs/05-jame.cfg"
   },
   {
-    "team": "PARIVISION",
-    "rank": 15,
-    "player": "zweih",
-    "source_url": "https://confighub.gg/cs2/zweih",
-    "file": "/static/configs/05-zweih.cfg"
-  },
-  {
     "team": "MOUZ",
-    "rank": 2,
-    "player": "torzsi",
-    "source_url": "https://confighub.gg/cs2/torzsi",
-    "file": "/static/configs/06-torzsi.cfg"
-  },
-  {
-    "team": "MOUZ",
-    "rank": 2,
+    "rank": 1,
     "player": "Spinx",
     "source_url": "https://confighub.gg/cs2/spinx",
     "file": "/static/configs/06-spinx.cfg"
   },
   {
-    "team": "HEROIC",
-    "rank": 22,
-    "player": "Brollan",
-    "source_url": "https://confighub.gg/cs2/brollan",
-    "file": "/static/configs/06-brollan.cfg"
-  },
-  {
     "team": "MOUZ",
-    "rank": 2,
+    "rank": 1,
     "player": "xertioN",
     "source_url": "https://confighub.gg/cs2/xertion",
     "file": "/static/configs/06-xertion.cfg"
   },
   {
     "team": "Aurora",
-    "rank": 8,
+    "rank": 6,
     "player": "Jimpphat",
     "source_url": "https://confighub.gg/cs2/jimpphat",
     "file": "/static/configs/06-jimpphat.cfg"
   },
   {
     "team": "Aurora",
-    "rank": 8,
+    "rank": 6,
     "player": "XANTARES",
     "source_url": "https://confighub.gg/cs2/xantares",
     "file": "/static/configs/07-xantares.cfg"
   },
   {
     "team": "Aurora",
-    "rank": 8,
+    "rank": 6,
     "player": "woxic",
     "source_url": "https://confighub.gg/cs2/woxic",
     "file": "/static/configs/07-woxic.cfg"
   },
   {
     "team": "Aurora",
-    "rank": 8,
+    "rank": 6,
     "player": "Wicadia",
     "source_url": "https://confighub.gg/cs2/wicadia",
     "file": "/static/configs/07-wicadia.cfg"
   },
   {
-    "team": "Eternal Fire",
-    "rank": 20,
-    "player": "soulfly",
-    "source_url": "https://csdb.gg/player/soulfly/",
-    "file": "/static/configs/07-soulfly.cfg"
-  },
-  {
-    "team": "The MongolZ",
-    "rank": 11,
-    "player": "cobrazera",
-    "source_url": "https://csdb.gg/team/the-mongolz/",
-    "file": "/static/configs/08-cobrazera.cfg"
-  },
-  {
-    "team": "The MongolZ",
-    "rank": 11,
-    "player": "910",
-    "source_url": "https://confighub.gg/cs2/910",
-    "file": "/static/configs/08-910.cfg"
-  },
-  {
-    "team": "The MongolZ",
-    "rank": 11,
-    "player": "bLitz",
-    "source_url": "https://csdb.gg/player/blitz/",
-    "file": "/static/configs/08-blitz.cfg"
-  },
-  {
     "team": "Spirit",
-    "rank": 3,
+    "rank": 5,
     "player": "sh1ro",
     "source_url": "https://confighub.gg/cs2/sh1ro",
     "file": "/static/configs/09-sh1ro.cfg"
   },
   {
     "team": "Spirit",
-    "rank": 3,
+    "rank": 5,
     "player": "magixx",
     "source_url": "https://confighub.gg/cs2/magixx",
     "file": "/static/configs/09-magixx.cfg"
   },
   {
     "team": "Spirit",
-    "rank": 3,
+    "rank": 5,
     "player": "tN1R",
     "source_url": "https://confighub.gg/cs2/tn1r",
     "file": "/static/configs/09-tn1r.cfg"
   },
   {
     "team": "Spirit",
-    "rank": 3,
+    "rank": 5,
     "player": "donk",
     "source_url": "https://confighub.gg/cs2/donk",
     "file": "/static/configs/09-donk.cfg"
   },
   {
     "team": "Spirit",
-    "rank": 3,
+    "rank": 5,
     "player": "zont1x",
     "source_url": "https://confighub.gg/cs2/zont1x",
     "file": "/static/configs/09-zont1x.cfg"
   },
   {
-    "team": "Astralis",
-    "rank": 23,
-    "player": "phzy",
-    "source_url": "https://confighub.gg/cs2/phzy",
-    "file": "/static/configs/10-phzy.cfg"
-  },
-  {
-    "team": "Astralis",
-    "rank": 23,
-    "player": "Staehr",
-    "source_url": "https://confighub.gg/cs2/staehr",
-    "file": "/static/configs/10-staehr.cfg"
-  },
-  {
-    "team": "Astralis",
-    "rank": 23,
-    "player": "ryu",
-    "source_url": "https://confighub.gg/cs2/ryu",
-    "file": "/static/configs/10-ryu.cfg"
-  },
-  {
     "team": "Falcons",
     "player": "karrigan",
     "source_url": "https://confighub.gg/cs2/karrigan",
-    "file": "/static/configs/11-karrigan.cfg"
+    "file": "/static/configs/11-karrigan.cfg",
+    "rank": 8
   },
   {
     "team": "FaZe",
-    "rank": 24,
+    "rank": 31,
     "player": "Twistzz",
     "source_url": "https://confighub.gg/cs2/twistzz",
     "file": "/static/configs/11-twistzz.cfg"
   },
   {
-    "team": "FaZe",
-    "rank": 24,
-    "player": "jcobbb",
-    "source_url": "https://confighub.gg/cs2/jcobbb",
-    "file": "/static/configs/11-jcobbb.cfg"
-  },
-  {
-    "team": "FaZe",
-    "rank": 24,
-    "player": "frozen",
-    "source_url": "https://confighub.gg/cs2/frozen",
-    "file": "/static/configs/11-frozen.cfg"
-  },
-  {
-    "team": "G2",
-    "rank": 6,
-    "player": "MATYS",
-    "source_url": "https://confighub.gg/cs2/matys",
-    "file": "/static/configs/12-matys.cfg"
-  },
-  {
     "team": "FUT",
-    "rank": 7,
+    "rank": 10,
     "player": "SunPayus",
     "source_url": "https://confighub.gg/cs2/sunpayus",
     "file": "/static/configs/12-sunpayus.cfg"
   },
   {
     "team": "G2",
-    "rank": 6,
-    "player": "NertZ",
-    "source_url": "https://confighub.gg/cs2/nertz",
-    "file": "/static/configs/12-nertz.cfg"
-  },
-  {
-    "team": "G2",
-    "rank": 6,
+    "rank": 11,
     "player": "HeavyGod",
     "source_url": "https://confighub.gg/cs2/heavygod",
     "file": "/static/configs/12-heavygod.cfg"
   },
   {
-    "team": "G2",
-    "rank": 6,
-    "player": "huNter-",
-    "source_url": "https://confighub.gg/cs2/hunter",
-    "file": "/static/configs/12-hunter.cfg"
-  },
-  {
     "team": "Astralis",
     "player": "cmtry",
     "source_url": "https://confighub.gg/cs2/cmtry",
-    "file": "/static/configs/13-cmtry.cfg"
+    "file": "/static/configs/13-cmtry.cfg",
+    "rank": 17
   },
   {
     "team": "FUT",
-    "rank": 7,
+    "rank": 10,
     "player": "dem0n",
     "source_url": "https://confighub.gg/cs2/dem0n",
     "file": "/static/configs/13-dem0n.cfg"
   },
   {
     "team": "FUT",
-    "rank": 7,
+    "rank": 10,
     "player": "dziugss",
     "source_url": "https://confighub.gg/cs2/dziugss",
     "file": "/static/configs/13-dziugss.cfg"
   },
   {
     "team": "FUT",
-    "rank": 7,
+    "rank": 10,
     "player": "Krabeni",
     "source_url": "https://confighub.gg/cs2/krabeni",
     "file": "/static/configs/13-krabeni.cfg"
-  },
-  {
-    "team": "Legacy",
-    "rank": 16,
-    "player": "arT",
-    "source_url": "https://confighub.gg/cs2/art",
-    "file": "/static/configs/14-art.cfg"
   },
   {
     "team": "Legacy",
@@ -410,233 +238,46 @@
     "file": "/static/configs/14-dumau.cfg"
   },
   {
-    "team": "Legacy",
-    "player": "n1ssim",
-    "source_url": "https://confighub.gg/cs2/n1ssim",
-    "file": "/static/configs/14-n1ssim.cfg"
-  },
-  {
-    "team": "Legacy",
-    "rank": 16,
-    "player": "latto",
-    "source_url": "https://confighub.gg/cs2/latto",
-    "file": "/static/configs/14-latto.cfg"
-  },
-  {
-    "team": "Envy",
-    "player": "Maka",
-    "source_url": "https://confighub.gg/cs2/maka",
-    "file": "/static/configs/15-maka.cfg"
-  },
-  {
-    "team": "Envy",
-    "player": "Lucky",
-    "source_url": "https://confighub.gg/cs2/lucky",
-    "file": "/static/configs/15-lucky.cfg"
-  },
-  {
-    "team": "Envy",
-    "player": "Graviti",
-    "source_url": "https://confighub.gg/cs2/graviti",
-    "file": "/static/configs/15-graviti.cfg"
-  },
-  {
-    "team": "Envy",
-    "player": "misutaaa",
-    "source_url": "https://confighub.gg/cs2/misutaaa",
-    "file": "/static/configs/15-misutaaa.cfg"
-  },
-  {
-    "team": "HEROIC",
-    "rank": 22,
-    "player": "nilo",
-    "source_url": "https://confighub.gg/cs2/nilo",
-    "file": "/static/configs/16-nilo.cfg"
-  },
-  {
     "team": "FUT",
-    "rank": 7,
+    "rank": 10,
     "player": "xfl0ud",
     "source_url": "https://confighub.gg/cs2/xfl0ud",
     "file": "/static/configs/16-xfl0ud.cfg"
   },
   {
     "team": "HEROIC",
-    "rank": 22,
-    "player": "Chr1zN",
-    "source_url": "https://confighub.gg/cs2/chr1zn",
-    "file": "/static/configs/16-chr1zn.cfg"
-  },
-  {
-    "team": "HEROIC",
-    "rank": 22,
+    "rank": 24,
     "player": "susp",
     "source_url": "https://confighub.gg/cs2/susp",
     "file": "/static/configs/16-susp.cfg"
   },
   {
-    "team": "9z",
-    "rank": 25,
-    "player": "dgt",
-    "source_url": "https://csdb.gg/player/dgt/",
-    "file": "/static/configs/17-dgt.cfg"
-  },
-  {
-    "team": "9z",
-    "rank": 25,
-    "player": "max",
-    "source_url": "https://csdb.gg/player/max/",
-    "file": "/static/configs/17-max.cfg"
-  },
-  {
-    "team": "9z",
-    "player": "meyern",
-    "source_url": "https://csdb.gg/player/meyern/",
-    "file": "/static/configs/17-meyern.cfg"
-  },
-  {
-    "team": "9z",
-    "rank": 25,
-    "player": "luchov",
-    "source_url": "https://csdb.gg/player/luchov/",
-    "file": "/static/configs/17-luchov.cfg"
-  },
-  {
-    "team": "9z",
-    "rank": 25,
-    "player": "HUASOPEEK",
-    "source_url": "https://csdb.gg/player/huasopeek/",
-    "file": "/static/configs/17-huasopeek.cfg"
-  },
-  {
     "team": "Liquid",
-    "rank": 17,
+    "rank": 19,
     "player": "malbsMd",
     "source_url": "https://confighub.gg/cs2/malbsmd",
     "file": "/static/configs/18-malbsmd.cfg"
   },
   {
-    "team": "Astralis",
-    "rank": 23,
-    "player": "siuhy",
-    "source_url": "https://confighub.gg/cs2/siuhy",
-    "file": "/static/configs/18-siuhy.cfg"
-  },
-  {
     "team": "Liquid",
-    "rank": 17,
+    "rank": 19,
     "player": "NAF",
     "source_url": "https://confighub.gg/cs2/naf",
     "file": "/static/configs/18-naf.cfg"
   },
   {
     "team": "Liquid",
-    "rank": 17,
+    "rank": 19,
     "player": "EliGE",
     "source_url": "https://confighub.gg/cs2/elige",
     "file": "/static/configs/18-elige.cfg"
   },
   {
-    "team": "MIBR",
-    "rank": 18,
-    "player": "nqz",
-    "source_url": "https://confighub.gg/cs2/nqz",
-    "file": "/static/configs/19-nqz.cfg"
-  },
-  {
-    "team": "B8",
-    "rank": 21,
-    "player": "npl",
-    "source_url": "https://confighub.gg/cs2/npl",
-    "file": "/static/configs/20-npl.cfg"
-  },
-  {
-    "team": "B8",
-    "rank": 21,
-    "player": "esenthial",
-    "source_url": "https://confighub.gg/cs2/esenthial",
-    "file": "/static/configs/20-esenthial.cfg"
-  },
-  {
-    "team": "B8",
-    "rank": 21,
-    "player": "kensizor",
-    "source_url": "https://confighub.gg/cs2/kensizor",
-    "file": "/static/configs/20-kensizor.cfg"
-  },
-  {
-    "team": "B8",
-    "rank": 21,
-    "player": "alex666",
-    "source_url": "https://confighub.gg/cs2/alex666",
-    "file": "/static/configs/20-alex666.cfg"
-  },
-  {
-    "team": "B8",
-    "rank": 21,
-    "player": "s1zzi",
-    "source_url": "https://confighub.gg/cs2/s1zzi",
-    "file": "/static/configs/20-s1zzi.cfg"
-  },
-  {
     "team": "GamerLegion",
-    "rank": 30,
-    "player": "Tauson",
-    "source_url": "https://confighub.gg/cs2/tauson",
-    "file": "/static/configs/22-tauson.cfg"
-  },
-  {
-    "team": "GamerLegion",
-    "rank": 30,
+    "rank": 40,
     "player": "hypex",
     "source_url": "https://confighub.gg/cs2/hypex",
     "file": "/static/configs/22-hypex.cfg"
-  },
-  {
-    "team": "GamerLegion",
-    "rank": 30,
-    "player": "REZ",
-    "source_url": "https://confighub.gg/cs2/rez",
-    "file": "/static/configs/22-rez.cfg"
-  },
-  {
-    "team": "MOUZ",
-    "rank": 2,
-    "player": "PR",
-    "source_url": "https://confighub.gg/cs2/pr",
-    "file": "/static/configs/22-pr.cfg"
-  },
-  {
-    "team": "Luminosity",
-    "player": "afro",
-    "source_url": "https://confighub.gg/cs2/afro",
-    "file": "/static/configs/23-afro.cfg"
-  },
-  {
-    "team": "Luminosity",
-    "player": "AZUWU",
-    "source_url": "https://confighub.gg/cs2/azuwu",
-    "file": "/static/configs/23-azuwu.cfg"
-  },
-  {
-    "team": "Luminosity",
-    "player": "Rainwaker",
-    "source_url": "https://confighub.gg/cs2/rainwaker",
-    "file": "/static/configs/23-rainwaker.cfg"
-  },
-  {
-    "team": "G2",
-    "rank": 6,
-    "player": "r1nkle",
-    "source_url": "https://confighub.gg/cs2/r1nkle",
-    "file": "/static/configs/24-r1nkle.cfg"
-  },
-  {
-    "team": "Ninjas in Pyjamas",
-    "rank": 14,
-    "player": "xKacpersky",
-    "source_url": "https://confighub.gg/cs2/xkacpersky",
-    "file": "/static/configs/24-xkacpersky.cfg"
   },
   {
     "team": "Ninjas in Pyjamas",
@@ -647,100 +288,37 @@
   },
   {
     "team": "GamerLegion",
-    "rank": 30,
+    "rank": 40,
     "player": "FL4MUS",
     "source_url": "https://confighub.gg/cs2/fl4mus",
     "file": "/static/configs/28-fl4mus.cfg"
   },
   {
     "team": "BETBOOM",
-    "rank": 9,
-    "player": "Magnojez",
-    "source_url": "https://confighub.gg/cs2/magnojez",
-    "file": "/static/configs/28-magnojez.cfg"
-  },
-  {
-    "team": "BETBOOM",
-    "rank": 9,
-    "player": "S1ren",
-    "source_url": "https://confighub.gg/cs2/s1ren",
-    "file": "/static/configs/28-s1ren.cfg"
-  },
-  {
-    "team": "BETBOOM",
-    "rank": 9,
-    "player": "Boombl4",
-    "source_url": "https://confighub.gg/cs2/boombl4",
-    "file": "/static/configs/28-boombl4.cfg"
-  },
-  {
-    "team": "BETBOOM",
-    "rank": 9,
+    "rank": 4,
     "player": "zorte",
     "source_url": "https://confighub.gg/cs2/zorte",
     "file": "/static/configs/28-zorte.cfg"
   },
   {
-    "team": "Legacy",
-    "rank": 16,
-    "player": "try",
-    "source_url": "https://confighub.gg/cs2/try",
-    "file": "/static/configs/30-try.cfg"
-  },
-  {
     "team": "Liquid",
-    "rank": 17,
+    "rank": 19,
     "player": "JT",
     "source_url": "https://confighub.gg/cs2/jt",
     "file": "/static/configs/30-jt.cfg"
   },
   {
-    "team": "Eternal Fire",
-    "rank": 20,
-    "player": "Kvem",
-    "source_url": "https://confighub.gg/cs2/kvem",
-    "file": "/static/configs/30-kvem.cfg"
-  },
-  {
-    "team": "The MongolZ",
-    "rank": 11,
-    "player": "Techno",
-    "source_url": "https://csdb.gg/player/techno4k/",
-    "file": "/static/configs/08-techno.cfg"
-  },
-  {
     "team": "HEROIC",
-    "rank": 22,
+    "rank": 24,
     "player": "MartinezSa",
     "source_url": "https://dropguidecs2.com/en/players/martinezsa/",
     "file": "/static/configs/26-martinezsa.cfg"
   },
   {
-    "player": "nin9",
-    "source_url": "https://csdb.gg/player/nin9/",
-    "rank": 11,
-    "file": "/static/configs/16-nin9.cfg",
-    "team": "The MongolZ"
-  },
-  {
-    "player": "jottAAA",
-    "source_url": "https://csdb.gg/player/jottaaa/",
-    "rank": 20,
-    "file": "/static/configs/30-jottaaa.cfg",
-    "team": "Eternal Fire"
-  },
-  {
     "player": "MisteM",
     "source_url": "https://cs2settings.com/players/mistem",
-    "rank": 20,
+    "rank": 26,
     "file": "/static/configs/30-mistem.cfg",
-    "team": "Eternal Fire"
-  },
-  {
-    "player": "regali",
-    "source_url": "https://csdb.gg/player/regali/",
-    "rank": 20,
-    "file": "/static/configs/30-regali.cfg",
     "team": "Eternal Fire"
   }
 ]

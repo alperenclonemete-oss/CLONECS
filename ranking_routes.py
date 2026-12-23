@@ -1,4 +1,4 @@
-"""Daily refresh for an operator-licensed JSON feed. Never scrape ranking pages."""
+"""Team ranks from Valve's published standings, refreshed once a day. Line-ups and settings ship with the site."""
 import asyncio
 from datetime import date, datetime, timezone
 import json
@@ -6,91 +6,70 @@ import logging
 import os
 from pathlib import Path
 import re
-from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter
 
 router = APIRouter()
-_archive = json.loads((Path(__file__).parent / "static/hltv-top30.json").read_text(encoding="utf8"))
-_current = _archive
-_state = {"state": "disabled", "checked_at": None, "last_success": None}
+_bundled = json.loads((Path(__file__).parent / "static/pro-teams.json").read_text(encoding="utf8"))
+_current = _bundled
+REPO = "ValveSoftware/counter-strike_regional_standings"
+FILE = re.compile(r"standings_global_(\d{4})_(\d{2})_(\d{2})\.md")
+ROW = re.compile(r"^\|\s*(\d{1,4})\s*\|\s*(\d{1,5})\s*\|\s*(.+?)\s*\|", re.M)
 
 
-def _https(value):
-    url = urlsplit(value)
-    if url.scheme != "https" or not url.hostname or url.username or url.password:
-        raise ValueError("Invalid URL")
-    return value
-
-
-def validate(payload, previous):
-    if not isinstance(payload, dict):
-        raise ValueError("Invalid response")
-    day = date.fromisoformat(payload["ranking_date"])
-    if not date.fromisoformat(previous["ranking_date"]) <= day <= datetime.now(timezone.utc).date():
+def rerank(text, day, previous):
+    """The same teams with Valve's newer ranks. Refuses a table that does not name nearly all of them."""
+    if not date.fromisoformat(previous["ranking_date"]) < day <= datetime.now(timezone.utc).date():
         raise ValueError("Invalid ranking date")
-    teams = payload["teams"]
-    if not isinstance(teams, list) or len(teams) != 30:
-        raise ValueError("Incomplete ranking")
-    result = {"ranking_date": day.isoformat(), "source_url": _https(payload["source_url"]),
-              "teams": [], "logo_urls": {}}
-    slugs = {t["name"].casefold(): t["logo"] for t in _archive["teams"]}
-    squad_ids = {t["name"].casefold(): t.get("squad_id") for t in _archive["teams"]}
-    seen, players = set(), set()
-    for i, team in enumerate(teams, 1):
-        name, roster = team["name"], team["players"]
-        if type(team["rank"]) is not int or team["rank"] != i or not isinstance(roster, list) or len(roster) != 5:
-            raise ValueError("Incomplete roster")
-        for label in [name, *roster]:
-            if not isinstance(label, str) or label != label.strip() or not 1 <= len(label) <= 64 or not label.isprintable():
-                raise ValueError("Invalid name")
-        if name.casefold() in seen:
-            raise ValueError("Duplicate team")
-        seen.add(name.casefold())
-        for player in roster:
-            if player.casefold() in players:
-                raise ValueError("Duplicate player")
-            players.add(player.casefold())
-        slug = slugs.get(name.casefold(), re.sub("[^a-z0-9]", "", name.lower()))
-        result["teams"].append({"name": name, "rank": i, "players": roster, "logo": slug, "squad_id": squad_ids.get(name.casefold())})
-        logo = payload.get("logo_urls", {}).get(str(i))
-        if logo:
-            result["logo_urls"][str(i)] = _https(logo)
-    return result
+    table = {}
+    for rank, points, name in ROW.findall(text):
+        table.setdefault(name.casefold(), (int(rank), int(points)))
+    known = [t for t in previous["teams"] if t["name"].casefold() in table]
+    if len(known) < 0.8 * len(previous["teams"]):
+        raise ValueError("Unexpected standings")
+    teams = [dict(t, rank=table[t["name"].casefold()][0], points=table[t["name"].casefold()][1]) for t in known]
+    return {**previous, "ranking_date": day.isoformat(), "teams": sorted(teams, key=lambda t: t["rank"]),
+            "source_url": f"https://github.com/{REPO}/blob/main/live/{day.year}/standings_global_{day:%Y_%m_%d}.md"}
 
 
-async def refresh(url):
+async def refresh():
     global _current
-    _state["checked_at"] = datetime.now(timezone.utc).isoformat()
     try:
-        host = urlsplit(_https(url)).hostname.rstrip(".")
-        if host == "hltv.org" or host.endswith(".hltv.org"):
-            raise ValueError("Use an authorized export")
-        async with httpx.AsyncClient(timeout=8, follow_redirects=False) as client:
-            response = await client.get(url, headers={"Accept": "application/json"})
-            response.raise_for_status()
-            data = validate(response.json(), _current)
-        _current = data
-        _state.update(state="ok", last_success=_state["checked_at"])
-    except (httpx.HTTPError, KeyError, ValueError, AttributeError, TypeError, OverflowError):
-        _state["state"] = "failed"
-        logging.warning("Ranking refresh failed. Serving last available roster.")
+        async with httpx.AsyncClient(timeout=8, headers={"User-Agent": "cs2-standings-reader"}) as client:
+            year = datetime.now(timezone.utc).year
+            for folder in (year, year - 1):
+                listing = await client.get(f"https://api.github.com/repos/{REPO}/contents/live/{folder}")
+                if listing.status_code == 404:
+                    continue
+                listing.raise_for_status()
+                days = [date(*map(int, m.groups())) for f in listing.json() if (m := FILE.fullmatch(f["name"]))]
+                if days:
+                    break
+            else:
+                raise ValueError("No standings")
+            day = max(days)
+            if day.isoformat() <= _current["ranking_date"]:
+                return
+            page = await client.get(f"https://raw.githubusercontent.com/{REPO}/main/live/{day.year}/standings_global_{day:%Y_%m_%d}.md")
+            page.raise_for_status()
+        _current = rerank(page.text, day, _bundled)
+    except (httpx.HTTPError, KeyError, ValueError, AttributeError, TypeError):
+        logging.warning("Ranking refresh failed. Serving the last good ranking.")
 
 
-async def daily(url):
+async def daily():
     while True:
-        await refresh(url)
+        await refresh()
         await asyncio.sleep(86400)
 
 
 def start():
-    url = os.getenv("CLONE_LICENSED_RANKING_URL", "").strip()
-    if url:
-        _state["state"] = "pending"
-        return asyncio.create_task(daily(url))
+    # Only the live server asks GitHub. Tests and local runs use the bundled file.
+    if os.getenv("RENDER"):
+        return asyncio.create_task(daily())
 
 
 @router.get("/api/rankings")
 async def rankings():
-    return {**_current, "update": dict(_state)}
+    return _current

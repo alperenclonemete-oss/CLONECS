@@ -48,6 +48,9 @@ async function serve(context, extra = {}) {
     if (url.origin !== ORIGIN) return url.hostname === 'cdn-api.pandascore.co' ? route.continue() : route.abort();
     if (extra[at]) return route.fulfill({contentType: 'text/html', body: extra[at]});
     if (own[at]) return route.fulfill({json: own[at]});
+    // The live site may still serve the previous line-ups, so these two come from this checkout.
+    if (at === '/api/rankings') return route.fulfill({path: path.join(root, 'pro-teams.json')});
+    if (at === '/api/pro-configs') return route.fulfill({json: {items: JSON.parse(fs.readFileSync(path.join(root, 'pro_players.json'), 'utf8')).players}});
     if (at.startsWith('/api/')) {
       const key = at + url.search;
       if (!seen.has(key)) seen.set(key, fetch(LIVE + key).then(async r => ({status: r.status, contentType: 'application/json', body: tidy(at, await r.text())})));

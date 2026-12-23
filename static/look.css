@@ -363,3 +363,8 @@ body .tab-panel :is(.chart-card,.chart-wrap) svg circle{fill:#f1efe9;stroke:#161
  #landingPage .cl-hero-copy{min-height:0;margin:0!important}
  #landingPage .cl-hero::before{background:linear-gradient(0deg,#161617 2%,#161617d9 45%,#16161740 82%)}
 }
+/* One player or team at a time: the list's own heading row steps aside. */
+#configsTab[data-view]:not([data-view=teams]) :is(#configStatus,#pcSaved,.pc-sources){display:none!important}
+#configsTab[data-view]:not([data-view=teams]) .pc-title{margin-bottom:8px}
+#configsTab .config-metric:last-child{border-bottom:0!important}
+#configsTab button[data-copy-crosshair]:hover{background-color:#fff;color:#161617}

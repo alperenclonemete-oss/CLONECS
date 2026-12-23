@@ -134,11 +134,11 @@ Maç listesi ilk oluştuğunda henüz DOM’da yoktur. Olay dinleyicisi artık k
 - Takım kartına basınca o takımın oyuncu portreleri kart olarak açılır. Oyuncu kartına basınca ayar ayrıntıları açılır. Her ekranda geri dönüş düğmesi bulunur.
 - Takım araması logolu kartları filtreler. Görsel yüklenemezse baş harf yedeği görünür.
 
-## CLONE LAB 2.1 — HLTV Top 30 kadroları
-- `static/hltv-top30.json` içinde HLTV sıralama görünümünde 29 Ekim 2026 tarihinde listelenen 30 takım ve her biri için beş isim bulunur. Kayıt kaynağı ve tarih uygulamada gösterilir.
+## Pro Config kadroları ve sıralama
+- `static/pro-teams.json` Valve'ın aylık dünya sıralamasından gelir. Yayındaki sunucu günde bir kez yeni sırayı ve puanı okur.
+- Kadro, crosshair ve viewmodel yenilemek için: `tools/pro/demo_settings.py` demoları okur, `tools/pro/build.cjs` siteye işler.
 - Takım/oyuncu kartları bu Top 30 listesinden oluşturulur; liste artık 14 takımlı config kaynağıyla sınırlı değildir.
 - Mevcut açık config kaynağında eşleşen oyuncunun gerçek ayarları açılır. Kadroda olup config kaynağında bulunmayan oyuncuların ayarları uydurulmaz; profil bağlantısı ve veri eksikliği notu gösterilir.
-- HLTV sıralaması ve takım kadroları değişebilir. Listeyi güncellemek için yeni tarihli kaynak snapshot'ı `static/hltv-top30.json` dosyasına aktar.
 
 ## CLONE LAB 2.2 — Logo görünümü ve sabit arşiv notu
 - Takım logolarının içindeki baş harf/fallback yazısı ve logo çerçevesi kaldırıldı; kartlarda şeffaf logo odaklı görünüm kullanılır.

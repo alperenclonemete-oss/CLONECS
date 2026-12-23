@@ -1,114 +1,114 @@
 [
   {
-    "rank": 4,
+    "rank": 3,
     "player": "mezii",
     "team": "Vitality",
     "file": "/static/player-photos/01-mezii.png"
   },
   {
-    "rank": 4,
+    "rank": 3,
     "player": "apEX",
     "team": "Vitality",
     "file": "/static/player-photos/01-apex.png"
   },
   {
-    "rank": 4,
+    "rank": 3,
     "player": "ropz",
     "team": "Vitality",
     "file": "/static/player-photos/01-ropz.png"
   },
   {
-    "rank": 4,
+    "rank": 3,
     "player": "flameZ",
     "team": "Vitality",
     "file": "/static/player-photos/01-flamez.png"
   },
   {
-    "rank": 4,
+    "rank": 3,
     "player": "ZywOo",
     "team": "Vitality",
     "file": "/static/player-photos/01-zywoo.png"
   },
   {
-    "rank": 1,
+    "rank": 2,
     "player": "YEKINDAR",
     "team": "FURIA",
     "file": "/static/player-photos/02-yekindar.png"
   },
   {
-    "rank": 1,
+    "rank": 2,
     "player": "molodoy",
     "team": "FURIA",
     "file": "/static/player-photos/02-molodoy.png"
   },
   {
-    "rank": 1,
+    "rank": 2,
     "player": "yuurih",
     "team": "FURIA",
     "file": "/static/player-photos/02-yuurih.png"
   },
   {
-    "rank": 1,
+    "rank": 2,
     "player": "FalleN",
     "team": "FURIA",
     "file": "/static/player-photos/02-fallen.png"
   },
   {
-    "rank": 1,
+    "rank": 2,
     "player": "KSCERATO",
     "team": "FURIA",
     "file": "/static/player-photos/02-kscerato.png"
   },
   {
-    "rank": 5,
+    "rank": 7,
     "player": "iM",
     "team": "Natus Vincere",
     "file": "/static/player-photos/03-im.png"
   },
   {
-    "rank": 5,
+    "rank": 7,
     "player": "makazze",
     "team": "Natus Vincere",
     "file": "/static/player-photos/03-makazze.png"
   },
   {
-    "rank": 5,
+    "rank": 7,
     "player": "b1t",
     "team": "Natus Vincere",
     "file": "/static/player-photos/03-b1t.png"
   },
   {
-    "rank": 5,
+    "rank": 7,
     "player": "w0nderful",
     "team": "Natus Vincere",
     "file": "/static/player-photos/03-w0nderful.png"
   },
   {
-    "rank": 5,
+    "rank": 7,
     "player": "Aleksib",
     "team": "Natus Vincere",
     "file": "/static/player-photos/03-aleksib.png"
   },
   {
-    "rank": 13,
+    "rank": 8,
     "player": "m0NESY",
     "team": "Falcons",
     "file": "/static/player-photos/04-m0nesy.png"
   },
   {
-    "rank": 13,
+    "rank": 8,
     "player": "NiKo",
     "team": "Falcons",
     "file": "/static/player-photos/04-niko.png"
   },
   {
-    "rank": 13,
+    "rank": 8,
     "player": "TeSeS",
     "team": "Falcons",
     "file": "/static/player-photos/04-teses.png"
   },
   {
-    "rank": 8,
+    "rank": 6,
     "player": "kyxsan",
     "team": "Aurora",
     "file": "/static/player-photos/04-kyxsan.png"
@@ -116,7 +116,8 @@
   {
     "player": "kyousuke",
     "team": "Falcons",
-    "file": "/static/player-photos/04-kyousuke.png"
+    "file": "/static/player-photos/04-kyousuke.png",
+    "rank": 8
   },
   {
     "rank": 15,
@@ -125,7 +126,7 @@
     "file": "/static/player-photos/05-xielo.png"
   },
   {
-    "rank": 10,
+    "rank": 13,
     "player": "BELCHONOKK",
     "team": "1win",
     "file": "/static/player-photos/05-belchonokk.png"
@@ -143,121 +144,121 @@
     "file": "/static/player-photos/05-zweih.png"
   },
   {
-    "rank": 2,
+    "rank": 1,
     "player": "torzsi",
     "team": "MOUZ",
     "file": "/static/player-photos/06-torzsi.png"
   },
   {
-    "rank": 2,
+    "rank": 1,
     "player": "Spinx",
     "team": "MOUZ",
     "file": "/static/player-photos/06-spinx.png"
   },
   {
-    "rank": 22,
+    "rank": 24,
     "player": "Brollan",
     "team": "HEROIC",
     "file": "/static/player-photos/06-brollan.png"
   },
   {
-    "rank": 2,
+    "rank": 1,
     "player": "xertioN",
     "team": "MOUZ",
     "file": "/static/player-photos/06-xertion.png"
   },
   {
-    "rank": 8,
+    "rank": 6,
     "player": "Jimpphat",
     "team": "Aurora",
     "file": "/static/player-photos/06-jimpphat.png"
   },
   {
-    "rank": 8,
+    "rank": 6,
     "player": "XANTARES",
     "team": "Aurora",
     "file": "/static/player-photos/07-xantares.png"
   },
   {
-    "rank": 8,
+    "rank": 6,
     "player": "woxic",
     "team": "Aurora",
     "file": "/static/player-photos/07-woxic.png"
   },
   {
-    "rank": 8,
+    "rank": 6,
     "player": "Wicadia",
     "team": "Aurora",
     "file": "/static/player-photos/07-wicadia.png"
   },
   {
-    "rank": 20,
+    "rank": 26,
     "player": "soulfly",
     "team": "Eternal Fire",
     "file": "/static/player-photos/07-soulfly.png"
   },
   {
-    "rank": 11,
+    "rank": 9,
     "player": "cobrazera",
     "team": "The MongolZ",
     "file": "/static/player-photos/08-cobrazera.png"
   },
   {
-    "rank": 11,
+    "rank": 9,
     "player": "910",
     "team": "The MongolZ",
     "file": "/static/player-photos/08-910.png"
   },
   {
-    "rank": 11,
+    "rank": 9,
     "player": "bLitz",
     "team": "The MongolZ",
     "file": "/static/player-photos/08-blitz.png"
   },
   {
-    "rank": 3,
+    "rank": 5,
     "player": "sh1ro",
     "team": "Spirit",
     "file": "/static/player-photos/09-sh1ro.png"
   },
   {
-    "rank": 3,
+    "rank": 5,
     "player": "magixx",
     "team": "Spirit",
     "file": "/static/player-photos/09-magixx.png"
   },
   {
-    "rank": 3,
+    "rank": 5,
     "player": "tN1R",
     "team": "Spirit",
     "file": "/static/player-photos/09-tn1r.png"
   },
   {
-    "rank": 3,
+    "rank": 5,
     "player": "donk",
     "team": "Spirit",
     "file": "/static/player-photos/09-donk.png"
   },
   {
-    "rank": 3,
+    "rank": 5,
     "player": "zont1x",
     "team": "Spirit",
     "file": "/static/player-photos/09-zont1x.png"
   },
   {
-    "rank": 23,
+    "rank": 17,
     "player": "phzy",
     "team": "Astralis",
     "file": "/static/player-photos/10-phzy.png"
   },
   {
-    "rank": 23,
+    "rank": 17,
     "player": "Staehr",
     "team": "Astralis",
     "file": "/static/player-photos/10-staehr.png"
   },
   {
-    "rank": 23,
+    "rank": 17,
     "player": "ryu",
     "team": "Astralis",
     "file": "/static/player-photos/10-ryu.png"
@@ -265,52 +266,53 @@
   {
     "player": "karrigan",
     "team": "Falcons",
-    "file": "/static/player-photos/11-karrigan.png"
+    "file": "/static/player-photos/11-karrigan.png",
+    "rank": 8
   },
   {
-    "rank": 24,
+    "rank": 31,
     "player": "Twistzz",
     "team": "FaZe",
     "file": "/static/player-photos/11-twistzz.png"
   },
   {
-    "rank": 24,
+    "rank": 31,
     "player": "jcobbb",
     "team": "FaZe",
     "file": "/static/player-photos/11-jcobbb.png"
   },
   {
-    "rank": 24,
+    "rank": 31,
     "player": "frozen",
     "team": "FaZe",
     "file": "/static/player-photos/11-frozen.png"
   },
   {
-    "rank": 6,
+    "rank": 11,
     "player": "MATYS",
     "team": "G2",
     "file": "/static/player-photos/12-matys.png"
   },
   {
-    "rank": 7,
+    "rank": 10,
     "player": "SunPayus",
     "team": "FUT",
     "file": "/static/player-photos/12-sunpayus.png"
   },
   {
-    "rank": 6,
+    "rank": 11,
     "player": "NertZ",
     "team": "G2",
     "file": "/static/player-photos/12-nertz.png"
   },
   {
-    "rank": 6,
+    "rank": 11,
     "player": "HeavyGod",
     "team": "G2",
     "file": "/static/player-photos/12-heavygod.png"
   },
   {
-    "rank": 6,
+    "rank": 11,
     "player": "huNter-",
     "team": "G2",
     "file": "/static/player-photos/12-hunter.png"
@@ -318,124 +320,125 @@
   {
     "player": "cmtry",
     "team": "Astralis",
-    "file": "/static/player-photos/13-cmtry.png"
+    "file": "/static/player-photos/13-cmtry.png",
+    "rank": 17
   },
   {
-    "rank": 22,
+    "rank": 24,
     "player": "nilo",
     "team": "HEROIC",
     "file": "/static/player-photos/16-nilo.png"
   },
   {
-    "rank": 22,
+    "rank": 24,
     "player": "Chr1zN",
     "team": "HEROIC",
     "file": "/static/player-photos/16-chr1zn.png"
   },
   {
-    "rank": 22,
+    "rank": 24,
     "player": "susp",
     "team": "HEROIC",
     "file": "/static/player-photos/16-susp.png"
   },
   {
-    "rank": 17,
+    "rank": 19,
     "player": "malbsMd",
     "team": "Liquid",
     "file": "/static/player-photos/18-malbsmd.png"
   },
   {
-    "rank": 23,
+    "rank": 17,
     "player": "siuhy",
     "team": "Astralis",
     "file": "/static/player-photos/18-siuhy.png"
   },
   {
-    "rank": 17,
+    "rank": 19,
     "player": "NAF",
     "team": "Liquid",
     "file": "/static/player-photos/18-naf.png"
   },
   {
-    "rank": 17,
+    "rank": 19,
     "player": "EliGE",
     "team": "Liquid",
     "file": "/static/player-photos/18-elige.png"
   },
   {
-    "rank": 30,
+    "rank": 40,
     "player": "Tauson",
     "team": "GamerLegion",
     "file": "/static/player-photos/22-tauson.png"
   },
   {
-    "rank": 30,
+    "rank": 40,
     "player": "hypex",
     "team": "GamerLegion",
     "file": "/static/player-photos/22-hypex.png"
   },
   {
-    "rank": 30,
+    "rank": 40,
     "player": "REZ",
     "team": "GamerLegion",
     "file": "/static/player-photos/22-rez.png"
   },
   {
-    "rank": 2,
+    "rank": 1,
     "player": "PR",
     "team": "MOUZ",
     "file": "/static/player-photos/22-pr.png"
   },
   {
-    "rank": 6,
+    "rank": 11,
     "player": "r1nkle",
     "team": "G2",
     "file": "/static/player-photos/24-r1nkle.png"
   },
   {
-    "rank": 22,
+    "rank": 24,
     "player": "MartinezSa",
     "team": "HEROIC",
     "file": "/static/player-photos/26-martinezsa.png"
   },
   {
-    "rank": 30,
+    "rank": 40,
     "player": "FL4MUS",
     "team": "GamerLegion",
     "file": "/static/player-photos/28-fl4mus.png"
   },
   {
-    "rank": 9,
+    "rank": 4,
     "player": "Magnojez",
     "team": "BETBOOM",
     "file": "/static/player-photos/28-magnojez.png"
   },
   {
-    "rank": 9,
+    "rank": 4,
     "player": "S1ren",
     "team": "BETBOOM",
     "file": "/static/player-photos/28-s1ren.png"
   },
   {
-    "rank": 9,
+    "rank": 4,
     "player": "Boombl4",
     "team": "BETBOOM",
     "file": "/static/player-photos/28-boombl4.png"
   },
   {
-    "rank": 9,
+    "rank": 4,
     "player": "zorte",
     "team": "BETBOOM",
     "file": "/static/player-photos/28-zorte.png"
   },
   {
-    "rank": 17,
+    "rank": 19,
     "player": "JT",
     "team": "Liquid",
     "file": "/static/player-photos/30-jt.png"
   },
   {
-    "rank": 20,
+    "rank": 26,
     "player": "Kvem",
     "team": "Eternal Fire",
     "file": "/static/player-photos/30-kvem.png"
@@ -449,10 +452,11 @@
     "source_page": "https://liquipedia.net/counterstrike/Afro",
     "attribution_url": "https://liquipedia.net/commons/File:Afro_at_Roman_Imperium_Cup_VIII.jpg",
     "license": null,
-    "artist": null
+    "artist": null,
+    "rank": null
   },
   {
-    "rank": 7,
+    "rank": 10,
     "player": "dziugss",
     "team": "FUT",
     "file": "/static/player-photos/pro-dziugss.webp",
@@ -464,7 +468,7 @@
     "source_url": "https://csdb.gg/images/players/dziugss.webp"
   },
   {
-    "rank": 21,
+    "rank": 23,
     "player": "kensizor",
     "team": "B8",
     "file": "/static/player-photos/pro-kensizor.webp",
@@ -496,7 +500,8 @@
     "source_page": "https://liquipedia.net/counterstrike/Misutaaa",
     "attribution_url": "https://liquipedia.net/commons/File:Misutaaa_at_PGL_Bucharest_2026.jpg",
     "license": null,
-    "artist": null
+    "artist": null,
+    "rank": null
   },
   {
     "player": "Maka",
@@ -507,10 +512,11 @@
     "source_page": "https://liquipedia.net/counterstrike/Maka",
     "attribution_url": "https://liquipedia.net/commons/File:Maka_at_IEM_Rio_2026.jpg",
     "license": null,
-    "artist": null
+    "artist": null,
+    "rank": null
   },
   {
-    "rank": 18,
+    "rank": 21,
     "player": "nqz",
     "team": "MIBR",
     "file": "/static/player-photos/pro-nqz.webp",
@@ -530,10 +536,11 @@
     "source_page": "https://liquipedia.net/counterstrike/Meyern",
     "attribution_url": "https://liquipedia.net/commons/File:Meyern_at_BLAST_Open_Spring_2026.jpg",
     "license": null,
-    "artist": null
+    "artist": null,
+    "rank": 43
   },
   {
-    "rank": 25,
+    "rank": 43,
     "player": "HUASOPEEK",
     "team": "9z",
     "file": "/static/player-photos/pro-huasopeek.webp",
@@ -545,7 +552,7 @@
     "source_url": "https://csdb.gg/images/players/huasopeek.webp"
   },
   {
-    "rank": 7,
+    "rank": 10,
     "player": "xfl0ud",
     "team": "FUT",
     "file": "/static/player-photos/pro-xfl0ud.png",
@@ -565,10 +572,11 @@
     "source_page": "https://liquipedia.net/counterstrike/AZUWU",
     "attribution_url": "https://liquipedia.net/commons/File:AZUWU_at_Roman_Imperium_Cup_VIII.jpg",
     "license": null,
-    "artist": null
+    "artist": null,
+    "rank": null
   },
   {
-    "rank": 7,
+    "rank": 10,
     "player": "Krabeni",
     "team": "FUT",
     "file": "/static/player-photos/pro-krabeni.webp",
@@ -580,7 +588,7 @@
     "source_url": "https://csdb.gg/images/players/krabeni.webp"
   },
   {
-    "rank": 7,
+    "rank": 10,
     "player": "dem0n",
     "team": "FUT",
     "file": "/static/player-photos/pro-dem0n.webp",
@@ -600,10 +608,11 @@
     "source_page": "https://liquipedia.net/counterstrike/Rainwaker",
     "attribution_url": "https://liquipedia.net/commons/File:Rainwaker_at_Roman_Imperium_Cup_VIII.jpg",
     "license": null,
-    "artist": null
+    "artist": null,
+    "rank": null
   },
   {
-    "rank": 21,
+    "rank": 23,
     "player": "s1zzi",
     "team": "B8",
     "file": "/static/player-photos/pro-s1zzi.jpg",
@@ -615,7 +624,7 @@
     "source_url": "https://liquipedia.net/commons/images/thumb/2/2c/S1zzi_at_BLAST_Open_Spring_2026.jpg/420px-S1zzi_at_BLAST_Open_Spring_2026.jpg"
   },
   {
-    "rank": 21,
+    "rank": 23,
     "player": "alex666",
     "team": "B8",
     "file": "/static/player-photos/pro-alex666.webp",
@@ -635,10 +644,11 @@
     "source_page": "https://liquipedia.net/counterstrike/N1ssim",
     "attribution_url": "https://liquipedia.net/commons/File:N1ssim_at_IEM_Rio_2026.jpg",
     "license": null,
-    "artist": null
+    "artist": null,
+    "rank": 16
   },
   {
-    "rank": 25,
+    "rank": 43,
     "player": "dgt",
     "team": "9z",
     "file": "/static/player-photos/pro-dgt.png",
@@ -686,7 +696,7 @@
     "source_url": "https://cdn-api.pandascore.co/images/player/image/20483/600px_sjuush___iem_cologne_2021.png"
   },
   {
-    "rank": 25,
+    "rank": 43,
     "player": "max",
     "team": "9z",
     "file": "/static/player-photos/pro-max.png",
@@ -718,7 +728,8 @@
     "source_page": "https://liquipedia.net/counterstrike/Graviti",
     "attribution_url": "https://liquipedia.net/commons/File:Graviti_at_IEM_Rio_2026.jpg",
     "license": null,
-    "artist": null
+    "artist": null,
+    "rank": null
   },
   {
     "rank": 16,
@@ -733,7 +744,7 @@
     "source_url": "https://cdn-api.pandascore.co/images/player/image/19665/900px_ar_t_dho_anaheim_2020.png"
   },
   {
-    "rank": 21,
+    "rank": 23,
     "player": "esenthial",
     "team": "B8",
     "file": "/static/player-photos/pro-esenthial.webp",
@@ -745,7 +756,7 @@
     "source_url": "https://csdb.gg/images/players/esenthial.webp"
   },
   {
-    "rank": 11,
+    "rank": 9,
     "player": "Techno",
     "team": "The MongolZ",
     "file": "/static/player-photos/pro-techno.png",
@@ -757,7 +768,7 @@
     "source_url": "https://cdn-api.pandascore.co/images/player/image/30001/600px_techno4_k_at_antwerp_major_2022_apac_rmr.png"
   },
   {
-    "rank": 21,
+    "rank": 23,
     "player": "npl",
     "team": "B8",
     "file": "/static/player-photos/pro-npl.webp",
@@ -769,7 +780,7 @@
     "source_url": "https://csdb.gg/images/players/npl.webp"
   },
   {
-    "rank": 25,
+    "rank": 43,
     "player": "luchov",
     "team": "9z",
     "file": "/static/player-photos/pro-luchov.webp",
@@ -789,7 +800,7 @@
     "attribution_url": "https://csdb.gg/player/nin9/",
     "file": "/static/player-photos/pro-nin9.png",
     "team": "The MongolZ",
-    "rank": 11,
+    "rank": 9,
     "source_url": "https://cdn-api.pandascore.co/images/player/image/25586/p38349.png"
   },
   {
@@ -801,7 +812,7 @@
     "attribution_url": "https://csdb.gg/player/jottaaa/",
     "file": "/static/player-photos/pro-jottaaa.webp",
     "team": "Eternal Fire",
-    "rank": 20,
+    "rank": 26,
     "source_url": "https://csdb.gg/images/players/jottaaa.webp"
   },
   {
@@ -813,7 +824,7 @@
     "attribution_url": "https://csdb.gg/player/mistem/",
     "file": "/static/player-photos/pro-mistem.png",
     "team": "Eternal Fire",
-    "rank": 20,
+    "rank": 26,
     "source_url": "https://cdn-api.pandascore.co/images/player/image/19256/600px_miste_m_atk.png"
   },
   {
@@ -825,48 +836,48 @@
     "attribution_url": "https://csdb.gg/player/regali/",
     "file": "/static/player-photos/pro-regali.webp",
     "team": "Eternal Fire",
-    "rank": 20,
+    "rank": 26,
     "source_url": "https://csdb.gg/images/players/regali.webp"
   },
   {
     "player": "xelex",
     "team": "MOUZ",
-    "rank": 2,
+    "rank": 1,
     "file": "/static/player-photos/pro-xelex.webp",
     "source_url": "https://csdb.gg/images/players/xelex.webp"
   },
   {
     "player": "d1Ledez",
     "team": "BETBOOM",
-    "rank": 9,
+    "rank": 4,
     "file": "/static/player-photos/pro-d1ledez.webp",
     "source_url": "https://csdb.gg/images/players/d1ledez.webp"
   },
   {
     "player": "Ax1Le",
     "team": "1win",
-    "rank": 10,
+    "rank": 13,
     "file": "/static/player-photos/pro-ax1le.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/18553/900px_ax1le___dh_sevilla_2019.png"
   },
   {
     "player": "nafany",
     "team": "1win",
-    "rank": 10,
+    "rank": 13,
     "file": "/static/player-photos/pro-nafany.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/23238/900px_nafany_berlin_minor.png"
   },
   {
     "player": "fame",
     "team": "1win",
-    "rank": 10,
+    "rank": 13,
     "file": "/static/player-photos/pro-fame.webp",
     "source_url": "https://csdb.gg/images/players/fame.webp"
   },
   {
     "player": "ArtFr0st",
     "team": "1win",
-    "rank": 10,
+    "rank": 13,
     "file": "/static/player-photos/pro-artfr0st.webp",
     "source_url": "https://csdb.gg/images/players/artfr0st.webp"
   },
@@ -943,221 +954,221 @@
   {
     "player": "Jorko",
     "team": "Liquid",
-    "rank": 17,
+    "rank": 19,
     "file": "/static/player-photos/pro-jorko.webp",
     "source_url": "https://csdb.gg/images/players/jorko.webp"
   },
   {
     "player": "LNZ",
     "team": "MIBR",
-    "rank": 18,
+    "rank": 21,
     "file": "/static/player-photos/pro-lnz.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/24723/c4_8v_6i.png"
   },
   {
     "player": "insani",
     "team": "MIBR",
-    "rank": 18,
+    "rank": 21,
     "file": "/static/player-photos/pro-insani.webp",
     "source_url": "https://csdb.gg/images/players/insani.webp"
   },
   {
     "player": "venomzera",
     "team": "MIBR",
-    "rank": 18,
+    "rank": 21,
     "file": "/static/player-photos/pro-venomzera.webp",
     "source_url": "https://csdb.gg/images/players/venomzera.webp"
   },
   {
     "player": "tomaszin",
     "team": "MIBR",
-    "rank": 18,
+    "rank": 21,
     "file": "/static/player-photos/pro-tomaszin.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/40438/7a301acfe41071dc8ed2f09cc3aafd45caccbce2_full.png"
   },
   {
     "player": "device",
     "team": "100 Thieves",
-    "rank": 19,
+    "rank": 18,
     "file": "/static/player-photos/pro-device.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17507/900px_device___epl_s10.png"
   },
   {
     "player": "rain",
     "team": "100 Thieves",
-    "rank": 19,
+    "rank": 18,
     "file": "/static/player-photos/pro-rain.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17523/600px_rain___iem_cologne_2021.png"
   },
   {
     "player": "Gizmy",
     "team": "100 Thieves",
-    "rank": 19,
+    "rank": 18,
     "file": "/static/player-photos/pro-gizmy.webp",
     "source_url": "https://csdb.gg/images/players/gizmy.webp"
   },
   {
     "player": "sirah",
     "team": "100 Thieves",
-    "rank": 19,
+    "rank": 18,
     "file": "/static/player-photos/pro-sirah.webp",
     "source_url": "https://csdb.gg/images/players/sirah.webp"
   },
   {
     "player": "poiii",
     "team": "100 Thieves",
-    "rank": 19,
+    "rank": 18,
     "file": "/static/player-photos/pro-poiii.webp",
     "source_url": "https://csdb.gg/images/players/poiii.webp"
   },
   {
     "player": "Neityu",
     "team": "FaZe",
-    "rank": 24,
+    "rank": 31,
     "file": "/static/player-photos/pro-neityu.webp",
     "source_url": "https://csdb.gg/images/players/neityu.webp"
   },
   {
     "player": "JBOEN",
     "team": "FaZe",
-    "rank": 24
+    "rank": 31
   },
   {
     "player": "tabseN",
     "team": "BIG",
-    "rank": 26,
+    "rank": 20,
     "file": "/static/player-photos/pro-tabsen.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17683/600px_tabse_n___iem_cologne_2021.png"
   },
   {
     "player": "JDC",
     "team": "BIG",
-    "rank": 26,
+    "rank": 20,
     "file": "/static/player-photos/pro-jdc.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/25135/jdc.png"
   },
   {
     "player": "faveN",
     "team": "BIG",
-    "rank": 26,
+    "rank": 20,
     "file": "/static/player-photos/pro-faven.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/18189/600px_fave_n_dream_hack_open_leipzig_2020.png"
   },
   {
     "player": "blameF",
     "team": "BIG",
-    "rank": 26,
+    "rank": 20,
     "file": "/static/player-photos/pro-blamef.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/18290/600px_blame_f__1_of_8_.png"
   },
   {
     "player": "gr1ks",
     "team": "BIG",
-    "rank": 26,
+    "rank": 20,
     "file": "/static/player-photos/pro-gr1ks.webp",
     "source_url": "https://csdb.gg/images/players/gr1ks.webp"
   },
   {
     "player": "fEAR",
     "team": "fnatic",
-    "rank": 27,
+    "rank": 22,
     "file": "/static/player-photos/pro-fear.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/25545/u_5eb3cd411344d.png"
   },
   {
     "player": "jambo",
     "team": "fnatic",
-    "rank": 27,
+    "rank": 22,
     "file": "/static/player-photos/pro-jambo.webp",
     "source_url": "https://csdb.gg/images/players/jambo.webp"
   },
   {
     "player": "jackasmo",
     "team": "fnatic",
-    "rank": 27,
+    "rank": 22,
     "file": "/static/player-photos/pro-jackasmo.webp",
     "source_url": "https://csdb.gg/images/players/jackasmo.webp"
   },
   {
     "player": "cairne",
     "team": "fnatic",
-    "rank": 27,
+    "rank": 22,
     "file": "/static/player-photos/pro-cairne.webp",
     "source_url": "https://csdb.gg/images/players/cairne.webp"
   },
   {
     "player": "mazay",
     "team": "fnatic",
-    "rank": 27
+    "rank": 22
   },
   {
     "player": "n0rb3r7",
     "team": "HOTU",
-    "rank": 28,
+    "rank": 27,
     "file": "/static/player-photos/pro-n0rb3r7.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/18287/900px_n0rb3r7_dhs19.png"
   },
   {
     "player": "kade0",
     "team": "HOTU",
-    "rank": 28
+    "rank": 27
   },
   {
     "player": "mizu",
     "team": "HOTU",
-    "rank": 28,
+    "rank": 27,
     "file": "/static/player-photos/pro-mizu.webp",
     "source_url": "https://csdb.gg/images/players/mizu.webp"
   },
   {
     "player": "dwushka",
     "team": "HOTU",
-    "rank": 28
+    "rank": 27
   },
   {
     "player": "frontales",
     "team": "HOTU",
-    "rank": 28
+    "rank": 27
   },
   {
     "player": "jks",
     "team": "FlyQuest",
-    "rank": 29,
+    "rank": 25,
     "file": "/static/player-photos/pro-jks.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17615/600px_jks___epl_s10.png"
   },
   {
     "player": "aliStair",
     "team": "FlyQuest",
-    "rank": 29,
+    "rank": 25,
     "file": "/static/player-photos/pro-alistair.webp",
     "source_url": "https://csdb.gg/images/players/alistair.webp"
   },
   {
     "player": "INS",
     "team": "FlyQuest",
-    "rank": 29,
+    "rank": 25,
     "file": "/static/player-photos/pro-ins.png",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17806/600px_ins___iem_cologne_2021.png"
   },
   {
     "player": "Vexite",
     "team": "FlyQuest",
-    "rank": 29,
+    "rank": 25,
     "file": "/static/player-photos/pro-vexite.webp",
     "source_url": "https://csdb.gg/images/players/vexite.webp"
   },
   {
     "player": "nettik",
     "team": "FlyQuest",
-    "rank": 29,
+    "rank": 25,
     "file": "/static/player-photos/pro-nettik.webp",
     "source_url": "https://csdb.gg/images/players/nettik.webp"
   },
   {
     "player": "shalfey",
     "team": "GamerLegion",
-    "rank": 30,
+    "rank": 40,
     "file": "/static/player-photos/pro-shalfey.webp",
     "source_url": "https://csdb.gg/images/players/shalfey.webp"
   }
