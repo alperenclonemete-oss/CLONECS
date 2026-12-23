@@ -10,7 +10,6 @@ host.innerHTML=`
   <header class="ng-heading">
    <div class="ng-mapbox"><h1><button class="tc-map" aria-expanded="false" aria-controls="tacticMaps"></button></h1><div id="tacticMaps" class="ng-maps" role="group" aria-label="Harita" hidden></div></div>
    <div class="tc-sides" role="group" aria-label="Oynadığın taraf"></div>
-   <p class="tc-lead">Turnuva maçlarından gerçek roundlar. Oyuncuların yerleri ve bombaların yolu demodan alındı.</p>
   </header>
   <div class="tc-grid">
    <section class="tc-panel tc-play" aria-label="2D animasyon">

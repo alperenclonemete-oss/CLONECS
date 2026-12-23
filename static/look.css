@@ -1,0 +1,365 @@
+/* The signed-in app: one flat graphite page, a slim top bar, and a bottom bar on phones. Loaded last. */
+body:has(#appTabs:not([hidden])){
+ --page:#161617;--surface:none;--hairline:1px solid #ffffff17;--sub:#a5a4a0;--panel-gap:28px;--panel-pad:0px;--bar:60px;
+ --vt-radius:12px;--vt-inner:10px;--vt-control:10px;--vt-shine:none;--sidebar-width:0px;
+ --accent:#f1efe9;--accent-hot:#fff;--accent-soft:#ffffff12;--cl-action:#f1efe9;
+ background:var(--page);color:#f1efe9;overscroll-behavior-y:none
+}
+html:has(#appTabs:not([hidden])){background:#161617;overscroll-behavior-y:none;scroll-padding-top:76px}
+body:has(#appTabs:not([hidden])) #portalWatermark{display:none!important}
+body:has(#appTabs:not([hidden])) .wrap{width:100%;max-width:1480px;margin:0 auto!important;padding:calc(var(--bar) + 22px) clamp(16px,2.6vw,40px) 48px!important;z-index:auto}
+body:has(#appTabs:not([hidden])) main{display:block;position:static}
+body:has(#appTabs:not([hidden])) .tab-panel{max-width:none;color:#f1efe9}
+body:has(#appTabs:not([hidden])) .tab-panel:not([hidden]){animation:none}
+body:has(#appTabs:not([hidden])) .site-header{
+ position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;height:var(--bar);min-height:0;margin:0;
+ padding:0 clamp(16px,2.6vw,40px);background:var(--page);border:0;border-bottom:var(--hairline);backdrop-filter:none
+}
+body:has(#appTabs:not([hidden])) .site-header .brand{display:flex!important;flex:none}
+body:has(#appTabs:not([hidden])) .site-header .brand img{width:124px;height:auto;max-height:30px;object-fit:contain}
+body:has(#appTabs:not([hidden])) .site-header .language-picker{display:none}
+body:has(#appTabs:not([hidden])) .site-header .profile-widget{margin:0}
+body:has(#appTabs:not([hidden])) .profile-menu-trigger{min-height:44px;padding:4px;gap:10px;background:none;border:0;box-shadow:none;color:#dcdad4}
+body:has(#appTabs:not([hidden])) .profile-menu-chevron{display:none}
+body:has(#appTabs:not([hidden])) .profile-avatar{width:34px;height:34px;border-radius:50%;background:#3a3a3b;color:#f1efe9;border:0}
+body:has(#appTabs:not([hidden])) .profile-dropdown{background:#1f1f20;border:1px solid #ffffff1f;border-radius:12px!important;box-shadow:0 18px 50px #000a}
+
+/* Main menu */
+body:has(#appTabs:not([hidden])) #appTabs.app-tabs{
+ position:fixed;z-index:41;inset:0 auto auto 50%;transform:translateX(-50%);visibility:visible;width:auto;height:var(--bar);min-height:0;overflow:visible;
+ display:flex;flex-direction:row;align-items:stretch;gap:2px;margin:0;padding:0;background:none!important;border:0;border-radius:0;box-shadow:none;backdrop-filter:none
+}
+body:has(#appTabs:not([hidden])) #appTabs.app-tabs .app-tab{
+ position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:auto;min-height:0;padding:0 14px;margin:0;
+ border:0;border-radius:0!important;background:none;box-shadow:none;color:#a5a4a0;font:650 15px/1.2 var(--vt-type);white-space:nowrap;text-align:center
+}
+body:has(#appTabs:not([hidden])) #appTabs.app-tabs .app-tab svg{display:none;width:22px;height:22px;color:inherit}
+body:has(#appTabs:not([hidden])) #appTabs.app-tabs .app-tab:hover{color:#f1efe9;background:none}
+body:has(#appTabs:not([hidden])) #appTabs.app-tabs .app-tab[aria-selected=true]{color:#fff;background:none;box-shadow:inset 0 -2px #f1efe9}
+body:has(#appTabs:not([hidden])) #appTabs .app-tab:focus-visible{outline:2px solid #f1efe9;outline-offset:-4px}
+/* The page name doubles as the switch between its two halves. */
+.group-nav{display:flex;gap:clamp(16px,2vw,28px);margin:0 0 22px}
+.page-name{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.group-nav[hidden],body:has(#appTabs[hidden]) .group-nav{display:none}
+.group-nav button{min-height:44px;padding:0;border:0;border-radius:4px!important;background:none!important;box-shadow:none;color:#767570;font:750 clamp(27px,2.4vw,36px)/1.15 var(--vt-type);letter-spacing:-.035em;transition:color .14s}
+.group-nav button[aria-pressed=true]{color:#f1efe9}
+@media(hover:hover){.group-nav button:hover{color:#c9c7c1}.group-nav button[aria-pressed=true]:hover{color:#fff}}
+.group-nav button:focus-visible{outline:2px solid #f1efe9;outline-offset:2px}
+
+/* Shared controls */
+body .tab-panel :is(button,a,input,select,summary):focus-visible{outline:2px solid #f1efe9;outline-offset:2px}
+body .tab-panel .secondary{background:#ffffff12;border:1px solid transparent;color:#e6e4de;box-shadow:none;border-radius:10px!important}
+body .tab-panel .secondary:hover{background:#ffffff1f;border-color:transparent;transform:none}
+body .tab-panel :is(.workspace-heading,.server-heading,.esports-heading,.settings-hero) h1,#configsTab h1{font-size:clamp(26px,2.2vw,34px)!important;font-weight:750!important;letter-spacing:-.035em!important;color:#f1efe9}
+body .tab-panel .workspace-heading{margin-bottom:20px;padding:0}
+body .tab-panel :is(h1,h2):after,body .tab-panel .workspace-empty:is(:before,:after){display:none!important}
+body #faceitTab>.workspace-heading:not(:has(button:not([hidden]))),body #steamTab>.workspace-heading:not(:has(button:not([hidden]))){display:none}
+body :is(#faceitTab,#steamTab)>.workspace-heading{justify-content:flex-end;margin:-66px 0 22px;min-height:44px;pointer-events:none}
+body :is(#faceitTab,#steamTab)>.workspace-heading>*{pointer-events:auto}
+body .tab-panel .workspace-empty{max-width:560px;padding:0;text-align:start;background:none;border:0}
+body .tab-panel .workspace-empty :is(p,h2){margin:0 0 12px}
+body .tab-panel .workspace-empty button{background:#f1efe9;color:#161617;font-weight:700}
+.skeleton{background:#ffffff0d!important}
+.skeleton:after{opacity:.25}
+
+/* Tactics, training, servers and settings lose their boxes; space and thin lines do the work. */
+.tc .tc-map{min-height:44px}
+.tc .tc-map svg{width:22px;height:22px;stroke-width:2.2}
+.tc .tc-panel{padding:0;border:0;border-radius:0;background:none}
+.tc .tc-grid{gap:clamp(24px,3vw,52px)}
+.tc .tc-stage{background:none;border-radius:12px}
+.tc .tc-stage image{filter:brightness(1.12)}
+.tc .tc-stage:is([data-map=anubis],[data-map=cache]) image{filter:brightness(.66)}
+.tc .tc-clock{border-radius:7px;background:#161617d9}
+.tc button.tc-button{background:#f1efe9;color:#161617;border-color:transparent}
+.tc button.tc-button:hover{background:#fff!important;color:#161617!important}
+.tc .tc-list{gap:0;padding:0}
+.tc :is(.tc-list,.tc-players,.tc-nades) button{background:none;border:0;border-radius:0!important;padding:11px 0}
+.tc :is(.tc-list,.tc-players)>button{border-top:var(--line)}
+.tc :is(.tc-list,.tc-players)>button:first-child{border-top:0}
+.tc :is(.tc-players,.tc-nades){gap:0}
+.tc .tc-nades li+li{border-top:var(--line)}
+.tc :is(.tc-list,.tc-players) button[aria-pressed=true]{background:none;color:#fff;box-shadow:inset 3px 0 #f1efe9;padding-inline-start:14px}
+[dir=rtl] .tc :is(.tc-list,.tc-players) button[aria-pressed=true]{box-shadow:inset -3px 0 #f1efe9}
+.tc .tc-nades li[data-on] [data-nade]{background:none;color:#fff}
+.tc .tc-nades li[data-on] time{color:#fff;font-weight:750}
+.tc .tc-nades .tc-learn{align-self:center;background:#ffffff12;border-radius:8px!important;padding:7px 12px;min-height:36px}
+.tc .tc-marks b{background:var(--page)}
+
+.tr .tr-plan ol{gap:0}
+.tr .tr-plan li{border:0;border-top:var(--line);border-radius:0;background:none}
+.tr .tr-plan li:first-child{border-top:0}
+.tr .tr-plan li[data-open]{background:none;border-color:#ffffff17}
+.tr button.tr-step{padding:14px 0}
+.tr button.tr-step:hover{background:none!important}
+.tr .tr-body{padding:0 0 20px 46px}
+.tr .tr-result{padding:0;border-radius:0;background:none}
+.tr .tr-count input{background:#ffffff12;border:0;border-radius:9px}
+.tr .tr-run{border-top:0;padding-top:4px}
+.tr .tr-throws button{background:none;padding:8px 0}
+.tr .tr-throws{gap:0}
+.tr .tr-throws label{border:0;border-radius:9px;background:#ffffff12;align-self:center;min-height:38px}
+.tr .tr-topics{gap:0}
+.tr .tr-topics button{padding:12px 0;background:none;border:0;border-top:var(--line);border-radius:0!important}
+.tr .tr-topics button:first-child{border-top:0}
+.tr .tr-topics button[aria-pressed=true]{background:none;color:inherit;box-shadow:inset 3px 0 #f1efe9;padding-inline-start:14px}
+[dir=rtl] .tr .tr-topics button[aria-pressed=true]{box-shadow:inset -3px 0 #f1efe9}
+.tr .tr-topics.tr-plain{gap:6px}
+.tr .tr-topics.tr-plain button{border:0;border-radius:10px!important;background:#ffffff0d;padding:12px 14px}
+.tr .tr-topics.tr-plain button[aria-pressed=true]{background:#f1efe9;box-shadow:none}
+.tr .tr-topics.tr-plain button[aria-pressed=true] strong{color:#161617}
+.tr .tr-days i{border-radius:3px;background:#5a5a59}
+.tr .tr-chart i{border-radius:3px}
+.tr .tr-note textarea{background:#ffffff0d;border:0;border-radius:10px}
+.tr .tr-all{padding:12px 0;border-radius:0;background:none}
+.tr .tr-servers :is(small,code){display:none}
+.tr .tr-servers article small:first-of-type{display:block}
+.tr .tr-servers :is(article,details){background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+
+.sv .sv-tools button{background:none}
+.sv .sv-modes{gap:2px;padding:3px;border-radius:12px;background:#ffffff0d;flex:0 1 auto}
+.sv .sv-modes button{min-height:38px;padding:7px 13px;background:none;border-radius:9px!important;color:#c9c7c1}
+.sv .sv-modes button[aria-pressed=true]{background:#f1efe9;color:#161617}
+.sv .sv-list{gap:0}
+.sv .server-row{padding:12px 0;border:0;border-top:var(--line);border-radius:0;background:none}
+.sv .server-row:first-child{border-top:0}
+.sv .sv-scene{border-radius:7px}
+.sv .sv-crowd i,[dir=rtl] .sv .sv-crowd i{height:3px}
+.sv :is(#svHere,#svPlace),#settingsTab .st #settingsLanguage{background-color:#ffffff12;border-color:transparent;border-radius:10px}
+.sv .sv-actions a,.st a.st-link{background:#f1efe9;color:#161617;border-radius:10px;font-weight:700}
+.sv .sv-actions a:hover,.st a.st-link:hover{background:#fff}
+.sv button.sv-ping{border-color:transparent}
+.sv .sv-actions button{background:none}
+.sv .sv-actions button[aria-pressed=true]{background:none;color:#f1efe9}
+.st .st-icon{border-radius:50%}
+.st button.st-saved{background:none;border:0;border-top:var(--line);border-radius:0!important;padding:0}
+.st .st-side #settingsSaved{gap:0}
+.st form input{background:#ffffff0d;border-color:#ffffff26;border-radius:10px}
+
+/* FACEIT and Steam numbers */
+.provider-page,#faceitTab #results,.steam-shell{max-width:none!important}
+body::before{display:none!important}
+#faceitTab #results .card:not(.profile){background:none!important;border:0!important;box-shadow:none!important}
+body .tab-panel .performance-plot circle[data-row]{fill:#f1efe9;stroke:#161617}
+body .tab-panel svg .plot-guide circle{stroke:#f1efe9}
+body .tab-panel .plot-pop{background:#ffffff12;border:0;border-radius:10px!important}
+body .tab-panel .plot-pop span{background:#ffffff12}
+body .tab-panel .plot-pop a{color:#f1efe9}
+body .tab-panel :is(.loading-card,.loading-card .skeleton){background:none;border:0;box-shadow:none}
+body .tab-panel .loading-card .skeleton{background:#ffffff0d!important}
+#faceitTab #results :is(.card,.arena-main,.arena-extra,.arena-maps),body .tab-panel :is(.steam-shell,.esports-shell,.config-shell,.settings-connection){padding:0;border:0;border-radius:0!important;background:none;box-shadow:none}
+#faceitTab #results :is(.arena-extra,.arena-maps),#faceitTab #results>*+*{border-top:var(--hairline);padding-top:28px}
+#faceitTab #results .profile{background:#232324;padding:22px clamp(16px,2vw,30px)!important;border:0;border-radius:12px!important}
+#results .profile>.arena-art{filter:none;mix-blend-mode:normal;opacity:.5;mask-image:linear-gradient(90deg,#000 0,#0003 78%)}
+#results .arena-avatar{border:0;border-radius:50%;background:#3a3a3b}
+#faceitTab #results .season-head{padding:0;border:0;background:none;border-radius:0!important}
+:is(#faceitTab,#steamTab) .performance-kpis button[data-metric]{background:#ffffff0a;border:1px solid transparent}
+:is(#faceitTab,#steamTab) .performance-kpis button[data-metric][aria-pressed=true]{background:#ffffff14;border-color:#f1efe9;box-shadow:none}
+.arena-level{background:conic-gradient(from 210deg,#ff7a2f calc(var(--level)*.84),#ffffff24 0 84%,transparent 0)}
+.arena-level b{background:#1c1c1d}
+.form-strip [data-result=w]{background:#a5dfb5}
+.form-strip [data-result=l]{background:#e08a78}
+body #results .faceit-match .faceit-result[data-outcome=win],#faceitTab #results .season-summary .positive{color:#a5dfb5}
+body #results .faceit-match .faceit-result[data-outcome=loss],#faceitTab #results .season-summary .negative{color:#f0a08f}
+.arena-selection{background:#ffffff0a;border:0}
+.arena-match-title,.arena-tile{background:#2b2b2c}
+.arena-match-title>.arena-art,.arena-tile>.arena-art{filter:none;mix-blend-mode:normal}
+:is(#results,#steamPerformanceLab) .arena-range button{background:#ffffff0d;border-color:transparent;color:#c9c7c1}
+:is(#results,#steamPerformanceLab) .arena-range button[aria-pressed=true]{background:#f1efe9;color:#161617}
+#results #coach .recommendation,#results #coach .recommendation:has(#coachStart){background:#ffffff0a;border:0}
+
+/* Esports */
+body .esports-shell{max-width:none}
+.esports-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.esports-bar>button{flex:none;width:44px;min-height:44px;padding:0}
+.esports-bar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body .esports-shell .esports-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:14px 0;padding:0;border:0;background:none}
+body .esports-tools :is(input[type=search],select){min-height:44px;margin:0;padding:9px 14px;border:0;border-radius:10px;background:#ffffff0d;color:#f1efe9}
+body .esports-tools input[type=search]{flex:0 1 320px;width:320px;max-width:100%}
+body .esports-tools [data-phase-label]:not([hidden]){margin:0}
+body .esports-shell .match-prefs{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0;padding:0;border:0;background:none}
+body .esports-shell .match-prefs label,body .esports-shell .match-prefs label:has(:checked){display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:#c9c7c1;font-size:14px}
+body .esports-shell .esports-empty{padding:40px 0;border:0;text-align:start;background:none}
+body .esports-nav{display:flex;flex-wrap:wrap;gap:2px;width:fit-content;max-width:100%;padding:3px;border:0;border-radius:12px;background:#ffffff0d}
+body .esports-nav button,body .esports-nav button[aria-pressed=true]{min-height:38px;padding:7px 14px;border:0;border-radius:9px!important;background:none;box-shadow:none;color:#c9c7c1}
+body .esports-nav button[aria-pressed=true]{background:#f1efe9;color:#161617}
+body .tab-panel .esports-card{padding:16px;border:0;border-radius:12px!important;background:#ffffff0a}
+body .tab-panel .eyebrow{display:none}
+body .tab-panel .accent{color:inherit}
+
+/* Pro Config */
+#configsTab{--pc-line:#ffffff17;--pc-accent:#f1efe9;--pc-muted:#a5a4a0;--pc-panel:#1f1f20}
+#configsTab :where(button,select,input,.pc-actions a){background:#ffffff12;border-color:transparent;border-radius:10px}
+#configsTab .pc-switch{padding:3px;gap:2px;border:0;border-radius:12px;background:#ffffff0d}
+#configsTab .pc-switch button{border-radius:9px}
+#configsTab .pc-switch button[aria-pressed=true]{background:#f1efe9;color:#161617}
+#configsTab #pcSaved{background:#ffffff12}
+#configsTab :is(#configSearch,#pcFilter){background-color:#ffffff0d;border-color:transparent}
+#configsTab :is(.pc-club,.pc-player,.pc-id,.pc-aim,.pc-block,.pc-commands,.pc-empty){border:0;border-radius:12px;background:#ffffff0a}
+#configsTab .pc-club{background-image:none}
+#configsTab :is(.pc-club,.pc-player):hover{background:#ffffff14}
+#configsTab .pc-grid{gap:10px}
+
+body:has(#appTabs:not([hidden])) .app-footer{display:none}
+
+@media(max-width:999px){
+ body:has(#appTabs:not([hidden])){--bar:52px}
+ body:has(#appTabs:not([hidden])) .wrap{padding:calc(var(--bar) + 14px) max(12px,env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important}
+ body:has(#appTabs:not([hidden])) .site-header{padding:0 12px}
+ body:has(#appTabs:not([hidden])) .site-header .brand img{width:108px}
+ body:has(#appTabs:not([hidden])) #appTabs.app-tabs{
+  inset:auto 0 0;transform:none;width:100%;height:auto;justify-content:space-around;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));
+  background:#1c1c1d!important;border-top:var(--hairline)
+ }
+ body:has(#appTabs:not([hidden])) #appTabs.app-tabs .app-tab{flex:1 1 0;min-width:0;flex-direction:column;gap:4px;min-height:52px;padding:5px 1px;font-size:11px;font-weight:600;line-height:1.15}
+ html:not([lang=tr]) body:has(#appTabs:not([hidden])) #appTabs.app-tabs .app-tab{white-space:nowrap}
+ body:has(#appTabs:not([hidden])) #appTabs .app-tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ body:has(#appTabs:not([hidden])) #appTabs.app-tabs .app-tab svg{display:block}
+ body:has(#appTabs:not([hidden])) #appTabs.app-tabs .app-tab[aria-selected=true]{box-shadow:none}
+ .group-nav{margin-bottom:14px}
+}
+@container(max-width:560px){
+ .tc .tc-panel,.st .tc-panel{padding:0}
+ .tr .tr-body{padding:0 0 18px}
+ .sv .sv-modes{width:100%}
+ .tc .tc-list button{padding-block:9px}
+}
+@media(max-width:999px){
+ body .esports-nav{flex-wrap:nowrap;flex:1 1 0;min-width:0}
+ body .esports-nav button,body .esports-nav button[aria-pressed=true]{flex:1 1 auto;min-width:0;padding-inline:3px;font-size:13px;line-height:1.2}
+ body .esports-tools input[type=search]{flex:1 1 100%;width:100%}
+}
+@container(max-width:819px){
+ .tc .tc-list button,.tc .tc-list button:first-child{border-top:0}
+ .tc .tc-list button[aria-pressed=true]{box-shadow:inset 0 -2px #f1efe9;padding-inline-start:0}
+ .tc .tc-list{gap:18px}
+ .tc .tc-list button{flex:0 0 auto;max-width:72%}
+}
+@container(max-width:560px){
+ .sv .sv-modes{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;width:calc(100% + 24px);padding-inline:12px;border-radius:0;background:none!important;flex:none}
+ .sv .sv-modes button{flex:none;padding-inline:14px;background:#ffffff12}
+ .sv .sv-modes{gap:6px}
+ .sv .sv-where{flex-wrap:nowrap;gap:8px}
+ .sv .sv-where label{flex:1 1 0}
+}
+#workspaceNone,body .tab-panel .workspace-empty{background-image:none!important}
+#profileWidgetInitials{background:none!important}
+body .tab-panel .server-picks a,body .tab-panel .server-picks a:hover{background:#f1efe9;color:#161617;border:0;box-shadow:none}
+
+/* Home page: the same graphite page, one real scene on top, then the tools. */
+body:has(#landingPage:not([hidden])){--page:#161617;--cl-home-black:#161617;background:#161617}
+body:has(#landingPage:not([hidden])) .site-header{min-height:68px;padding-block:10px;background:#161617;backdrop-filter:none;border-bottom:1px solid #ffffff17}
+body:has(#landingPage:not([hidden])) .site-header .brand img.site-logo{height:34px}
+body .site-header .cl-public-nav{gap:clamp(6px,1vw,14px);padding:0;border:0;background:none}
+body .cl-public-nav .vt-start{display:none!important}
+body .cl-public-nav a,body .cl-public-nav a[aria-current]{padding:0 8px;border-radius:6px;background:none!important;color:#a5a4a0;font-weight:650;font-size:15px}
+body .cl-public-nav a[aria-current],body .cl-public-nav a:hover{color:#fff!important}
+body .site-header .language-picker svg{color:#a5a4a0}
+body .site-header #authActions .button-ghost{background:none;border-color:transparent;color:#e6e4de}
+body .site-header #authActions .button-ghost:hover{background:#ffffff14;border-color:transparent}
+body:has(#landingPage:not([hidden])) .site-header #authActions .button-cta,body #landingPage .cl-cta-primary,body #landingPage .button-cta,body .auth-dialog .button-cta,body .auth-dialog button[type=submit]{background:#f1efe9;color:#161617;border:0;box-shadow:none;border-radius:10px!important}
+body:has(#landingPage:not([hidden])) .site-header #authActions .button-cta:hover,body #landingPage .cl-cta-primary:hover,body #landingPage .button-cta:hover,body .auth-dialog button[type=submit]:hover{background:#fff;box-shadow:none}
+body .site-header #authActions .button-cta span{display:none}
+#landingPage #guestWelcome{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:min(620px,72svh);padding:120px 0 clamp(40px,5vw,72px)}
+#landingPage .cl-hero::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:linear-gradient(0deg,#161617 2%,#161617a8 38%,#16161733 80%)}
+#landingPage .hero-scene{position:absolute;z-index:-2;inset:0 auto auto calc(50% - 50vw);width:100vw;max-width:none;height:100%;object-fit:cover;object-position:50% 45%}
+#landingPage .cl-hero-copy{max-width:none;margin:0}
+#landingPage .cl-hero #cl-hero-title{font-size:clamp(44px,7vw,104px);font-weight:780;line-height:.98;letter-spacing:-.055em;color:#fff;text-shadow:0 2px 40px #0008}
+#landingPage #cl-hero-title span{color:inherit;background:none}
+#landingPage .cl-hero-lead{margin-top:20px;color:#e6e4de;text-shadow:0 1px 12px #000a}
+#landingPage .cl-hero-actions{margin-top:24px;gap:10px}
+#landingPage .cl-cta{min-height:50px;font-weight:700;border-radius:10px!important}
+#landingPage .cl-cta-secondary{background:#1c1c1de6;border-color:transparent;color:#f1efe9}
+#landingPage .cl-cta-secondary:hover{background:#2b2b2c;border-color:transparent}
+#landingPage :is(.vf-jump a,.vf-head p,.cl-steps p,#access p,.cl-faq p){color:#a5a4a0}
+#landingPage .vf-jump a{text-decoration:none}
+#landingPage .vf-screen{background:#1c1c1d;border:0;border-radius:12px;box-shadow:none}
+#landingPage .vf-toggle{background:#161617cc;border:0}
+#landingPage .vf-toggle:hover{background:#2b2b2c}
+#landingPage .vf-steps button{color:#8b8a86}
+.vf-steps i::after{background:#f1efe9}
+#landingPage #lineupScene{background:#161617}
+#landingPage #lineupScene::before{filter:none;opacity:.28}
+#landingPage #lineupScene::after{background:linear-gradient(#161617,transparent 24%,transparent 76%,#161617)}
+#landingPage #lineupFeature{background:#161617}
+#landingPage #lineupScene :is(.lineup-hand img,.lineup-grenade img),#landingPage #smokeCanvas{filter:none}
+#landingPage #lineupScene .trajectory path{stroke:#fff}
+#landingPage #lineupScene :is(.lineup-copy,.lineup-copy span){color:#f1efe9}
+#landingPage .cl-steps li{padding-top:16px;border-color:#ffffff2b}
+#landingPage #how-it-works li:before,#landingPage #how-it-works li:last-child:before,#landingPage #how-it-works li:not(:last-child):after{display:none;content:none}
+#landingPage #how-it-works ol{gap:24px}
+#landingPage #how-it-works li{grid-template-columns:1fr;padding:16px 24px 0 0;border-top:1px solid #ffffff2b}
+#landingPage #lineupScene .vt-mirage{background:url('/static/radars/de_mirage_radar_psd.png') center 36%/clamp(650px,76vw,1480px) auto no-repeat}
+#landingPage #lineupScene .cl-kicker{display:none}
+#landingPage #try-server{padding:0;border:0;background:none;box-shadow:none}
+#landingPage #try-server select{background-color:#ffffff12;border-color:transparent;border-radius:10px}
+#landingPage #try-server .secondary{background:#ffffff12;border:0;color:#e6e4de}
+#landingPage .server-picks article{background:none!important;border:0!important;border-top:1px solid #ffffff17!important;border-radius:0!important;padding:14px 0!important;box-shadow:none}
+#landingPage .cl-faq details{border-color:#ffffff17}
+#landingPage #access{padding:0;border:0;background:none;border-radius:0!important}
+#landingPage #access article{padding:18px 0 0;border:0;border-top:1px solid #ffffff2b;border-radius:0!important;background:none;box-shadow:none}
+body .auth-dialog{background:#1c1c1d;border:1px solid #ffffff1f;border-radius:14px!important}
+@media(max-width:880px){
+ #landingPage #guestWelcome{min-height:min(560px,70svh);padding:90px 0 36px}
+ #landingPage .cl-hero-copy{width:100%}
+ #landingPage .cl-hero #cl-hero-title{font-size:clamp(44px,13vw,84px)}
+}
+
+/* Pointer states stay in the same greys, and text on a light button stays dark. */
+body:has(#appTabs:not([hidden])) .tab-panel :is(button,a,summary,input,select):is(:hover,:focus,:active){box-shadow:none}
+body .tab-panel button:is([aria-pressed=true],[aria-current=page],.button-cta):not(.ng-pin,[data-map],[data-tactic],[data-topic]):is(:hover,:focus,:active){color:#161617}
+body .tc [data-speed]:hover{background:#ffffff1f;color:#f1efe9}
+body .tab-panel :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid #f1efe9;outline-offset:2px}
+body .esports-tools label{display:inline-flex;align-items:center;gap:10px;width:auto;margin:0;white-space:nowrap}
+body .esports-tools input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0}
+body #groupNav button:is(:hover,:focus,:active){background:none;box-shadow:none;color:#f1efe9}
+body .esports-nav button:not([aria-pressed=true]):is(:hover,:focus,:active){background:#ffffff14;color:#f1efe9}
+body .esports-nav button[aria-pressed=true]:is(:hover,:focus,:active){background:#f1efe9;color:#161617}
+#esportsTab .esports-tools label{flex:0 0 auto!important;display:inline-flex!important}
+#esportsTab .esports-tools label input[type=checkbox]{flex:0 0 20px!important;width:20px!important;min-width:0!important}
+#esportsTab .esports-tools label[hidden]{display:none!important}
+
+/* Steam: rows with a line between them, map pictures in their own colours. */
+#steamTab :is(.cs-track,.cs-library,.arena-main,.cs-weighted,.cs-pending){padding-inline:0;border:0;border-radius:0!important;background:none;box-shadow:none}
+#steamTab .cs-identity{padding:20px clamp(16px,2vw,28px);border:0;border-radius:12px!important;background-color:#232324;box-shadow:none}
+.cs-avatar{border:0;border-radius:50%;background:#3a3a3b}
+#steamTab .cs-maps article{padding:0 0 14px;border:0;border-radius:0!important;background:none;box-shadow:none}
+#steamTab .cs-maps header{margin:0 0 12px;border-radius:10px}
+#steamTab :is(.cs-maps,.cs-location) .arena-art{filter:none;mix-blend-mode:normal;opacity:.6}
+#steamTab #trackingMatches{gap:0}
+#steamTab .cs-demo{border:0;border-top:1px solid #ffffff17;border-radius:0!important;background:none;box-shadow:none}
+#steamTab .cs-demo>summary{padding-inline:0}
+#steamTab .cs-location{border-radius:10px}
+#steamTab .cs-details{padding:4px 0 24px;border:0}
+#steamTab .steam-metrics{gap:14px 32px;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),max-content))}
+#steamTab .steam-metric{padding:0;border:0;background:none;border-radius:0!important}
+#steamTab .demo-notes{border:0;padding:0 0 0 20px;background:none;color:#e6e4de}
+
+/* The old blue and lilac values, renamed to the greys of the page. */
+body:has(#appTabs:not([hidden])){--sub:#a5a4a0;--iris:#c9c7c1;--accent:#f1efe9;--cl-action:#f1efe9;--cl-sub:#a5a4a0;--muted:#a5a4a0}
+body .tab-panel :is(p,small){--sub:#a5a4a0}
+body .tab-panel :is(p:not([data-state],.positive,.negative,#settingsFaceitCopy,#settingsSteamCopy,#trackingStatus),small,.ng-meta,.ng-meta span:not(.ng-side),.ng .sv-lead){color:#a5a4a0}
+body .tab-panel :is(.ng h1,.ng strong,.ng b,.demo-notes) :is(p,small){color:inherit}
+body .tab-panel :is(select,input:not([type=range],[type=checkbox],[type=radio]),textarea){background-color:#ffffff12;border-color:transparent}
+body .tab-panel select option{background:#232324}
+body .tab-panel svg.performance-plot circle[data-row]{fill:#f1efe9!important}
+body .tab-panel svg circle.plot-current{fill:#161617!important;stroke:#f1efe9!important}
+body .tab-panel svg .plot-guide,body .tab-panel svg .plot-guide *{color:#c9c7c1;stroke:#c9c7c1!important}
+body .tab-panel svg .chart-line{stroke:#f1efe9!important}
+body .tab-panel .plot-reader output,body .tab-panel .season-summary,body .tab-panel .season-summary>div{color:#c9c7c1}
+body #steamTab .steam-metric,body #faceitTab #results .chart-card{background:none!important;border:0!important}
+#faceitTab #results .radar-card .radar-win{stroke:#a5dfb5;fill:#a5dfb533}
+#faceitTab #results .radar-card .legend-win{background:#a5dfb5}
+#faceitTab #results .radar-card .radar-count{stroke:#8b8a86;fill:#ffffff0d}
+#faceitTab #results .radar-card .legend-count{background:#8b8a86}
+#faceitTab #results .profile{border:0!important}
+body .tab-panel :is(.plot-controls button,.plot-details,.arena-selection button),#steamTab :is(.cs-track button,#moreDemos){border:0;background:#ffffff14;color:#f1efe9}
+body .tab-panel :is(.plot-controls button:not(:disabled),.plot-details,.arena-selection button):hover,#steamTab :is(.cs-track button,#moreDemos):hover{background:#ffffff24}
+body #tacticsTab .tc-draw button:is([aria-pressed=true],.active,.button-cta,[type=submit]){background:#f1efe9;border-color:transparent;color:#161617}
+body .tab-panel :is(.chart-card,.chart-wrap) svg circle{fill:#f1efe9;stroke:#161617}
+.ng :is(#moreFilters,.sv-tools button,.tc-sides button){white-space:nowrap}
+@media(max-width:880px){
+ #landingPage #guestWelcome{align-items:flex-start!important;justify-content:flex-end!important}
+ #landingPage .cl-hero-copy{min-height:0;margin:0!important}
+ #landingPage .cl-hero::before{background:linear-gradient(0deg,#161617 2%,#161617d9 45%,#16161740 82%)}
+}

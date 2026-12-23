@@ -31,7 +31,7 @@
       const name = root.dataset.film + (phone.matches ? '-phone-' : '-desktop-') + (document.documentElement.lang === 'tr' ? 'tr' : 'en');
       if (name === film.name) return;
       film.name = name; film.times = null;
-      image.src = '/static/tour/' + name + '.webp';
+      image.src = '/static/tour/' + name + '.webp?v=25';
       root.classList.remove('is-live', 'is-stuck');
       if (video.hasAttribute('src')) { video.removeAttribute('src'); video.load(); }
       steps.forEach((s, i) => { s.style.removeProperty('--at'); if (i) s.removeAttribute('aria-current'); else s.setAttribute('aria-current', 'step'); });

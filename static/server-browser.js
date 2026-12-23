@@ -65,7 +65,7 @@ function render(){
  const live=new Map(data.servers.map(s=>[s.address,s]));
  const rows=view.saved?saved.map(s=>live.get(s.address)||{...s,stale:true,map:String(s.map||'').replace(/^de_/,'')}).sort((a,b)=>!!a.stale-!!b.stale||(P.ping(P.key(a))?.ms??1e4)-(P.ping(P.key(b))?.ms??1e4)):P.best(data.servers,view);
  $('.sv-where').hidden=view.saved;
- $('.sv-lead').textContent=view.saved?'Kaydettiklerin bu tarayıcıda tutulur.':!P.here()?'Yakından uzağa sıralamak için şehrini seç.':'Yakından uzağa sıralı. ~ işaretli ping uzaklığa göre tahmindir. CS2’de gördüğün pingi üstüne basıp girersen o konumun hepsi düzelir.';
+ $('.sv-lead').textContent=view.saved?'Kaydettiklerin bu tarayıcıda tutulur.':!P.here()?'Yakından uzağa sıralamak için şehrini seç.':'~ işaretli ping tahmindir. Üstüne basıp gerçek pingini girebilirsin.';
  $('#serverStatus').textContent=note||(failed&&!busy?'Liste güncellenemedi. Biraz sonra yeniden dene.':'');
  const list=rows.slice(0,shown),split=view.saved?-1:list.findIndex(s=>!s.players);
  const ul=part=>part.length?`<ul class="sv-list">${part.map(s=>row(s,marked.has(s.address))).join('')}</ul>`:'';

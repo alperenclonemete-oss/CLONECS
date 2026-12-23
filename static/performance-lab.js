@@ -71,7 +71,7 @@
        pop.replaceChildren();
        const title=document.createElement('strong');title.textContent=p.dataset.tip;pop.append(title);
        if(row){
-         const fields=[['K/D',row.kd],['ADR',row.adr],['HS %',row.hs],['K',row.kills],['D',row.deaths],['A',row.assists],['K/R',row.kr],['Round sayısı',row.rounds],['Damage',row.damage],['MVP',row.mvps],['HS',row.heads],['Skor',row.score],['Mod',row.mode]];
+         const fields=[['K/D',row.kd],['ADR',row.adr],['HS %',row.hs],['K',row.kills],['D',row.deaths],['A',row.assists],['K/R',Number.isFinite(+row.kr)&&row.kr!=null&&row.kr!==''?+(+row.kr).toFixed(2):row.kr],['Round sayısı',row.rounds],['Damage',row.damage],['MVP',row.mvps],['HS',row.heads],['Skor',row.score],['Mod',row.mode]];
          for(const [name,v] of fields){
            if(root.id==='faceitPerformanceLab'&&['K/D','ADR','HS %','K','D','A','Skor'].includes(name))continue;
            if(v==null||v==='')continue;
@@ -123,7 +123,7 @@
    }).join('');
    return `<div class="arena-axis" aria-hidden="true"><span>${format(max)}</span><span>${format((min+max)/2)}</span><span>${format(min)}</span></div>
      <svg class="performance-plot" viewBox="0 0 700 210" preserveAspectRatio="none" role="img" aria-label="${(faceitLabels[key]||labels[key])} kayıt sırası grafiği">
-       <defs><linearGradient id="${uid}" x2="0" y2="1"><stop stop-color="#85beff" stop-opacity=".37"/><stop offset="1" stop-color="#78a9d9" stop-opacity="0"/></linearGradient></defs>
+       <defs><linearGradient id="${uid}" x2="0" y2="1"><stop stop-color="#f1efe9" stop-opacity=".12"/><stop offset="1" stop-color="#f1efe9" stop-opacity="0"/></linearGradient></defs>
        ${grid}${paths}${dots}
      </svg><div class="plot-reader"></div>`;
  }

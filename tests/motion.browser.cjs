@@ -55,17 +55,7 @@ async function open(browser, mode) {
     const hasLenis=()=>p.locator('html.lenis').count();
     assert.equal(await p.locator('.steam-login-btn').getAttribute('href'),'/api/auth/steam');
     assert.equal(await p.locator('#cl-hero-title').evaluate(el=>getComputedStyle(el).opacity),'1');
-    assert(await p.locator('.atlas-board img').evaluate(async img=>{await img.decode();return img.naturalWidth>1000}));
-    const demo=p.locator('#vt-trend');
-    await demo.press('Home');
-    assert.equal(await p.locator('.cl-preview-trend output').textContent(),'30%');
-    await demo.press('ArrowRight');
-    assert.equal(await p.locator('.cl-preview-trend output').textContent(),'39%');
-    await demo.press('End');
-    assert.equal(await p.locator('.cl-preview-trend output').textContent(),'74%');
-    assert.equal(await p.locator('.vt-trace .selected').count(),1);
-    await p.locator('#preview-tab-faceit').press('ArrowRight');
-    assert(await p.locator('#preview-lineup').isVisible());
+    assert(await p.locator('.hero-scene').evaluate(async img=>{await img.decode();return img.naturalWidth>=960}));
     for(const action of ['login','register']){
       await p.click('#authActions [data-auth-open="'+action+'"]');
       assert(await p.locator('#'+action+'Panel').isVisible());
@@ -151,9 +141,6 @@ async function open(browser, mode) {
       assert(await p.locator('#feature-'+id).evaluate(el=>el===document.activeElement&&Math.abs(el.getBoundingClientRect().top)<200));
     }
     assert.equal(await p.locator('#newRoutine').count(),0);
-    await p.locator('#preview-tab-lineup').click();
-    await p.locator('#preview-lineup a').click();
-    assert(await p.locator('#feature-lineups').evaluate(el=>el===document.activeElement));
     assert.equal(await p.locator('#serverAddress,#serverConnect,.manual-address,.vt-sky img').count(),0);
     assert.equal(await p.locator('#serverMode,#guestRefresh,#guestServers').count(),3);
     assert.equal(await p.locator('#access article').count(),3);
@@ -186,6 +173,8 @@ async function open(browser, mode) {
     await p.evaluate(()=>setAccountState({authenticated:true,account_id:'local-test',username:'Test'}));
     assert.equal(await hasLenis(),0);
     assert.equal(await p.evaluate(()=>ScrollTrigger.getAll().length),0);
+    assert(await p.locator('#radarSurface').isVisible(),'An account without a profile starts on the lineups');
+    await p.evaluate(()=>selectMainTab('settings'));
     assert(await p.locator('#savedFaceitNickname').isVisible());
     await p.evaluate(()=>selectMainTab('faceit'));
     assert(await p.locator('#faceitEmpty').isVisible());
@@ -251,8 +240,6 @@ async function open(browser, mode) {
       assert.equal(await q.locator('#landingPage [data-count-frame]').count(),0);
       assert.equal(await q.locator('.pin-spacer').count(),0);
       if(mode==='touch'){
-        await q.locator('#preview-tab-lineup').tap();
-        await q.locator('#preview-lineup a').tap();
         asked.length=0;
         await q.locator('#feature-lineups .vf-screen').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
         await q.locator('#feature-lineups.is-playing').waitFor();

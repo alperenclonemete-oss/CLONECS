@@ -43,7 +43,7 @@ const codes=['en','ru','de','es','fr','pt','zh','hi','ar','tr'];
 async function check(browser,mode){
  const p=await open(browser,mode);
  const select=p.locator('.language-picker select');
- const change=async lang=>{await select.selectOption(lang);await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())))};
+ const change=async lang=>{await select.selectOption(lang,{force:true});await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())))};
  const inspect=async(lang,area)=>{
   const info=await p.evaluate(()=>{
    const bad=[...document.querySelectorAll('.site-header,.auth-actions button,.cl-hero-copy,.cl-cta,.cl-preview-tabs button,.cl-preview-panels,.vf,.vf-head h3,.vf-jump a,.vf-steps button,.vt-prices article,.language-picker,.app-tab,.dashboard,.auth-dialog,.auth-dialog button')].filter(x=>x.offsetWidth>0 && x.scrollWidth>x.clientWidth+4).map(x=>x.className+' '+(x.scrollWidth-x.clientWidth));

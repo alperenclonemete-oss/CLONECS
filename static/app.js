@@ -533,7 +533,7 @@ async function loadProConfigs(){
       ${ranking.update?.state==='failed'?'<span>Güncelleme başarısız</span>':''}`;
   }catch(error){$('configTeamsGrid').innerHTML='';$('configStatus').textContent=error.message}
 }
-$('appTabs').addEventListener('click',async event=>{const button=event.target.closest('[data-tab]');if(button)await selectMainTab(button.dataset.tab);});
+$('appTabs').addEventListener('click',async event=>{const button=event.target.closest('[data-tab]');if(!button)return;const tab=button.dataset.tab;await selectMainTab(tab==='faceit'&&!activeAccountData.faceit_nickname&&activeAccountData.steam_id?'steam':tab);});
 $('configSearch').addEventListener('input',renderConfigTeams);
 $('pcFilter').onchange=renderConfigTeams;
 for(const id of ['pcTeams','pcPlayers'])$(id).onclick=()=>{
@@ -562,7 +562,7 @@ async function selectMainTab(target){
   if(!panels[selected])return;
   const wasHidden=panels[selected].hidden;
   Object.entries(panels).forEach(([name,panel])=>{if(panel)panel.hidden=name!==selected;});
-  document.querySelectorAll('.app-tab').forEach(tab=>tab.setAttribute('aria-selected',String(tab.dataset.tab===selected)));
+  window.VantapNav.tab(selected);
   if(wasHidden)window.scrollTo({top:0,behavior:'instant'});
   if(selected==='training')await window.loadTraining?.();
   if(selected==='servers')await window.loadServerDirectory?.();
@@ -639,7 +639,6 @@ async function setAccountState(data,openSavedProfile=false){
   $('authLoggedOut').hidden=loggedIn;
   $('profileWidget').hidden=!loggedIn;
   $('appTabs').hidden=!loggedIn;
-  $('appBranding').hidden=!loggedIn;
   $('portalWatermark').hidden=!loggedIn;
   const newSession=!loggedIn||prior.account_id!==data.account_id;
   if(newSession){
@@ -696,7 +695,7 @@ async function setAccountState(data,openSavedProfile=false){
   persistenceNote.textContent=data.persistent_storage?'':'Sunucuda kalıcı depolama etkin değil. Hesap değişiklikleri yeniden başlatmada kaybolabilir.';
   window.renderPlayerCenter?.();
   window.dispatchEvent(new Event('clone:account-changed'));
-  if(newSession||openSavedProfile)await selectMainTab(data.faceit_nickname?'faceit':data.steam_id?'steam':'settings');
+  if(newSession||openSavedProfile)await window.VantapNav.open(data.faceit_nickname?'faceit':data.steam_id?'steam':'lineups');
   try{await syncAccountFavorites();if(activeAccountData===data)window.renderPlayerCenter?.()}
   catch(error){if(activeAccountData===data){favoriteConfigs=readLocalFavorites(favoritesCacheKey(data.account_id));renderFavoriteConfigs();accountMessage('Favoriler eşitlenemedi: '+error.message,'error')}}
 }
@@ -1052,6 +1051,3 @@ if('IntersectionObserver' in window){
   document.querySelectorAll('.reveal-on-scroll').forEach(element=>revealObserver.observe(element));
 }else document.querySelectorAll('.reveal-on-scroll').forEach(element=>element.classList.add('is-visible'));
 restoreAccount();
-$('sidebarToggle').addEventListener('click',()=>{const collapsed=document.body.classList.toggle('sidebar-collapsed');$('sidebarToggle').setAttribute('aria-expanded',String(!collapsed));$('sidebarToggle').setAttribute('aria-label',collapsed?'Menüyü genişlet':'Menüyü daralt');});
-
-if(window.matchMedia('(max-width:760px)').matches){document.body.classList.add('sidebar-collapsed');$('sidebarToggle').setAttribute('aria-expanded','false');$('sidebarToggle').setAttribute('aria-label','Menüyü genişlet');}

@@ -1,9 +1,9 @@
-#configsTab{container-type:inline-size;--pc-line:#393f4a;--pc-accent:#acd5ff;--pc-muted:#b3bfce;--pc-panel:#21252d}
+#configsTab{container-type:inline-size;--pc-line:#3a3a3b;--pc-accent:#f1efe9;--pc-muted:#bebdba;--pc-panel:#222223}
 #configsTab [hidden]{display:none!important}
 #configsTab .config-shell{display:block;border:none;padding:0;margin:auto;background:none;box-shadow:none;width:100%;max-width:1470px;font-size:14px;line-height:1.45}
-#configsTab :where(button,select,input,.pc-actions a){display:inline-flex;justify-content:center;align-items:center;min-height:42px;min-width:0;max-width:100%;margin:0;padding:0 15px;gap:8px;background:#252932;border:1px solid var(--pc-line);border-radius:14px;box-shadow:none;cursor:pointer;text-decoration:none;font:inherit;font-size:13px;font-weight:600;color:#f2f0e9;letter-spacing:0;text-transform:none;transition:background-color .18s,border-color .18s}
-#configsTab :is(button:hover,button[aria-pressed=true],.pc-actions a:hover){background-color:#293c52;border-color:#699acc;transform:none;color:#cce6ff}
-#configsTab :is(button,select,input,a,summary):focus-visible{outline:2px solid #98cdff;outline-offset:3px}
+#configsTab :where(button,select,input,.pc-actions a){display:inline-flex;justify-content:center;align-items:center;min-height:42px;min-width:0;max-width:100%;margin:0;padding:0 15px;gap:8px;background:#262627;border:1px solid var(--pc-line);border-radius:14px;box-shadow:none;cursor:pointer;text-decoration:none;font:inherit;font-size:13px;font-weight:600;color:#f2f0e9;letter-spacing:0;text-transform:none;transition:background-color .18s,border-color .18s}
+#configsTab :is(button:hover,button[aria-pressed=true],.pc-actions a:hover){background-color:#363637;border-color:#93928f;transform:none;color:#f1efe9}
+#configsTab :is(button,select,input,a,summary):focus-visible{outline:2px solid #f1efe9;outline-offset:3px}
 #configsTab :is(.pc-title,.pc-tools,.pc-switch,.pc-team-heading,.pc-info,.pc-actions,.pc-code,.pc-links,.pc-extra,#configStatus){display:flex;align-items:center;gap:12px}
 #configsTab :is(.pc-title,.pc-info,.pc-code){justify-content:space-between}
 #configsTab .pc-title{margin:6px 0 24px}
@@ -11,23 +11,23 @@
 #configsTab h1{font-size:clamp(30px,4cqi,44px);letter-spacing:-.04em}
 #configsTab h2{font-size:clamp(23px,3cqi,32px);letter-spacing:-.035em}
 #configsTab h3{font-size:18px;font-weight:650;letter-spacing:-.02em}
-#configsTab #pcSaved{background:#25364b;color:var(--pc-accent);flex-shrink:0}
+#configsTab #pcSaved{background:#303031;color:var(--pc-accent);flex-shrink:0}
 #configsTab #configStatus{min-height:18px;color:var(--pc-muted);font-size:13px;margin:6px 0 0;flex-wrap:wrap;gap:4px 14px}
 #configsTab #configStatus a,#configsTab .pc-links a{color:var(--pc-accent);text-decoration:none}
 #configsTab .pc-tools{margin:0 0 20px;flex-wrap:wrap}
-#configsTab .pc-switch{gap:4px;padding:4px;background:#12151a;border:1px solid #333944;border-radius:16px}
+#configsTab .pc-switch{gap:4px;padding:4px;background:#131314;border:1px solid #353536;border-radius:16px}
 #configsTab .pc-switch button{min-height:38px;padding:0 17px;border:0;background:none;color:var(--pc-muted)}
-#configsTab .pc-switch button[aria-pressed=true]{color:#c5e1ff;background:#293e53}
+#configsTab .pc-switch button[aria-pressed=true]{color:#f1efe9;background:#373738}
 #configsTab .pc-search{position:relative;margin:0;margin-inline-start:auto;min-width:0;width:clamp(240px,32cqi,440px);display:block}
 #configsTab .pc-search svg{position:absolute;inset-inline-start:14px;top:14px;color:var(--pc-muted)}
-#configsTab #configSearch,#configsTab #pcFilter{width:100%;min-height:46px;background:#1e2229;color:#f3f5f7;font-size:14px;color-scheme:dark;font-weight:500}
+#configsTab #configSearch,#configsTab #pcFilter{width:100%;min-height:46px;background:#1f1f20;color:#f5f4f1;font-size:14px;color-scheme:dark;font-weight:500}
 #configsTab #configSearch{padding-inline-start:42px;cursor:text}
 #configsTab #pcFilter{width:160px}
 #configsTab .pc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
 #configsTab :is(.pc-club,.pc-player,.pc-id,.pc-aim,.pc-block,.pc-commands,.pc-empty){position:relative;isolation:isolate;min-width:0;width:100%;border:1px solid var(--pc-line);border-radius:24px;overflow:hidden;padding:0;background:var(--pc-panel)}
-#configsTab :is(.pc-club,.pc-player):hover{border-color:#719dcb;background-color:#2a3340;color:#fff}
-#configsTab .pc-club{display:grid;justify-items:center;align-content:center;grid-template-rows:1fr 24px;gap:16px;padding:24px 8px 18px;background-image:radial-gradient(ellipse at 50% 30%,#52698638,transparent 72%)}
-#configsTab .pc-club i{position:absolute;inset:13px auto auto 15px;font:600 12px/1.5 ui-monospace,monospace;color:#aebed3}
+#configsTab :is(.pc-club,.pc-player):hover{border-color:#979693;background-color:#2f2f30;color:#fff}
+#configsTab .pc-club{display:grid;justify-items:center;align-content:center;grid-template-rows:1fr 24px;gap:16px;padding:24px 8px 18px;background-image:radial-gradient(ellipse at 50% 30%,#5f5f6138,transparent 72%)}
+#configsTab .pc-club i{position:absolute;inset:13px auto auto 15px;font:600 12px/1.5 ui-monospace,monospace;color:#bcbbb8}
 #configsTab .pc-club .config-team-logo{position:static!important;display:grid!important;place-items:center!important;width:100%!important;height:clamp(78px,8cqi,116px)!important;margin:0!important;background:none!important;overflow:visible}
 #configsTab .pc-club .config-team-logo img{display:block!important;position:static!important;margin:auto!important;transform:none!important;inset:auto!important;width:60%!important;max-width:98px!important;height:100%!important;max-height:clamp(68px,7cqi,93px)!important;object-fit:contain!important;object-position:center!important;filter:drop-shadow(0 5px 9px #0004)}
 #configsTab .pc-club strong{font-size:clamp(14px,1.4cqi,17px);line-height:1.2;text-align:center;align-self:center;letter-spacing:-.015em}
@@ -35,18 +35,18 @@
 #pcBadge img{width:64px;height:62px;object-fit:contain}
 #configsTab .pc-team-heading span,#configsTab .pc-details p,#configsTab :is(.pc-info,.pc-scope) small,#configsTab .pc-links{font-size:13px;color:var(--pc-muted)}
 #configsTab .pc-player{display:flex;flex-direction:column;align-items:stretch;justify-content:start;gap:0;text-align:start}
-#configsTab .pc-art,#configsTab .pc-cover{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 45% 80%,#536787,transparent 84%),linear-gradient(150deg,#222b37,#292a38)}
+#configsTab .pc-art,#configsTab .pc-cover{isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 45% 80%,#5e5e60,transparent 84%),linear-gradient(150deg,#272728,#282829)}
 #configsTab .pc-art{width:100%;height:clamp(162px,17cqi,255px)}
 #configsTab .pc-portrait{display:grid;position:absolute;inset:0;place-items:center}
-#configsTab .pc-portrait span{color:#c3daf5;font-weight:750;letter-spacing:-.07em;font-size:48px}
+#configsTab .pc-portrait span{color:#f1efe9;font-weight:750;letter-spacing:-.07em;font-size:48px}
 #configsTab .pc-portrait:has(img) span{display:none}
 #configsTab .pc-portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
-#configsTab .pc-art i{position:absolute;right:10px;bottom:10px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:14px;background:#10151ee8}
+#configsTab .pc-art i{position:absolute;right:10px;bottom:10px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:14px;background:#131314e8}
 #configsTab .pc-art svg{width:34px;height:34px}
 #configsTab .pc-caption{display:grid;gap:2px;padding:15px 16px 11px}
 #configsTab .pc-caption strong{line-height:1.2;font-size:20px;overflow-wrap:anywhere;letter-spacing:-.025em}
 #configsTab .pc-caption span{color:var(--pc-muted);font-size:13px}
-#configsTab .pc-summary{display:flex;gap:4px 12px;flex-wrap:wrap;padding:0 16px 17px;color:#bcdafa;font-size:12px;font-variant-numeric:tabular-nums}
+#configsTab .pc-summary{display:flex;gap:4px 12px;flex-wrap:wrap;padding:0 16px 17px;color:#f1efe9;font-size:12px;font-variant-numeric:tabular-nums}
 #configsTab #vtSquad{margin:24px 0 0;padding:20px 0;border-top:1px solid var(--pc-line)}
 #configsTab #vtSquad p{color:var(--pc-muted);margin:7px 0 14px;font-size:13px}
 #configsTab #configFavoritesView h2{margin:22px 0}
@@ -56,31 +56,31 @@
 #configsTab .pc-id,#configsTab .pc-aim{display:flex;flex-direction:column}
 #configsTab .pc-cover{flex:1;min-height:225px}
 #configsTab .pc-cover>.pc-portrait img{object-fit:contain;object-position:bottom center}
-#configsTab .pc-cover>img{position:absolute;top:17px;left:16px;width:47px;height:49px;object-fit:contain;filter:drop-shadow(0 1px 6px #12151a)}
+#configsTab .pc-cover>img{position:absolute;top:17px;left:16px;width:47px;height:49px;object-fit:contain;filter:drop-shadow(0 1px 6px #131314)}
 #configsTab :is(.pc-details,.pc-scope,.pc-block,.pc-commands,.pc-empty){padding:20px}
 #configsTab .pc-details p{margin-top:5px}
 #configsTab .pc-actions{margin-top:18px;flex-wrap:wrap;gap:8px}
 #configsTab .pc-actions>*{flex:auto}
-#configsTab .pc-actions a,#configsTab [data-copy-crosshair]{background:#aad3ff;color:#101d2d;border:none;font-weight:700}
-#configsTab .pc-actions a:hover,#configsTab [data-copy-crosshair]:hover{background:#cbe4ff;color:#142034}
-#configsTab .pc-stage{isolation:isolate;position:relative;display:grid;place-items:center;flex:1;min-height:250px;overflow:hidden;background:#273544}
-#configsTab .pc-stage:before{content:'';position:absolute;inset:0;background:linear-gradient(#0004,transparent 40%,transparent 55%,#0b1018ad),var(--scene) center/cover;z-index:-1}
+#configsTab .pc-actions a,#configsTab [data-copy-crosshair]{background:#f1efe9;color:#19191a;border:none;font-weight:700}
+#configsTab .pc-actions a:hover,#configsTab [data-copy-crosshair]:hover{background:#f1efe9;color:#1d1d1d}
+#configsTab .pc-stage{isolation:isolate;position:relative;display:grid;place-items:center;flex:1;min-height:250px;overflow:hidden;background:#303031}
+#configsTab .pc-stage:before{content:'';position:absolute;inset:0;background:linear-gradient(#0004,transparent 40%,transparent 55%,#0e0e0fad),var(--scene) center/cover;z-index:-1}
 #configsTab [data-scene=mirage]{--scene:url(/static/map-scenes/de_mirage.webp)}
 #configsTab [data-scene=dust2]{--scene:url(/static/map-scenes/de_dust2.webp)}
 #configsTab [data-scene=nuke]{--scene:url(/static/map-scenes/de_nuke.webp)}
 #configsTab .pc-stage .pc-sight{position:absolute;top:50%;left:50%;width:80px;height:80px;transform:translate(-50%,-50%);pointer-events:none}
 #configsTab [data-mag="1"] .pc-sight{width:40px;height:40px}
 #configsTab [data-mag="4"] .pc-sight{width:160px;height:160px}
-#configsTab :is(.pc-scenes,.pc-scales){display:flex;gap:4px;position:absolute;padding:4px;background:#0e131de0;border:1px solid #ffffff35;border-radius:14px}
+#configsTab :is(.pc-scenes,.pc-scales){display:flex;gap:4px;position:absolute;padding:4px;background:#111112e0;border:1px solid #ffffff35;border-radius:14px}
 #configsTab .pc-scenes{bottom:14px;left:50%;transform:translateX(-50%)}
 #configsTab .pc-scales{right:14px;top:14px}
 #configsTab .pc-stage button{padding:0 12px;background:transparent;border:none;min-height:34px;font-size:12px;white-space:nowrap}
-#configsTab .pc-stage button[aria-pressed=true]{background:#c2dfff;color:#101b26;border-radius:10px}
+#configsTab .pc-stage button[aria-pressed=true]{background:#f1efe9;color:#181818;border-radius:10px}
 #configsTab .pc-specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0;gap:10px}
-#configsTab .pc-specs>div{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;background:#191d23;border-radius:13px;flex-wrap:wrap}
+#configsTab .pc-specs>div{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;background:#1b1b1b;border-radius:13px;flex-wrap:wrap}
 #configsTab :is(.pc-specs,.config-metric) span{font-size:13px;color:var(--pc-muted);font-weight:500;text-transform:none;letter-spacing:normal}
 #configsTab .pc-code{flex-wrap:wrap;gap:10px}
-#configsTab .pc-code code{font-size:clamp(12px,1.3cqi,16px);padding:0;overflow-wrap:anywhere;background:none;color:#d2e7ff;user-select:all}
+#configsTab .pc-code code{font-size:clamp(12px,1.3cqi,16px);padding:0;overflow-wrap:anywhere;background:none;color:#e4e3e0;user-select:all}
 #configsTab .pc-metrics{margin-top:10px}
 #configsTab .config-metric{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;min-width:0;border:none!important;border-radius:0!important;border-bottom:1px solid #ffffff10!important;background:transparent!important;box-shadow:none}
 #configsTab .config-metric b{text-align:end;color:#f2f0e9;font-size:14px;font-weight:650;line-height:1.4;max-width:65%;overflow-wrap:anywhere}

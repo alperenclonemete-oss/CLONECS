@@ -254,11 +254,14 @@ async function run(browser,mode){
   await shot('tactics');
   await tab('lineups');
   await p.evaluate(async()=>{await LineupCatalog.ready;window.dispatchEvent(new CustomEvent('clone:nades:open',{detail:{map:'mirage',id:'annotations-53157d39-88f0-4c3e-ab3a-36d6e4225594'}}))});
-  assert.match(await text('#nadeCards'),/Kulenin/);await act('#typeFilters [data-type=he]');
+  assert.match(await text('#nadeCards'),/Kulenin/);
+  // Phones hide the filters while a throw is open.
+  const leave=async()=>{if(touch){await act('#lineupsTab [data-all]:visible');await p.locator('.ng[data-view=all]').waitFor()}};
+  await leave();await act('#typeFilters [data-type=he]');
   assert.equal(await p.locator('#nadeCards .atlas-source-note a').count(),5);
   await act('#typeFilters [data-type=he]');
   await act('#mapPicker');assert.equal(await p.locator('.ng-maps button:visible').count(),10);await p.keyboard.press('Escape');assert.equal(await p.locator('.ng-maps button:visible').count(),0);
-  await p.fill('#nadeSearch','kule');
+  await act('#moreFilters');await p.fill('#nadeSearch','kule');
   assert.match(await text('#nadeList'),/Market Door Smoke/);
   await p.fill('#nadeSearch','');
   // Landing pins may touch, but every centre stays clickable and close to the real spot. Then a shared pin opens numbered start points that match the list.
@@ -270,13 +273,28 @@ async function run(browser,mode){
   await act('#radarSurface .ng-pin:has(b)');
   const starts=await p.locator('#radarSurface [data-pick]').count();
   assert(starts>1);assert.equal(await p.locator('#nadeList [data-active]').count(),starts);
-  await act('#nadeCards [data-close-detail]');assert(await p.locator('#radarSurface [data-group]').count()>5);
+  // The browser's back button leaves one step at a time: throw, landing spot, whole map.
+  await act('#nadeList [data-active]');await p.locator('.ng[data-view=one]').waitFor();
+  assert.equal(await p.locator('#radarSurface .ng-goal').count(),1);assert.equal(await p.locator('#radarSurface .ng-from').count(),1);
+  await p.goBack();await p.locator('.ng[data-view=group]').waitFor();
+  await p.goBack();await p.locator('.ng[data-view=all]').waitFor();
+  await act('#radarSurface .ng-pin:has(b)');await act('#nadeList [data-active]');
+  await act('#lineupsTab [data-all]:visible');await p.locator('.ng[data-view=all]').waitFor();assert(await p.locator('#radarSurface [data-group]').count()>5);
+  assert.match(await p.evaluate(()=>location.hash),/^#\/lineups(\/mirage)?$/);
+  // Pointing at the map name must not shrink the scene behind it.
+  await p.locator('#mapPicker').hover();
+  assert(await p.locator('#mapPicker img').evaluate(e=>Math.abs(e.offsetWidth-document.documentElement.clientWidth)<2));
+  // The map zooms by itself and the pins keep their size.
+  const pinSize=()=>p.locator('.ng-pin').first().evaluate(e=>Math.round(e.getBoundingClientRect().width));await p.waitForTimeout(450);const small=await pinSize();
+  await act('[data-zoom="1"]');await p.waitForTimeout(450);assert.equal(await pinSize(),small);
+  assert(await p.locator('#radarSurface').evaluate(e=>e.getBoundingClientRect().width>e.parentElement.clientWidth*1.5));
+  await act('[data-zoom="-1"]');await p.waitForTimeout(450);
   // One menu narrows the map to a tournament team, and the guide names the teams.
   const everyone=await p.locator('#nadeCards .ng-top>span').innerText();
   await p.selectOption('#proTeam','FURIA');
   assert(+await p.locator('#nadeCards .ng-top>span').last().innerText()<+everyone);
   await act('#nadeList [data-active]');assert.match(await text('.ng-teams'),/FURIA/);
-  await act('#nadeCards [data-close-detail]');await p.selectOption('#proTeam','');
+  await act('#lineupsTab [data-all]:visible');await p.locator('.ng[data-view=all]').waitFor();await p.selectOption('#proTeam','');
   assert.equal(await p.locator('#nadeCards .ng-top>span').innerText(),everyone);
   // Throws with a clip come first in the list, so open one that still shows photos.
   await p.evaluate(()=>{const r=LineupCatalog.read().maps.mirage.lineups.find(i=>!i.clip&&i.aimImage&&i.landingImage);
@@ -291,13 +309,13 @@ async function run(browser,mode){
   assert(await p.locator('.ng-photo-frame').evaluate(f=>f.scrollWidth>f.clientWidth));
   await act('#closeNadeImage');
   await act('#nadeCards [data-favorite]');
-  await act('#savedFilter');
+  await leave();await act('#savedFilter');
   assert.equal(await p.locator('#nadeList [data-active]').count(),1);
   await p.evaluate(()=>{const r=LineupCatalog.read().maps.vertigo.lineups.find(i=>i.startFloor!==i.targetFloor);
     window.dispatchEvent(new CustomEvent('clone:nades:open',{detail:{map:r.map,id:r.id}}))});
   await act('.ng-instructions [data-step="2"]');
-  assert.equal(await p.locator('#radarSurface [data-kind=target]').count(),1);
-  assert.equal(await p.locator('#radarSurface [data-kind=start]').count(),0);
+  assert.equal(await p.locator('#radarSurface [data-spot=target]').count(),1);
+  assert.equal(await p.locator('#radarSurface [data-spot=start]').count(),0);
   await act('.ng-instructions [data-step="1"]');
   assert.match(await text('.ng-sketch'),/Pitch.*Yaw/);
   await shot('lineups');

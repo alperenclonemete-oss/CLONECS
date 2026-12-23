@@ -29,11 +29,11 @@ module.exports = {
     before: open('lineups', '#radarSurface .ng-pin'),
     async film(g) {
       g.mark(); await g.hold(.4); await g.click('#mapPicker', {sec: .9}); await g.cam('#mapMenu', {sec: 1}); await g.hold(.6); await g.click('#mapMenu [data-map=mirage]', {after: .6});
-      g.mark(); await g.cam(null, {sec: 1}); await g.click('#typeFilters [data-type=smoke]', {after: .5}); await g.scroll('#radarViewport', {top: g.phone ? 90 : 210}); await g.cam('#radarViewport', {sec: 1.2, fit: g.phone ? 1 : 1.25}); await g.hold(.9);
+      g.mark(); await g.cam(null, {sec: 1}); await g.click('#typeFilters [data-type=flash]', {after: .9}); await g.click('#typeFilters [data-type=smoke]', {after: .5}); await g.scroll('#radarViewport', {top: g.phone ? 90 : 210}); await g.cam('#radarViewport', {sec: 1.2, fit: g.phone ? 1 : 1.25}); await g.hold(.9);
       await g.click('#radarSurface .ng-pin:has(b)', {after: 1.2, sec: .9}); await g.click('#radarSurface [data-pick]', {after: .2, sec: .8});
-      g.mark(); await g.hide(); if (g.phone) await g.scroll('#nadeCards'); await g.cam('#nadeCards .ng-video', {sec: 1.3, fit: 1, max: 3.4}); await g.hold(6.4);
-      g.mark(); await g.cam(null, {sec: 1.1}); await g.hold(.6); await g.click('#nadeCards [data-close-detail]', {after: .3}); if (g.phone) { await g.scroll('#radarViewport', {top: 160}); await g.hold(.7); }
-      await g.cam(g.phone ? null : '#proTeam | #radarViewport | #nadeList', {sec: 1}); await g.click('#proTeam', {set: 'FURIA', after: 2.2});
+      g.mark(); await g.hide(); if (g.phone) await g.scroll('#nadeCards'); if (!g.phone) await g.cam('#nadeCards .ng-video', {sec: 1.3, fit: 1, max: 3.4}); await g.hold(6.4);
+      g.mark(); await g.cam(null, {sec: 1.1}); await g.hold(.6); await g.click(g.phone ? '#nadeCards [data-all]' : '.ng-all', {after: .3}); await g.scroll(0, {sec: .8}); await g.hold(.9); await g.click('#moreFilters', {after: .4});
+      await g.click('#proTeam', {set: 'FURIA', after: 2.2});
     }
   },
   tactics: {
@@ -41,8 +41,8 @@ module.exports = {
     async film(g) {
       const view = {sec: 1.2, fit: 1, max: g.phone ? 1 : 1.3};
       g.mark(); await g.hold(.4); if (g.phone) { await g.scroll('.tc-list', {sec: 1}); await g.hold(1.1); await g.slide('.tc-list', '.tc-list [data-tactic]:nth-of-type(4)'); await g.hold(.9); } else { await g.cam('.tc-list', {sec: 1.1, max: 1.7}); await g.hold(.7); }
-      await g.click('.tc-list [data-tactic]:nth-of-type(4)', {after: .3}); if (g.phone) { await g.hold(.9); await g.scroll('.tc-stage', {sec: .8}); await g.hold(.9); } else { await g.cam('.tc-play', view); await g.hold(.9); } await g.click('[data-speed]', {after: 2.6});
-      g.mark(); await g.cam('.tc-stage', view); await g.click('.tc-player[data-player="1"] circle', {after: .5, sec: .9}); await g.hide(); await g.hold(2.8); await g.click('.tc-player[data-player="1"] circle', {after: .1, sec: .5});
+      await g.click('.tc-list [data-tactic]:nth-of-type(4)', {after: .3}); if (g.phone) { await g.hold(.9); await g.scroll('.tc-stage', {sec: .8}); await g.hold(.9); } else { await g.cam('.tc-play', view); await g.hold(.9); } if (g.phone) { await g.scroll('[data-speed]', {top: 372, sec: .6}); await g.hold(.7); } await g.click('[data-speed]', {after: 2.6});
+      g.mark(); await g.cam('.tc-stage', view); if (g.phone) { await g.scroll('.tc-player[data-player="1"]', {top: 260, sec: .7}); await g.hold(.8); } await g.click('.tc-player[data-player="1"] circle', {after: .5, sec: .9}); await g.hide(); await g.hold(2.8); await g.click('.tc-player[data-player="1"] circle', {after: .1, sec: .5});
       g.mark(); await g.cam(null, {sec: 1}); await g.scroll('.tc-nades', {sec: 1}); await g.hold(1); await g.click('.tc-nades li:nth-child(' + (g.phone ? 3 : 6) + ') [data-nade]', {after: .9, sec: .9}); await g.hide(); if (g.phone) await g.scroll('.tc-stage', {sec: .8}); await g.cam('.tc-stage', view); await g.hold(4.6);
       g.mark(); await g.cam(null, {sec: 1}); await g.scroll('.tc-nades', {sec: 1}); await g.hold(1); await g.click('.tc-learn', {after: .8}); await g.hide(); if (g.phone) await g.scroll('#nadeCards'); await g.cam('#nadeCards .ng-video', {sec: 1.2, fit: 1, max: 3.4}); await g.hold(4.4);
     }
@@ -61,7 +61,7 @@ module.exports = {
     before: open('servers', '.server-row'),
     async film(g) {
       const near = '.server-row [data-edit]@0 | .server-row .sv-actions@2';
-      g.mark(); await g.hold(.3); await g.cam('.sv-modes | .server-row@1', {sec: 1.2}); await g.click('[data-mode=retake]', {after: .7, sec: .9}); await g.click('[data-mode=dm]', {after: .8});
+      g.mark(); await g.hold(.3); await g.cam('.sv-modes | .server-row@1', {sec: 1.2}); if (g.phone) { await g.slide('.sv-modes', '[data-mode=retake]'); await g.hold(.9); } await g.click('[data-mode=retake]', {after: .7, sec: .9}); if (g.phone) { await g.slide('.sv-modes', '[data-mode=dm]'); await g.hold(.9); } await g.click('[data-mode=dm]', {after: .8});
       g.mark(); await g.hide(); await g.scroll('.server-row', {sec: 1}); await g.cam('.server-row@0 | .server-row@' + (g.phone ? 2 : 5), {sec: 1.2}); await g.hold(3.2);
       g.mark(); await g.cam(g.phone ? null : near, {sec: 1, fit: .8}); await g.hold(g.phone ? 1 : .5); await g.click('.server-row [data-edit]', {after: .4}); await g.type('9'); await g.hold(.4); await g.click('.sv-ping button', {after: 1.6});
       g.mark(); await g.click('.server-row [data-save]', {after: .6}); await g.click('.server-row [data-copy]', {after: .7}); await g.point('.server-row a', {sec: .7}); await g.hold(1.6);

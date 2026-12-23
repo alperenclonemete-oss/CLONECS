@@ -273,7 +273,7 @@ body .vt-alt-guide a{color:#a4ccff}
 
 /* Public showcase: artwork and demo share the fold. */
 #landingPage #guestWelcome{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(40px,6vh,76px);padding-block:clamp(60px,9vh,136px) 44px}
-#landingPage #guestWelcome::before{content:none}
+
 #landingPage #guestWelcome .vt-sky{inset:0 calc(50% - 50vw);mask-image:none;display:block;background:radial-gradient(ellipse 56% 90% at 70% 3%,#263758,#15171b)}
 #landingPage #guestWelcome .cl-hero-copy{width:60%;margin:0}
 #landingPage #guestWelcome h1{font:800 clamp(52px,5.5vw,86px)/1.03 var(--vt-type);letter-spacing:-.055em}

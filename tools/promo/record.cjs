@@ -16,11 +16,11 @@ const out = flag('out', path.resolve(__dirname, '../../clips/tour')), stills = f
 const VIEWS = {desktop: {frame: [1440, 810], page: [1440, 810]}, phone: {frame: [780, 1000], page: [390, 500]}};
 
 const stage = ({frame: [W, H], page: [w, h]}) => `<!doctype html><meta charset="utf-8"><style>
-html,body{margin:0;height:100%;overflow:hidden;background:#14171d}
+html,body{margin:0;height:100%;overflow:hidden;background:#161617}
 #cam{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0}
 iframe{position:absolute;left:0;top:0;border:0;width:${w}px;height:${h}px;transform-origin:0 0;transform:scale(${W / w})}
 #cursor{position:absolute;left:0;top:0;width:38px;height:38px;transform-origin:3px 3px;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 5px #0009)}
-#ring{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px;border-radius:50%;background:#a5d2ff;opacity:0;pointer-events:none}
+#ring{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px;border-radius:50%;background:#f1efe9;opacity:0;pointer-events:none}
 #loop{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 </style><div id="cam"><iframe src="/"></iframe></div>
 <div id="ring"></div><svg id="cursor" viewBox="0 0 24 24"><path d="M2.5 1.8 20 9.6l-7.4 2.2-3.3 7.1Z" fill="#fff" stroke="#10151d" stroke-width="1.5" stroke-linejoin="round"/></svg><img id="loop">`;

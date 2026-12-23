@@ -4,7 +4,7 @@
   const E = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const list = v => Array.isArray(v) ? v : [];
   const id = v => Number.isSafeInteger(Number(v)) && Number(v) > 0 ? Number(v) : 0;
-  const stamp = v => v && Number.isFinite(new Date(v).getTime()) ? new Date(v).toLocaleString(document.documentElement.lang || 'tr', {dateStyle:'medium',timeStyle:'short',timeZone:$('[data-zone]')?.value||undefined}) : 'Saat açıklanmadı';
+  const stamp = v => v && Number.isFinite(new Date(v).getTime()) ? new Date(v).toLocaleString(document.documentElement.lang || 'tr', {dateStyle:'medium',timeStyle:'short'}) : 'Saat açıklanmadı';
   const num = (v, digits=0) => typeof v === 'number' && Number.isFinite(v) ? v.toFixed(digits) : '—';
   const badge = s => ({running:'Devam ediyor',not_started:'Planlandı',finished:'Tamamlandı',canceled:'İptal',postponed:'Ertelendi'})[s] || s || 'Belirsiz';
   const image = t => {try {const u=new URL(t.image_url);return u.protocol==='https:'?`<img src="${E(u.href)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}catch{return ''}};
@@ -47,7 +47,7 @@
     a.download='vantap-gg-'+matchId+'.ics';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   }
-  host.innerHTML=`<section class="esports-shell"><header class="esports-heading"><div><div class="eyebrow">COUNTER-STRIKE / MATCH CENTER</div><h1>E-spor <span class="accent">merkezi</span></h1><p>Maçları takip et. Takımları tanı. Turnuvanın yolunu gör.</p></div><button data-refresh class="secondary">Yenile</button></header><nav class="esports-nav" aria-label="E-spor bölümleri">${[['running','Devam eden'],['upcoming','Takvim'],['past','Sonuçlar'],['tournaments','Turnuvalar']].map(([k,n])=>`<button data-view="${k}" aria-pressed="${k===view}">${n}</button>`).join('')}</nav><div class="esports-tools"><label>Bu sayfada ara<input data-search type="search" placeholder="Takım veya turnuva"></label><label data-phase-label hidden>Turnuva dönemi<select data-phase><option value="running">Devam eden</option><option value="upcoming">Yaklaşan</option><option value="past">Tamamlanan</option></select></label><label>Saat dilimi<select data-zone><option value="" data-no-translate>${E(Intl.DateTimeFormat().resolvedOptions().timeZone||'Local')}</option><option value="UTC">UTC</option></select></label></div><div class="match-prefs"><label><input type="checkbox" data-hide> Skorları gizle</label><label><input type="checkbox" data-followed> Bu sayfadaki favori takımlarım</label><button data-clear-filters class="secondary">Filtreleri temizle</button></div><p data-status role="status" aria-live="polite"></p><div data-content></div><nav data-pages class="esports-pages" aria-label="E-spor sayfaları"><button data-prev class="secondary">Önceki</button><span data-page></span><button data-next class="secondary">Sonraki</button></nav><p class="esports-footnote">Veri kaynağı: <a href="https://www.pandascore.co/" target="_blank" rel="noopener">PandaScore</a>. Devam eden maç listesi anlık round yayını değildir. Kapsam ve güncellenme sıklığı sağlayıcı planına bağlıdır. HLTV ile bağlantılı bir ürün değildir.</p></section>`;
+  host.innerHTML=`<section class="esports-shell"><h1 class="page-name">E-spor</h1><div class="esports-bar"><nav class="esports-nav" aria-label="E-spor bölümleri">${[['running','Devam eden'],['upcoming','Takvim'],['past','Sonuçlar'],['tournaments','Turnuvalar']].map(([k,n])=>`<button data-view="${k}" aria-pressed="${k===view}">${n}</button>`).join('')}</nav><button data-refresh class="secondary" aria-label="Yenile" title="Yenile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button></div><div class="esports-tools"><input data-search type="search" placeholder="Takım veya turnuva ara" aria-label="Takım veya turnuva ara"><label data-phase-label hidden><select data-phase aria-label="Turnuva dönemi"><option value="running">Devam eden</option><option value="upcoming">Yaklaşan</option><option value="past">Tamamlanan</option></select></label><div class="match-prefs"><label><input type="checkbox" data-hide> Skorları gizle</label><label><input type="checkbox" data-followed> Favori takımlarım</label></div></div><p data-status role="status" aria-live="polite"></p><div data-content></div><nav data-pages class="esports-pages" aria-label="E-spor sayfaları"><button data-prev class="secondary">Önceki</button><span data-page></span><button data-next class="secondary">Sonraki</button></nav><p class="esports-footnote">Veri kaynağı: <a href="https://www.pandascore.co/" target="_blank" rel="noopener">PandaScore</a></p></section>`;
   const $ = s => host.querySelector(s);
   const title = m => m.name || list(m.opponents).map(x=>x.opponent?.name).filter(Boolean).join(' vs ') || 'Eşleşme bekleniyor';
   function matchCard(m) {
@@ -151,15 +151,6 @@
     if(detail)open(detail.kind,detail.id,detail.section);else renderList();
   };
   $('[data-search]').oninput=renderList;
-  $('[data-zone]').onchange=()=>{if(detail)open(detail.kind,detail.id,detail.section);else if(payload)renderList()};
-  $('[data-clear-filters]').onclick=()=>{
-    $('[data-search]').value='';
-    $('[data-followed]').checked=false;
-    const reload=detail||page!==1||(view==='tournaments'&&$('[data-phase]').value!=='running');
-    $('[data-phase]').value='running';
-    page=1;
-    if(reload)load();else if(payload)renderList();
-  };
   $('[data-phase]').onchange=()=>{page=1;load()};
   new MutationObserver(()=>{if(!host.hidden&&Date.now()-loaded>60000)load()}).observe(host,{attributes:true,attributeFilter:['hidden']});
   setInterval(()=>{if(!host.hidden&&!document.hidden&&!detail&&view==='running'&&Date.now()-loaded>60000)load()},60000);
