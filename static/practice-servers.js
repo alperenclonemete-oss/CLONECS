@@ -37,7 +37,7 @@
       }
       const same=map?P.best(rows,{mode,map,each:1}):[];
       const mine=data.cloneWarmup;
-      const dedicated=map&&valid(mine?.address)?'<div class="own-server"><b>Vantap GG / Warmup</b> '+('<code>'+esc(mine.address)+'</code><small>Güncelliği doğrulanamadı</small>'+link(mine.address))+'</div>':'';
+      const dedicated=map&&valid(mine?.address)?'<div class="own-server"><b>Vantap / Warmup</b> '+('<code>'+esc(mine.address)+'</code><small>Güncelliği doğrulanamadı</small>'+link(mine.address))+'</div>':'';
       const options=same.length?same:P.best(rows,{mode,place:city?.value,each:1});
       const visible=map&&options.length>1
         ? row(options[0])+'<details><summary>Sunucular <span data-no-translate>+ '+Math.min(2,options.length-1)+'</span></summary>'+options.slice(1,3).map(row).join('')+'</details>'

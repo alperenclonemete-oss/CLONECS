@@ -24,7 +24,7 @@
   function fileStem(value) {
     return value.trim().toLocaleLowerCase('tr').replaceAll('ı', 'i')
       .normalize('NFD').replace(/\p{Diacritic}/gu, '')
-      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'vantap-gg-lineup';
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'vantap-lineup';
   }
 
   function renderClock(session, deadline) {

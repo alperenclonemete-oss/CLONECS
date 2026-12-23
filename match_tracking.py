@@ -3,7 +3,7 @@ import json
 import os
 import re
 import time
-from account_store import connection, db_cursor, DATABASE_URL, protect_tables
+from account_store import connection, db_cursor, DATABASE_URL, prepare_database, protect_tables, run_all
 
 SHARE = re.compile(r"CSGO(?:-[A-Za-z0-9]{5}){5}\Z")
 AUTH = re.compile(r"[A-Za-z0-9]{4}-[A-Za-z0-9]{5}-[A-Za-z0-9]{4}\Z")
@@ -21,19 +21,22 @@ def sql(query):
     return query.replace("?", "%s") if DATABASE_URL else query
 
 
-def init_tracking():
-    with connection() as conn, db_cursor(conn) as cur:
-        cur.execute("""CREATE TABLE IF NOT EXISTS cs2_tracking (
+def tracking_tables(cur):
+    run_all(cur, ["""CREATE TABLE IF NOT EXISTS cs2_tracking (
             user_id TEXT PRIMARY KEY REFERENCES coach_users(user_id) ON DELETE CASCADE,
             steam_id TEXT NOT NULL, auth_cipher TEXT NOT NULL, cursor_code TEXT NOT NULL,
-            status TEXT NOT NULL, checked_at BIGINT NOT NULL DEFAULT 0, error TEXT NOT NULL DEFAULT '')""")
-        cur.execute("""CREATE TABLE IF NOT EXISTS cs2_matches (
+            status TEXT NOT NULL, checked_at BIGINT NOT NULL DEFAULT 0, error TEXT NOT NULL DEFAULT '')""",
+        """CREATE TABLE IF NOT EXISTS cs2_matches (
             user_id TEXT NOT NULL REFERENCES coach_users(user_id) ON DELETE CASCADE,
             share_code TEXT NOT NULL, steam_id TEXT NOT NULL, status TEXT NOT NULL,
             result_json TEXT, error TEXT NOT NULL DEFAULT '', created_at BIGINT NOT NULL,
             attempts INTEGER NOT NULL DEFAULT 0, retry_at BIGINT NOT NULL DEFAULT 0,
-            PRIMARY KEY(user_id, share_code))""")
-        protect_tables(cur, "cs2_tracking", "cs2_matches")
+            PRIMARY KEY(user_id, share_code))"""])
+    protect_tables(cur, "cs2_tracking", "cs2_matches")
+
+
+def init_tracking():
+    prepare_database(tracking_tables)
 
 
 def connect_tracking(user_id, steam_id, auth, code):

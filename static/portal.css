@@ -373,8 +373,8 @@ body .tab-panel .workspace-heading p{margin-top:10px}
 .cs-stat-list>div{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere;padding:12px;border-bottom:var(--hairline);font-size:14px}
 #steamTab .cs-track{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:15px var(--panel-pad);font:700 15px/1.45 var(--vt-type)}
 .cs-track>div{flex:1 1 290px}
-#steamTab :is(.cs-track button,#moreDemos,.arena-selection button,#steamNotConnected button){background:#3e3e40;border:1px solid #f1efe952;color:#eeedea;border-radius:var(--vt-control);padding:11px 16px;min-height:44px;font:700 14px/1.35 var(--vt-type);white-space:normal}
-#steamTab :is(.cs-track button,#moreDemos,.arena-selection button,#steamNotConnected button):hover{background:#4f4f51}
+#steamTab :is(.cs-track button,#moreDemos,.arena-selection button){background:#3e3e40;border:1px solid #f1efe952;color:#eeedea;border-radius:var(--vt-control);padding:11px 16px;min-height:44px;font:700 14px/1.35 var(--vt-type);white-space:normal}
+#steamTab :is(.cs-track button,#moreDemos,.arena-selection button):hover{background:#4f4f51}
 #steamTab .arena-selection button{display:block;margin:0 auto 14px;width:calc(100% - 32px)}
 #steamTab .arena-headline label{display:flex;align-items:center;gap:10px;margin-inline-start:auto;max-width:100%}
 #steamTab .arena-main h2{display:flex;align-items:center;flex-wrap:wrap}
@@ -411,7 +411,6 @@ body .tab-panel .workspace-heading p{margin-top:10px}
 #steamTab .mistake-review h4{font:750 17px/1.4 var(--vt-type);margin:0 0 12px}
 #steamTab .demo-notes{border-inline-start:3px solid #f1efe9;padding:12px 16px 12px 34px;line-height:1.6;color:#dbdad7;background:#f1efe910;font-size:14px}
 #steamTab .demo-notes li+li{margin-top:8px}
-#steamTab #steamNotConnected{padding:clamp(32px,7vw,92px) 20px;display:grid;gap:16px;text-align:center;justify-items:center;background:linear-gradient(110deg,#353536e6,#1b1b1cdb),url('/static/map-scenes/de_nuke.webp') center/cover}
 @container (max-width:800px){
  #steamTab .cs-identity{grid-template-columns:60px minmax(0,1fr);gap:16px}
  #steamTab .cs-identity dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:var(--hairline);padding-top:14px;gap:8px}

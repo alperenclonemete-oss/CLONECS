@@ -58,6 +58,7 @@ body :is(#faceitTab,#steamTab)>.workspace-heading{justify-content:flex-end;margi
 body :is(#faceitTab,#steamTab)>.workspace-heading>*{pointer-events:auto}
 body .tab-panel .workspace-empty{max-width:560px;padding:0;text-align:start;background:none;border:0}
 body .tab-panel .workspace-empty :is(p,h2){margin:0 0 12px}
+#steamTab #steamNotConnected p{margin:0 0 16px}
 body .tab-panel .workspace-empty button{background:#f1efe9;color:#161617;font-weight:700}
 .skeleton{background:#ffffff0d!important}
 .skeleton:after{opacity:.25}
@@ -169,21 +170,6 @@ body #results .faceit-match .faceit-result[data-outcome=loss],#faceitTab #result
 #results #coach .recommendation,#results #coach .recommendation:has(#coachStart){background:#ffffff0a;border:0}
 
 /* Esports */
-body .esports-shell{max-width:none}
-.esports-bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.esports-bar>button{flex:none;width:44px;min-height:44px;padding:0}
-.esports-bar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body .esports-shell .esports-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:14px 0;padding:0;border:0;background:none}
-body .esports-tools :is(input[type=search],select){min-height:44px;margin:0;padding:9px 14px;border:0;border-radius:10px;background:#ffffff0d;color:#f1efe9}
-body .esports-tools input[type=search]{flex:0 1 320px;width:320px;max-width:100%}
-body .esports-tools [data-phase-label]:not([hidden]){margin:0}
-body .esports-shell .match-prefs{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0;padding:0;border:0;background:none}
-body .esports-shell .match-prefs label,body .esports-shell .match-prefs label:has(:checked){display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:#c9c7c1;font-size:14px}
-body .esports-shell .esports-empty{padding:40px 0;border:0;text-align:start;background:none}
-body .esports-nav{display:flex;flex-wrap:wrap;gap:2px;width:fit-content;max-width:100%;padding:3px;border:0;border-radius:12px;background:#ffffff0d}
-body .esports-nav button,body .esports-nav button[aria-pressed=true]{min-height:38px;padding:7px 14px;border:0;border-radius:9px!important;background:none;box-shadow:none;color:#c9c7c1}
-body .esports-nav button[aria-pressed=true]{background:#f1efe9;color:#161617}
-body .tab-panel .esports-card{padding:16px;border:0;border-radius:12px!important;background:#ffffff0a}
 body .tab-panel .eyebrow{display:none}
 body .tab-panel .accent{color:inherit}
 
@@ -225,9 +211,6 @@ body:has(#appTabs:not([hidden])) .app-footer{display:none}
  .tc .tc-list button{padding-block:9px}
 }
 @media(max-width:999px){
- body .esports-nav{flex-wrap:nowrap;flex:1 1 0;min-width:0}
- body .esports-nav button,body .esports-nav button[aria-pressed=true]{flex:1 1 auto;min-width:0;padding-inline:3px;font-size:13px;line-height:1.2}
- body .esports-tools input[type=search]{flex:1 1 100%;width:100%}
 }
 @container(max-width:819px){
  .tc .tc-list button,.tc .tc-list button:first-child{border-top:0}
@@ -310,14 +293,7 @@ body:has(#appTabs:not([hidden])) .tab-panel :is(button,a,summary,input,select):i
 body .tab-panel button:is([aria-pressed=true],[aria-current=page],.button-cta):not(.ng-pin,[data-map],[data-tactic],[data-topic]):is(:hover,:focus,:active){color:#161617}
 body .tc [data-speed]:hover{background:#ffffff1f;color:#f1efe9}
 body .tab-panel :is(button,a,summary,input,select,textarea):focus-visible{outline:2px solid #f1efe9;outline-offset:2px}
-body .esports-tools label{display:inline-flex;align-items:center;gap:10px;width:auto;margin:0;white-space:nowrap}
-body .esports-tools input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;margin:0;padding:0}
 body #groupNav button:is(:hover,:focus,:active){background:none;box-shadow:none;color:#f1efe9}
-body .esports-nav button:not([aria-pressed=true]):is(:hover,:focus,:active){background:#ffffff14;color:#f1efe9}
-body .esports-nav button[aria-pressed=true]:is(:hover,:focus,:active){background:#f1efe9;color:#161617}
-#esportsTab .esports-tools label{flex:0 0 auto!important;display:inline-flex!important}
-#esportsTab .esports-tools label input[type=checkbox]{flex:0 0 20px!important;width:20px!important;min-width:0!important}
-#esportsTab .esports-tools label[hidden]{display:none!important}
 
 /* Steam: rows with a line between them, map pictures in their own colours. */
 #steamTab :is(.cs-track,.cs-library,.arena-main,.cs-weighted,.cs-pending){padding-inline:0;border:0;border-radius:0!important;background:none;box-shadow:none}
@@ -368,3 +344,11 @@ body .tab-panel :is(.chart-card,.chart-wrap) svg circle{fill:#f1efe9;stroke:#161
 #configsTab[data-view]:not([data-view=teams]) .pc-title{margin-bottom:8px}
 #configsTab .config-metric:last-child{border-bottom:0!important}
 #configsTab button[data-copy-crosshair]:hover{background-color:#fff;color:#161617}
+
+/* Narrow phones: the start page stays readable at arm's length. */
+@media(max-width:480px){
+ html:is([lang=tr],[lang=en],[lang=zh],[lang=hi],[lang=ar]) body .site-header .cl-public-nav a{font-size:13px;padding:5px 3px}
+ html:is([lang=tr],[lang=en],[lang=zh],[lang=hi],[lang=ar]) body .site-header #authActions button{font-size:13px;padding:7px}
+ body #landingPage .cl-hero-actions .cl-cta{font-size:14px}
+ body #landingPage .vt-stage small{font-size:13px}
+}

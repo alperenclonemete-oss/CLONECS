@@ -700,8 +700,8 @@ async function setAccountState(data,openSavedProfile=false){
   steamForm.elements.username.required=Boolean(data.steam_only_login);
   steamForm.elements.username.disabled=!data.steam_only_login;
   steamForm.elements.password.autocomplete=data.steam_only_login?'new-password':'current-password';
-  $('steamPasswordLabel').textContent=data.steam_only_login?'Yeni Vantap GG parolan':'Vantap GG parolan';
-  $('steamDisconnectCopy').textContent=data.steam_only_login?'Önce Vantap GG giriş bilgilerini belirle. Böylece Steam bağlantısını kaldırdıktan sonra hesabına erişebilirsin.':'Parolanı doğrula. Steam maç takibi de durdurulacak.';
+  $('steamPasswordLabel').textContent=data.steam_only_login?'Yeni Vantap parolan':'Vantap parolan';
+  $('steamDisconnectCopy').textContent=data.steam_only_login?'Önce Vantap giriş bilgilerini belirle. Böylece Steam bağlantısını kaldırdıktan sonra hesabına erişebilirsin.':'Parolanı doğrula. Steam maç takibi de durdurulacak.';
   $('passwordRow').hidden=Boolean(data.steam_only_login);
   $('passwordForm').elements.username.value=data.username||'';
   const persistenceNote=$('accountPersistenceNote');
@@ -732,7 +732,7 @@ async function restoreAccount(){
       if(steamResult==='linked'){await selectMainTab('settings');accountMessage('Steam hesabı bağlandı.','success');}
       history.replaceState({},'',location.pathname+location.hash);
     }else if(steamResult==='error'){
-      const messages={state:'Steam giriş doğrulaması başarısız oldu. Lütfen tekrar dene.',expired:'Steam giriş isteğinin süresi doldu. Tekrar dene.',cancelled:'Steam girişi iptal edildi.',setup:'Steam girişi için sunucu adresi yapılandırılmamış.',return:'Steam dönüş adresi doğrulanamadı.',identity:'Steam hesabı doğrulanamadı.',verify:'Steam doğrulama sunucusuna erişilemedi.',already_linked:'Bu Steam hesabı başka bir Vantap GG hesabına bağlı.'};
+      const messages={state:'Steam giriş doğrulaması başarısız oldu. Lütfen tekrar dene.',expired:'Steam giriş isteğinin süresi doldu. Tekrar dene.',cancelled:'Steam girişi iptal edildi.',setup:'Steam girişi için sunucu adresi yapılandırılmamış.',return:'Steam dönüş adresi doğrulanamadı.',identity:'Steam hesabı doğrulanamadı.',verify:'Steam doğrulama sunucusuna erişilemedi.',already_linked:'Bu Steam hesabı başka bir Vantap hesabına bağlı.'};
       if(data.authenticated)await selectMainTab('settings');else openAuthModal('login');accountMessage(messages[reason]||'Steam ile giriş tamamlanamadı. Tekrar dene.','error');history.replaceState({},'',location.pathname+location.hash);
     }
   }catch(e){accountMessage('Hesap bilgisi alınamadı: '+e.message,'error');}

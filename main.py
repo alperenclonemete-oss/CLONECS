@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 load_dotenv()
 
-from account_store import authenticate_user, change_password, consume_steam_login_state, create_session, create_steam_login_state, create_user, delete_session, delete_user_sessions, get_user_for_session, init_database, link_steam_account, persistent_storage_configured, save_faceit_nickname, unlink_steam_account, upsert_steam_user, list_favorites, set_favorite
+from account_store import account_tables, authenticate_user, change_password, consume_steam_login_state, create_session, create_steam_login_state, create_user, delete_session, delete_user_sessions, get_user_for_session, link_steam_account, persistent_storage_configured, prepare_database, save_faceit_nickname, unlink_steam_account, upsert_steam_user, list_favorites, set_favorite
 from training_analysis import COMPARED, compact, compare, map_records
 from security import TOO_MANY, SecurityMiddleware, limiter, secure_cookies
 
@@ -32,10 +32,10 @@ STEAM_OPENID_URL = "https://steamcommunity.com/openid/login"
 STEAM_APP_ID = 730
 
 # API documentation is not published: it lists every endpoint for attackers.
-app = FastAPI(title="Vantap GG", version="2.5.0", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Vantap", version="2.5.0", docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(SecurityMiddleware)
 from match_routes import router as match_router
-from match_tracking import init_tracking
+from match_tracking import tracking_tables
 app.include_router(match_router)
 from server_routes import router as server_router
 app.include_router(server_router)
@@ -43,7 +43,7 @@ import ranking_routes
 app.include_router(ranking_routes.router)
 from esports_routes import router as esports_router
 app.include_router(esports_router)
-from lineup_admin import router as lineup_admin_router, init_lineups
+from lineup_admin import router as lineup_admin_router, lineup_tables
 app.include_router(lineup_admin_router)
 from lineup_clips import router as lineup_clips_router
 app.include_router(lineup_clips_router)
@@ -52,9 +52,7 @@ app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="stat
 
 @app.on_event("startup")
 async def initialize_account_store() -> None:
-    await asyncio.to_thread(init_database)
-    await asyncio.to_thread(init_lineups)
-    await asyncio.to_thread(init_tracking)
+    await asyncio.to_thread(prepare_database, account_tables, lineup_tables, tracking_tables)
     app.state.ranking_task = ranking_routes.start()
 
 
@@ -66,9 +64,19 @@ async def stop_rankings():
         await asyncio.gather(task, return_exceptions=True)
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 async def home():
     return FileResponse(BASE_DIR / "static" / "index.html")
+
+
+@app.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
+async def robots():
+    return FileResponse(BASE_DIR / "static" / "robots.txt", media_type="text/plain")
+
+
+@app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
+async def sitemap():
+    return FileResponse(BASE_DIR / "static" / "sitemap.xml", media_type="application/xml")
 
 
 @app.get("/sw.js", include_in_schema=False)
@@ -294,7 +302,7 @@ async def steam_auth_start(request: Request, intent: str = Query(default="login"
     if intent == "link":
         user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
         if not user:
-            raise HTTPException(status_code=401, detail="Steam’i bağlamak için önce Vantap GG hesabına giriş yap.")
+            raise HTTPException(status_code=401, detail="Steam’i bağlamak için önce Vantap hesabına giriş yap.")
         user_id = user["user_id"]
     base = _public_base_url(request)
     state = secrets.token_urlsafe(32)
@@ -375,7 +383,7 @@ async def steam_profile(request: Request):
         raise HTTPException(status_code=401, detail="Önce giriş yap.")
     steam_id = user.get("steam_id")
     if not steam_id:
-        raise HTTPException(status_code=404, detail="Bu Vantap GG hesabına Steam bağlı değil.")
+        raise HTTPException(status_code=404, detail="Bu Vantap hesabına Steam bağlı değil.")
     if not STEAM_API_KEY:
         raise HTTPException(status_code=503, detail="Steam API anahtarı sunucuda henüz ayarlanmamış.")
     calls = await asyncio.gather(
@@ -609,11 +617,11 @@ async def disconnect_steam(payload: dict[str, Any], request: Request):
         raise HTTPException(409, "Steam hesabı bağlı değil.")
     password, username = payload.get("password"), payload.get("username")
     if not isinstance(password, str) or not 8 <= len(password) <= 128:
-        raise HTTPException(400, "Vantap GG parolan 8–128 karakter olmalı.")
+        raise HTTPException(400, "Vantap parolan 8–128 karakter olmalı.")
     if account_payload(user)["steam_only_login"]:
         username = username.strip() if isinstance(username, str) else ""
         if not valid_local_username(username):
-            raise HTTPException(400, "Vantap GG için geçerli bir kullanıcı adı belirle.")
+            raise HTTPException(400, "Vantap için geçerli bir kullanıcı adı belirle.")
         if weak_password(password, username):
             raise HTTPException(400, WEAK_PASSWORD)
     else:
@@ -630,7 +638,7 @@ async def disconnect_steam(payload: dict[str, Any], request: Request):
         raise
     updated = await asyncio.to_thread(get_user_for_session, token)
     if not updated:
-        raise HTTPException(401, "Oturum sona erdi. Vantap GG hesabınla tekrar giriş yap.")
+        raise HTTPException(401, "Oturum sona erdi. Vantap hesabınla tekrar giriş yap.")
     return account_payload(updated)
 
 @app.get("/api/account/favorites")

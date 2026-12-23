@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Literal
-from account_store import connection, db_cursor, DATABASE_URL, get_user_for_session, persistent_storage_configured, protect_tables
+from account_store import connection, db_cursor, DATABASE_URL, get_user_for_session, persistent_storage_configured, prepare_database, protect_tables, run_all
 from security import trusted_origin
 
 router = APIRouter()
@@ -26,12 +26,15 @@ def query(sql, params=(), one=False):
             return dict(cur.fetchone()) if one else [dict(r) for r in cur.fetchall()]
 
 
-def init_lineups():
+def lineup_tables(cur):
     binary = "BYTEA" if DATABASE_URL else "BLOB"
-    with connection() as db, db_cursor(db) as cur:
-        cur.execute("CREATE TABLE IF NOT EXISTS lineup_edits (id TEXT PRIMARY KEY, draft TEXT NOT NULL, published TEXT)")
-        cur.execute(f"CREATE TABLE IF NOT EXISTS lineup_videos (id TEXT PRIMARY KEY, mime TEXT NOT NULL, body {binary} NOT NULL)")
-        protect_tables(cur, "lineup_edits", "lineup_videos")
+    run_all(cur, ["CREATE TABLE IF NOT EXISTS lineup_edits (id TEXT PRIMARY KEY, draft TEXT NOT NULL, published TEXT)",
+                  f"CREATE TABLE IF NOT EXISTS lineup_videos (id TEXT PRIMARY KEY, mime TEXT NOT NULL, body {binary} NOT NULL)"])
+    protect_tables(cur, "lineup_edits", "lineup_videos")
+
+
+def init_lineups():
+    prepare_database(lineup_tables)
 
 
 async def require_admin(request, mutation=False):

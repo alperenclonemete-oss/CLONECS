@@ -22,7 +22,7 @@ async function open(browser, mode) {
   const page = await browser.newPage({
     viewport: mobile ? {width:390,height:844} : {width:1400,height:880},
     reducedMotion: mode === 'reduce' ? 'reduce' : 'no-preference',
-    isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block'
+    isMobile: mobile, hasTouch: mobile, locale:'tr-TR', serviceWorkers: 'block'
   });
   page.setDefaultTimeout(5000);
   page.on('pageerror', error => {errors.push(error.message); console.error(error.message)});

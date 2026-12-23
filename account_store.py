@@ -70,61 +70,77 @@ def db_cursor(conn: Any) -> Iterator[Any]:
     finally:
         cur.close()
 
+# ---- Schema. The database can be an ocean away from the web server, and the free plan restarts
+# often: everything goes over one connection in as few trips as possible.
+def run_all(cur: Any, statements: list[str]) -> None:
+    if DATABASE_URL:
+        cur.execute(";\n".join(statements))  # PostgreSQL runs them in one trip and one transaction.
+    else:
+        for statement in statements:
+            cur.execute(statement)
+
+
 def protect_tables(cur: Any, *tables: str) -> None:
     """Close Supabase's public data API for our tables. The table owner is unaffected."""
     if not DATABASE_URL:
         return
-    for table in tables:  # Fixed names from our own modules, never request data.
-        cur.execute("SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass(%s)", (table,))
-        row = cur.fetchone()
-        if row and not row["relrowsecurity"]:  # Avoid an exclusive lock on every start.
-            cur.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
+    cur.execute("SELECT name FROM unnest(%s::text[]) AS name JOIN pg_class ON oid = to_regclass(name) WHERE NOT relrowsecurity", (list(tables),))
+    for row in cur.fetchall():  # Fixed names from our own modules. Only new ones: this needs an exclusive lock.
+        cur.execute(f"ALTER TABLE {row['name']} ENABLE ROW LEVEL SECURITY")
+
+
+def prepare_database(*steps: Any) -> None:
+    """Run the schema steps of one or more modules in one transaction."""
+    with connection() as conn, db_cursor(conn) as cur:
+        if not DATABASE_URL:
+            cur.execute("BEGIN IMMEDIATE")  # SQLite needs it for atomic DDL; psycopg begins by itself.
+        for step in steps:
+            step(cur)
+
+
+def account_tables(cur: Any) -> None:
+    run_all(cur, ["""CREATE TABLE IF NOT EXISTS coach_users (
+            user_id TEXT PRIMARY KEY,
+            username TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            faceit_nickname TEXT,
+            created_at BIGINT NOT NULL
+        )""", """CREATE TABLE IF NOT EXISTS coach_sessions (
+            token_hash TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL REFERENCES coach_users(user_id) ON DELETE CASCADE,
+            expires_at BIGINT NOT NULL
+        )"""])
+    columns = ("steam_id", "steam_persona_name", "steam_avatar_url")
+    if DATABASE_URL:
+        added = [f"ALTER TABLE coach_users ADD COLUMN IF NOT EXISTS {column} TEXT" for column in columns]
+    else:
+        present = {row["name"] for row in cur.execute("PRAGMA table_info(coach_users)").fetchall()}
+        added = [f"ALTER TABLE coach_users ADD COLUMN {column} TEXT" for column in columns if column not in present]
+    run_all(cur, added + [
+        "CREATE UNIQUE INDEX IF NOT EXISTS coach_users_steam_id_unique ON coach_users(steam_id)",
+        "CREATE INDEX IF NOT EXISTS coach_sessions_expiry ON coach_sessions(expires_at)",
+        "CREATE INDEX IF NOT EXISTS coach_sessions_user ON coach_sessions(user_id)",
+        """CREATE TABLE IF NOT EXISTS steam_login_states (
+            state_hash TEXT PRIMARY KEY,
+            user_id TEXT REFERENCES coach_users(user_id) ON DELETE CASCADE,
+            expires_at BIGINT NOT NULL
+        )""",
+        "CREATE INDEX IF NOT EXISTS steam_login_states_expiry ON steam_login_states(expires_at)",
+        "CREATE INDEX IF NOT EXISTS steam_login_states_user ON steam_login_states(user_id)",
+        """CREATE TABLE IF NOT EXISTS coach_favorites (
+            user_id TEXT NOT NULL REFERENCES coach_users(user_id) ON DELETE CASCADE,
+            player_name TEXT NOT NULL,
+            team_name TEXT NOT NULL,
+            created_at BIGINT NOT NULL,
+            PRIMARY KEY(user_id, player_name, team_name)
+        )""",
+    ])
+    protect_tables(cur, "coach_users", "coach_sessions", "steam_login_states", "coach_favorites")
 
 
 def init_database() -> None:
-    """Create the account schema and its indexes as one transaction."""
-    with connection() as conn:
-        with db_cursor(conn) as cur:
-            # SQLite needs an explicit write transaction for atomic DDL; PostgreSQL
-            # accepts BEGIN and rolls the complete schema change back on failure.
-            cur.execute("BEGIN" if DATABASE_URL else "BEGIN IMMEDIATE")
-            cur.execute("""CREATE TABLE IF NOT EXISTS coach_users (
-                user_id TEXT PRIMARY KEY,
-                username TEXT NOT NULL UNIQUE,
-                password_hash TEXT NOT NULL,
-                faceit_nickname TEXT,
-                created_at BIGINT NOT NULL
-            )""")
-            cur.execute("""CREATE TABLE IF NOT EXISTS coach_sessions (
-                token_hash TEXT PRIMARY KEY,
-                user_id TEXT NOT NULL REFERENCES coach_users(user_id) ON DELETE CASCADE,
-                expires_at BIGINT NOT NULL
-            )""")
-            if DATABASE_URL:
-                cur.execute("ALTER TABLE coach_users ADD COLUMN IF NOT EXISTS steam_id TEXT")
-                cur.execute("ALTER TABLE coach_users ADD COLUMN IF NOT EXISTS steam_persona_name TEXT")
-                cur.execute("ALTER TABLE coach_users ADD COLUMN IF NOT EXISTS steam_avatar_url TEXT")
-            else:
-                columns = {row["name"] for row in cur.execute("PRAGMA table_info(coach_users)").fetchall()}
-                for column in ("steam_id", "steam_persona_name", "steam_avatar_url"):
-                    if column not in columns:
-                        cur.execute(f"ALTER TABLE coach_users ADD COLUMN {column} TEXT")
-            cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS coach_users_steam_id_unique ON coach_users(steam_id)")
-            cur.execute("CREATE INDEX IF NOT EXISTS coach_sessions_expiry ON coach_sessions(expires_at)")
-            cur.execute("""CREATE TABLE IF NOT EXISTS steam_login_states (
-                state_hash TEXT PRIMARY KEY,
-                user_id TEXT REFERENCES coach_users(user_id) ON DELETE CASCADE,
-                expires_at BIGINT NOT NULL
-            )""")
-            cur.execute("CREATE INDEX IF NOT EXISTS steam_login_states_expiry ON steam_login_states(expires_at)")
-            cur.execute('''CREATE TABLE IF NOT EXISTS coach_favorites (
-                user_id TEXT NOT NULL REFERENCES coach_users(user_id) ON DELETE CASCADE,
-                player_name TEXT NOT NULL,
-                team_name TEXT NOT NULL,
-                created_at BIGINT NOT NULL,
-                PRIMARY KEY(user_id, player_name, team_name)
-            )''')
-            protect_tables(cur, "coach_users", "coach_sessions", "steam_login_states", "coach_favorites")
+    prepare_database(account_tables)
+
 
 # Each scrypt call needs 16 MB. Bound parallel work on small instances.
 _hash_slots = threading.BoundedSemaphore(4)
@@ -226,13 +242,13 @@ def link_steam_account(user_id: str, steam_id: str, persona_name: str | None, av
             cur.execute("SELECT user_id FROM coach_users WHERE steam_id = %s" if DATABASE_URL else "SELECT user_id FROM coach_users WHERE steam_id = ?", (steam_id,))
             owner = cur.fetchone()
             if owner and owner["user_id"] != user_id:
-                raise ValueError("Bu Steam hesabı başka bir Vantap GG hesabına bağlı.")
+                raise ValueError("Bu Steam hesabı başka bir Vantap hesabına bağlı.")
             cur.execute("SELECT user_id, username, faceit_nickname, steam_id FROM coach_users WHERE user_id = %s" if DATABASE_URL else "SELECT user_id, username, faceit_nickname, steam_id FROM coach_users WHERE user_id = ?", (user_id,))
             user = cur.fetchone()
             if not user:
-                raise ValueError("Vantap GG hesabı bulunamadı.")
+                raise ValueError("Vantap hesabı bulunamadı.")
             if user["steam_id"] and user["steam_id"] != steam_id:
-                raise ValueError("Bu Vantap GG hesabına zaten farklı bir Steam hesabı bağlı.")
+                raise ValueError("Bu Vantap hesabına zaten farklı bir Steam hesabı bağlı.")
             cur.execute("UPDATE coach_users SET steam_id=%s, steam_persona_name=%s, steam_avatar_url=%s WHERE user_id=%s" if DATABASE_URL else "UPDATE coach_users SET steam_id=?, steam_persona_name=?, steam_avatar_url=? WHERE user_id=?", (steam_id, persona_name, avatar_url, user_id))
     return {**dict(user), "steam_id": steam_id, "steam_persona_name": persona_name, "steam_avatar_url": avatar_url}
 
@@ -312,7 +328,7 @@ def unlink_steam_account(user_id: str, password: str, new_username: str | None) 
         steam_only = row["username"] == f'steam_{row["steam_id"]}'
         if steam_only:
             if not new_username:
-                raise ValueError("Vantap GG için bir kullanıcı adı ve parola belirle.")
+                raise ValueError("Vantap için bir kullanıcı adı ve parola belirle.")
             encoded = hash_password(password)
             cur.execute(
                 f"UPDATE coach_users SET username={marker}, password_hash={marker}, "
@@ -321,7 +337,7 @@ def unlink_steam_account(user_id: str, password: str, new_username: str | None) 
             )
         else:
             if not verify_password(password, row["password_hash"]):
-                raise ValueError("Vantap GG parolan yanlış.")
+                raise ValueError("Vantap parolan yanlış.")
             cur.execute(
                 f"UPDATE coach_users SET steam_id=NULL, steam_persona_name=NULL, steam_avatar_url=NULL WHERE user_id={marker}",
                 (user_id,),

@@ -13,7 +13,7 @@
     'script','style','code','pre','textarea','[contenteditable]','[data-no-translate]',
     '#profileWidgetName','#profileMenuAccount','#profileWidgetInitials','.config-player-name',
     '.settings-player-card h2','.settings-player-initials','.profile .name','.server-card h3',
-    '.steam-profile-copy h2','.esports-opponent b','#configSelectedTeam','.config-team-name'
+    '.steam-profile-copy h2','#configSelectedTeam','.config-team-name'
   ].join(',');
   const word = k => rows.get(k)?.[col] || k;
   const labels = {
@@ -25,6 +25,8 @@
     if (s.startsWith('Bağlı · ')) return word('Bağlı')+s.slice(5);
     if (s.includes(' · ')) return s.split(' · ').map(phrase).join(' · ');
     let m;
+    if ((m=s.match(/^(\d+)\. (harita|tur)$/))) return word('{0}. '+m[2]).replace('{0}',m[1]);
+    if ((m=s.match(/^Son (\d+) turu$/))) return word('Son {0} turu').replace('{0}',m[1]);
     if ((m=s.match(/^(.+) demosundan$/))) return word('{0} demosundan').replace('{0}',()=>m[1]);
     if ((m=s.match(/^(\d{4}-\d\d-\d\d) sıralaması$/))) return word('sıralaması')+' '+m[1];
     if ((m=s.match(/^(\d+) takım \/ (\d+) oyuncu$/))) return m[1]+' '+word('takım')+' / '+m[2]+' '+word('oyuncu');
@@ -128,7 +130,7 @@
     col=locales.indexOf(lang)-1;
     document.documentElement.lang=lang;
     document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-    document.title=title.replace('CS2 analiz, lineup ve antrenman',word('CS2 analiz, lineup ve antrenman'));
+    document.title=title.replace('CS2 lineup, taktik ve maç analizi',word('CS2 lineup, taktik ve maç analizi'));
     select.value=lang;
     picker.dataset.code=lang.toUpperCase();
     select.setAttribute('aria-label',lang==='tr'?'Dil':word('Language / Dil / Язык'));
@@ -143,5 +145,12 @@
   window.addEventListener('storage',e=>{if(e.key===key) apply(e.newValue);});
   let saved;
   try {saved=localStorage.getItem(key);} catch {}
+  if (!saved) {
+    // First visit: Turkish in Türkiye, whatever language the computer speaks, since many players keep Windows in English.
+    // Elsewhere the browser decides; Turkish anywhere in its list wins.
+    const home=Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Istanbul';
+    const wanted=(navigator.languages||[navigator.language]).map(code=>String(code).slice(0,2).toLowerCase());
+    saved=home||wanted.includes('tr')?'tr':wanted.find(code=>locales.includes(code))||'en';
+  }
   apply(saved);
 })();

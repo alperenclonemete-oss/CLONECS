@@ -221,7 +221,7 @@ class SecurityTests(unittest.TestCase):
 
     def test_new_postgres_tables_are_locked_once(self):
         cur = MagicMock()
-        cur.fetchone.side_effect = [{"relrowsecurity": False}, {"relrowsecurity": True}]
+        cur.fetchall.return_value = [{"name": "first_table"}]
         with patch.object(store, "DATABASE_URL", "postgresql://example"):
             store.protect_tables(cur, "first_table", "second_table")
         statements = [call.args[0] for call in cur.execute.call_args_list]

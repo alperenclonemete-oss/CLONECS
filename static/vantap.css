@@ -128,7 +128,6 @@ body .server-picks article code{color:#ccd5e4}
 body .server-picks article>div:first-child{flex:1 1 186px}
 body .server-picks article>div:last-child{align-items:center}
 body .server-picks .button-cta{font-weight:800}
-body .tab-panel .esports-tools,body .tab-panel .match-prefs{padding:18px;background:#24272c;border-radius:var(--vt-inner);corner-shape:squircle}
 @media(max-width:1120px){
  body:has(#landingPage:not([hidden])) .site-header{flex-wrap:wrap;min-height:0;gap:12px;padding-block:10px}
  body .site-header .cl-public-nav{order:10;width:100%;flex:1 0 100%;padding:2px;width:100%;background:none;border:none;justify-content:center;gap:10px}

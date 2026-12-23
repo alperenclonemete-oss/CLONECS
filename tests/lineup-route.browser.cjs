@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'../static'),origin='http://localhost:8791';
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH});
  try{
-  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'tr-TR',serviceWorkers:'block'});
   const p=await context.newPage();let release;const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',async r=>{
@@ -22,6 +22,7 @@ const root=path.resolve(__dirname,'../static'),origin='http://localhost:8791';
   await p.locator('#lineupsTab .ng[data-view=group]').waitFor();
   release();await p.waitForTimeout(400);
   assert.equal(await view(),'group','the list finished loading and closed the open landing');
+  await p.waitForFunction(()=>{const y=document.querySelector('#lineupsTab [data-pick]')?.getBoundingClientRect().top,same=y===window.lastPickTop;window.lastPickTop=y;return y!==undefined&&same},null,{polling:120});
   await p.locator('[data-pick]').first().tap({force:true});
   await p.locator('#lineupsTab .ng[data-view=one]').waitFor();
   const at=await p.evaluate(()=>location.hash);

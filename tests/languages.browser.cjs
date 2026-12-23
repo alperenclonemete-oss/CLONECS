@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
+const esports = require('./esports-fixture.cjs');
 const root = path.resolve(__dirname, '../static');
 const endpoint = 'http://localhost:8776';
 const errors = [];
@@ -11,7 +12,7 @@ async function open(browser, mode) {
   const page = await browser.newPage({
     viewport: mobile ? {width:mode==='small'?320:390,height:844} : {width:1400,height:880},
     reducedMotion: mode === 'reduce' ? 'reduce' : 'no-preference',
-    isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block'
+    isMobile: mobile, hasTouch: mobile, locale:'tr-TR', serviceWorkers: 'block'
   });
   page.setDefaultTimeout(5000);
   page.on('pageerror', error => {errors.push(error.message); console.error(error.message)});
@@ -19,6 +20,7 @@ async function open(browser, mode) {
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== endpoint) return route.abort();
+    if (url.pathname.startsWith('/api/esports/')) return route.fulfill({json:esports(url.pathname.slice(13))});
     if (url.pathname.startsWith('/api/')) return route.fulfill({json:{authenticated:false,items:[]}});
     const name = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/static\//,'');
     if (mode==='fallback' && name.includes('vendor/')) return route.abort();
@@ -40,6 +42,16 @@ async function open(browser, mode) {
 const rows=Array.from({length:30},(_,i)=>({match_id:'game'+i,map:'de_mirage',won:i<12,finished_at:i===0?null:1700000000-i*1000}));
 
 const codes=['en','ru','de','es','fr','pt','zh','hi','ar','tr'];
+// What a new visitor sees before choosing a language.
+async function firstVisit(browser){
+ for(const [locale,timezoneId,lang] of [['de-DE','Europe/Berlin','de'],['en-US','Europe/Istanbul','tr'],['tr-TR','Europe/Berlin','tr'],['ja-JP','Asia/Tokyo','en']]){
+  const context=await browser.newContext({locale,timezoneId,serviceWorkers:'block'}),p=await context.newPage();
+  await p.route('**/*',route=>{const name=new URL(route.request().url()).pathname;const file=path.resolve(root,name==='/'?'index.html':name.replace(/^\/static\//,''));return name.startsWith('/api/')?route.fulfill({json:{authenticated:false,items:[]}}):file.startsWith(root+path.sep)&&fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404})});
+  await p.goto(endpoint);await p.waitForSelector('.language-picker select');
+  assert.equal(await p.evaluate(()=>document.documentElement.lang),lang,locale+' in '+timezoneId);
+  await context.close();
+ }
+}
 async function check(browser,mode){
  const p=await open(browser,mode);
  const select=p.locator('.language-picker select');
@@ -115,6 +127,6 @@ async function check(browser,mode){
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH});
- try {await Promise.all(['desktop','touch','small'].map(mode=>check(browser,mode)));assert.deepEqual(errors,[])}
+ try {await Promise.all([firstVisit(browser),...['desktop','touch','small'].map(mode=>check(browser,mode))]);assert.deepEqual(errors,[])}
  finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

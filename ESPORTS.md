@@ -1,18 +1,24 @@
-# E-spor merkezi
+# E-spor sayfası
 
-Ekonomi menüsü yerine E-spor merkezi eklenmiştir. Veri sağlayıcı PandaScore'dur; HLTV kazıma entegrasyonu yoktur.
+Maçlar, sonuçlar, bracket, kadro ve puan durumu PandaScore'dan gelir. HLTV kazıma yoktur.
 
-## Etkinleştirme
-1. PandaScore hesabında Fixtures planı ve API token oluşturun.
-2. Render web servisinin Environment bölümüne `PANDASCORE_TOKEN` ekleyin. Tokeni istemci JavaScript'ine, Git'e veya sohbete koymayın.
-3. Kaydedip web servisini yeniden dağıtın. Oracle demo worker için bu anahtar gerekmez.
-4. E-spor sekmesinde sağlayıcı zamanı ve gerçek maçları kontrol edin.
+## Açmak
+1. PandaScore hesabında ücretsiz Fixtures planını ve bir API token oluştur.
+2. Render'da web servisinin Environment bölümüne `PANDASCORE_TOKEN` ekle. Token tarayıcı koduna, Git'e veya sohbete konmaz.
+3. Servisi yeniden dağıt ve E-spor sekmesinde gerçek maçları kontrol et.
 
-Ücretsiz Fixtures kapsamı: maç listeleri, takvim, sonuçlar, turnuva eşleşmeleri ve kadrolar. Ayrıntılı harita sonuçları ve maç oyuncu istatistikleri için Historical yetkisi gerekir. Düşük gecikmeli round-by-round canlı yayın bu sürümde uygulanmamıştır; running listesi 60 saniyelik REST kontrolüdür. Kullanıcı yeni plan satın almaya yönlendirilmez.
+## Sayfa
+- `#/esports`: büyük turnuva ve bracket'i, sıradaki maçlar ve sonuçlar, turnuva listesi.
+- `#/esports/event/ID`: bir turnuvanın bölümleri, bracket'i veya puan durumu.
+- `#/esports/match/ID`: skor, haritaları kazananlar, yayın, takvim dosyası, kadrolar (Pro Config ayarlarına bağlanır) ve bizdeki 2D round'lar.
+- Skorları gizle: ileri turların takımlarını, şampiyonu ve puan durumunu da saklar. Favoriler ve bu tercih tarayıcıda, hesap başına tutulur.
 
-İstekler yalnızca sabit api.pandascore.co adresine, sunucudan Authorization başlığı ile gider. Süreli ve 150 kayıtla sınırlı önbellek, süreç başına saatte 200 dış istek bütçesi ve 429 geri çekilmesi vardır. Çoklu web instance kullanılıyorsa kota/cache Redis gibi ortak bir depoya taşınmalıdır. Liste sayfaları 50 kayıt, en fazla 20 sayfadır. Anahtar olmadan dürüst kurulum durumu gösterilir; örnek maçlar canlı sitede gösterilmez.
+## Sunucu
+`esports_routes.py` yalnızca api.pandascore.co'ya gider ve sayfanın gösterdiği alanları gönderir (turnuva listesi 4,3 MB yerine yaklaşık 45 KB). Aynı anda gelen aynı sorular tek isteğe iner. Önbellek 150 kayıt, dış istek sınırı saatte 500 (ücretsiz plan 1.000 verir), 429 cevabında 60 saniye ara. Sağlayıcı cevap vermezse son veri zamanıyla birlikte kalır. Birden çok web sunucusu kullanılırsa sayaç ve önbellek ortak bir yere taşınmalıdır.
 
-Kaynaklar: https://developers.pandascore.co/docs/plan-reference ve https://developers.pandascore.co/docs/getting-started
-HLTV koşulları: https://www.hltv.org/terms
+Ücretsiz plan harita adını, round skorunu ve oyuncu istatistiğini vermez; bu yüzden sayfada yoklar. Valve turnuvalarında bahis adı yasak olduğu için 1win THE ONE, BetBoom BB Team adıyla oynar: eşleşme `RENAMED` listesinde.
 
-Test önizlemesi `tools/build-esports-preview.cjs` ile üretilir. Buradaki takımlar ve skorlar açıkça test verisidir.
+Kaynak: https://developers.pandascore.co/docs/plan-reference
+
+## Test
+`tests/test_esports.py`, `tests/esports.browser.cjs`. Uydurma maçlar `tests/esports-fixture.cjs` içinde; `node tools/build-esports-preview.cjs` bunlarla bir önizleme sayfası yazar.

@@ -10,7 +10,7 @@ async function upload(input,field){const f=input.files[0];if(!f)return;if(!['ima
 $('standFile').onchange=e=>upload(e.target,'standImage');$('aimFile').onchange=e=>upload(e.target,'aimImage');
 $('editMap').onchange=()=>{item=null;$('photoForm').hidden=true;list()};$('editList').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)edit(b.dataset.edit)};
 $('photoForm').onsubmit=e=>{e.preventDefault();if(!item||pending){$('editStatus').textContent='Fotoğraf yüklemesinin bitmesini bekle.';return;}try{C.save($('editMap').value,{...item,...images,throwType:$('throwText').value.trim()});$('editStatus').textContent='Kaydedildi; Nade Lineups ekranına yansıdı.';}catch{$('editStatus').textContent='Tarayıcı depolaması dolu; daha küçük görsel kullan. Değişiklik kaydedilmedi.'}};
-$('exportLineups').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(C.read(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='vantap-gg-lineups.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('exportLineups').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(C.read(),null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='vantap-lineups.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 window.addEventListener('clone:lineup:edit',e=>{$('editMap').value=e.detail.map;list();edit(e.detail.id)});
 window.addEventListener('clone:lineups:changed',list);list();
 })();

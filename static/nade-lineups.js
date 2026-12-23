@@ -52,8 +52,8 @@ host.innerHTML=`
  </dialog>`;
 const vp=$('#radarViewport'),surface=$('#radarSurface'),cards=$('#nadeCards'),dialog=$('#nadeLightbox');
 
-const own=source=>['CLONE LAB','Vantap GG'].includes(source);
-function sourceLink(r){if(own(r.source))return 'Vantap GG';const url=typeof r.sourceUrl==='string'&&r.sourceUrl.startsWith('https://github.com/')?r.sourceUrl:'https://github.com/shimupan/lineupx';return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.source||'LineupX')+'</a>'}
+const own=source=>['CLONE LAB','Vantap GG','Vantap'].includes(source);
+function sourceLink(r){if(own(r.source))return 'Vantap';const url=typeof r.sourceUrl==='string'&&r.sourceUrl.startsWith('https://github.com/')?r.sourceUrl:'https://github.com/shimupan/lineupx';return '<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(r.source||'LineupX')+'</a>'}
 // Local wording is keyed by source record, never by title. Respect admin overrides.
 const mirageNotes={
  'annotations-5e1b6aa1-c287-4bae-87b5-d4eeab48b329':['T spawn’da köşeye tam yaslan.','Şemadaki yöne dön. Kaynakta crosshair fotoğrafı yok.','Jump throw at.'],
@@ -148,7 +148,7 @@ function guide(r){
   ${teams.length?'<p class="ng-teams"><span>Atan takımlar</span> <span data-no-translate>'+teams.map(([name,n])=>esc(name)+' <b>'+n+'×</b>').join(', ')+'</span></p>':''}
   ${cmd?`<details class="ng-command"><summary>Konsol komutu (setpos)</summary><p>Kendi açtığın haritada <code>sv_cheats 1</code> yaz, sonra bunu yapıştır. Seni atış yerine koyar, bombayı sen atarsın.</p><code>${esc(cmd)}</code><button data-command="${esc(cmd)}">Komutu kopyala</button><span id="copyStatus" role="status"></span></details>`:''}
   <details class="ng-credit"><summary>Kaynak</summary>
-   <p>${r.status==='demo-extracted'?'<span>Demodan çıkarıldı. Güncel oyunda tekrar test edilmedi.</span>'+(Array.isArray(r.events)?'<span data-no-translate>'+esc(r.events.join(', '))+'</span>':''):`${sourceLink(r)} · ${esc(own(r.author)?'Vantap GG':r.author)}${own(r.source)?'':'<span>Güncel oyunda tekrar test edilmedi.</span>'}${r.source==='LineupX'?'<span>2024 fotoğraf arşivi · Noktalar yaklaşık.</span>':''}`}</p>
+   <p>${r.status==='demo-extracted'?'<span>Demodan çıkarıldı. Güncel oyunda tekrar test edilmedi.</span>'+(Array.isArray(r.events)?'<span data-no-translate>'+esc(r.events.join(', '))+'</span>':''):`${sourceLink(r)} · ${esc(own(r.author)?'Vantap':r.author)}${own(r.source)?'':'<span>Güncel oyunda tekrar test edilmedi.</span>'}${r.source==='LineupX'?'<span>2024 fotoğraf arşivi · Noktalar yaklaşık.</span>':''}`}</p>
    ${r.workshopId&&/^\d+$/.test(r.workshopId)?'<a href="https://steamcommunity.com/sharedfiles/filedetails/?id='+r.workshopId+'" target="_blank" rel="noopener noreferrer">Oyun içi rehberi aç ↗</a>':''}
    ${r.aim&&r.source==='CS2-Annotations'?'<p data-no-translate>'+esc([r.from,r.aim].filter(Boolean).join(' · '))+'</p>':''}
    ${alternate(r)}</details>`;

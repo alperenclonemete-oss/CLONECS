@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
+const esports=require('./esports-fixture.cjs');
 const root = path.resolve(__dirname, '../static');
 const endpoint = 'http://localhost:8776';
 const errors = [];
@@ -11,7 +12,7 @@ async function open(browser, mode) {
   const page = await browser.newPage({
     viewport: mobile ? {width:390,height:844} : {width:1400,height:880},
     reducedMotion: mode === 'reduce' ? 'reduce' : 'no-preference',
-    isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block'
+    isMobile: mobile, hasTouch: mobile, locale:'tr-TR', serviceWorkers: 'block'
   });
   page.setDefaultTimeout(5000);
   page.on('pageerror', error => {errors.push(error.message); console.error(error.message)});
@@ -80,7 +81,7 @@ async function run(browser,mode){
       const provider=(id,count)=>({id,name:id,url:'https://example.org',count,status:count?'updated':'unavailable',error:count?'':'Erişim engellendi (403)',checkedAt:1700000000,updatedAt:count?1700000000:null});
       return json({servers,providers:[provider('warmup',9),provider('xplay',0)]});
     }
-    if(url.startsWith('/api/esports/'))return json({status:'ok',data:[{id:17,status:'not_started',scheduled_at:'2030-04-05T19:00:00Z',name:'A, B;\r\nATTENDEE:bad',opponents:[{type:'Team',opponent:{id:4,name:'Team A'}},{type:'Team',opponent:{id:5,name:'Team B'}}],results:[{team_id:4,score:12}]}]});
+    if(url.startsWith('/api/esports/'))return json(esports(url.slice(13)));
     return json({items:[],authenticated:false});
   });
   await p.evaluate(()=>setAccountState({authenticated:true,account_id:'q',username:'Test'}));
@@ -230,7 +231,7 @@ async function run(browser,mode){
   assert.equal(await p.locator('.tc-player').count(),10);
   assert(await p.locator('.tc-list [data-tactic]').count()>=5);
   const clock=()=>text('.tc-clock'),spot=()=>p.locator('.tc-player[data-player="0"]').getAttribute('transform');
-  await act('.tc-list [data-tactic]:nth-of-type(2)');
+  await p.locator('.tc-title h2').evaluate(n=>{n.dataset.old=''});await act('.tc-list [data-tactic]:nth-of-type(2)');await p.locator('.tc-title h2:not([data-old])').waitFor();
   const from=await spot();
   if(mode==='reduce'){
     // Nothing moves by itself; each press goes to the next landing.
@@ -345,12 +346,7 @@ async function run(browser,mode){
   await act('#serverProviders [data-retry]');await p.waitForTimeout(150);assert.equal(retries,1);
   offline=true;await act('#serverRefresh');await p.waitForTimeout(150);
   assert.match(await text('#serverStatus'),/güncellenemedi/);
-  await tab('esports');await act('[data-view=upcoming]');await act('[data-follow="4"]');
-  await act('[data-followed]');await act('[data-hide]');
-  assert.equal(await text('.esports-opponent b'),'••');
-  const download=p.waitForEvent('download');await act('[data-calendar]');
-  const ics=fs.readFileSync(await (await download).path(),'utf8');
-  assert.match(ics,/DTSTART:20300405T190000Z/);assert(!ics.includes('\nATTENDEE:'));
+  await tab('esports');await p.locator('.es-list .es-row').first().waitFor();
   await shot('esports');
   await tab('training');assert.equal(await p.inputValue('#practiceNote'),'Test');
   await tab('faceit');
@@ -378,10 +374,8 @@ async function run(browser,mode){
   }
   await p.evaluate(()=>setAccountState({authenticated:false}));
   await p.close();
-  console.log('PASS',mode,'stats, chart, training, config, roles, HE links, server filters/retry/error, privacy, ICS');
+  console.log('PASS',mode,'stats, chart, training, config, roles, HE links, server filters/retry/error, privacy');
 }
-(async()=>{
- const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH});
- try{for(const mode of ['desktop','touch','reduce'])await run(browser,mode);assert.deepEqual(errors,[])}
- finally{await browser.close()}
-})().catch(e=>{console.error(e);process.exitCode=1});
+// Each mode has a browser of its own: pages of one browser share the front window, and the others slow down.
+const launch=async mode=>{const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH});try{await run(browser,mode)}finally{await browser.close()}};
+Promise.all(['desktop','touch','reduce'].map(launch)).then(()=>assert.deepEqual(errors,[])).catch(e=>{console.error(e);process.exitCode=1});
