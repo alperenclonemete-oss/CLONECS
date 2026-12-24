@@ -9,7 +9,10 @@ import re
 import threading
 import time
 from collections import OrderedDict, deque
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
+
+from fastapi import HTTPException
 
 # httpx logs complete URLs at INFO. Steam URLs contain the API key.
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -220,3 +223,11 @@ class SecurityMiddleware:
                 return await self.app(scope, receive, secure_send)
 
         await self.app(scope, receive, secure_send)
+
+
+def email_address(value: Any) -> str:
+    """The address in the form we store it. Only a sent mail can prove that it works."""
+    value = value.strip().lower() if isinstance(value, str) else ""
+    if len(value) > 254 or not re.fullmatch(r"[^\s@<>\"(),:;]{1,64}@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]", value):
+        raise HTTPException(status_code=400, detail="Geçerli bir e-posta adresi gir.")
+    return value

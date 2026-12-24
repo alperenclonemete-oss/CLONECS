@@ -25,10 +25,11 @@ $('gift').addEventListener('submit',async event=>{
   try{const {until}=await ask('/api/admin/gift',{name:f.name.value.trim(),days:Number(f.days.value)});await load();$('note').textContent='Verildi. Son gün: '+day(until)}
   catch(error){$('note').textContent=error.message}
 });
-$('mailTest').addEventListener('click',async event=>{
-  event.currentTarget.disabled=true;
-  try{await ask('/api/admin/mail-test',{});$('note').textContent='Mail gönderildi.'}catch(error){$('note').textContent=error.message}
-  $('mailTest').disabled=false;
+$('mailTest').addEventListener('submit',async event=>{
+  event.preventDefault();const f=event.currentTarget,button=f.querySelector('button');
+  button.disabled=true;$('mailNote').textContent='Gönderiliyor…';
+  try{await ask('/api/admin/mail-test',{to:f.elements.to.value.trim()});$('mailNote').textContent='Mail yola çıktı. Gelen kutunda yoksa spam klasörüne bak.'}catch(error){$('mailNote').textContent=error.message}
+  button.disabled=false;
 });
 load();
 })();

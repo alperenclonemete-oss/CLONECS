@@ -12,6 +12,7 @@ import billing_paddle
 import mail
 from account_store import find_user, persistent_storage_configured
 from lineup_admin import require_admin
+from security import email_address
 from site_info import details
 from site_pages import page
 
@@ -85,11 +86,9 @@ async def gift(payload: dict, request: Request):
 
 
 @router.post("/api/admin/mail-test")
-async def mail_test(request: Request):
-    """One letter to the owner's own address, to see that sending works."""
+async def mail_test(payload: dict, request: Request):
+    """One letter to an address the owner types, to see that sending works."""
     user = await require_admin(request, mutation=True)
-    if not user.get("email"):
-        raise HTTPException(409, "Önce Ayarlar’dan e-postanı ekle.")
-    if not await mail.send(user["email"], "test", "tr", "https://vantap.app", name=user.get("steam_persona_name") or user["username"]):
+    if not await mail.send(email_address(payload.get("to")), "test", "tr", "https://vantap.app", name=user.get("steam_persona_name") or user["username"]):
         raise HTTPException(502, "Mail gönderilemedi. Google betiğinde “Erişimi olanlar” ayarı “Herkes” olmalı ve adresi Render’a eksiksiz yazılmalı.")
     return {"ok": True}

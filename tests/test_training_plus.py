@@ -90,6 +90,16 @@ class OwnerTests(unittest.TestCase):
             self.assertNotIn("very-secret", answer.text)
             self.assertNotIn("Test Owner", answer.text)
             self.assertEqual(client.post("/api/admin/gift", json={"name": "76561199158267709", "days": 5}).status_code, 403)
+            send, editor = AsyncMock(return_value=True), {"x-lineup-editor": "1"}
+            with patch("mail.send", send), patch("lineup_admin.persistent_storage_configured", return_value=True):
+                self.assertEqual(client.post("/api/admin/mail-test", json={"to": "me@example.com"}).status_code, 403)
+                for wrong in ({}, {"to": "nobody"}, {"to": "a@example.com,b@example.com"}):
+                    self.assertEqual(client.post("/api/admin/mail-test", json=wrong, headers=editor).status_code, 400, wrong)
+                send.assert_not_awaited()
+                self.assertEqual(client.post("/api/admin/mail-test", json={"to": " Me@Example.com "}, headers=editor).status_code, 200)
+                self.assertEqual(send.await_args.args[:2], ("me@example.com", "test"))
+                send.return_value = False
+                self.assertEqual(client.post("/api/admin/mail-test", json={"to": "me@example.com"}, headers=editor).status_code, 502)
             with patch("lineup_admin.persistent_storage_configured", return_value=True):
                 given = client.post("/api/admin/gift", json={"name": "76561199158267709", "days": 5}, headers={"x-lineup-editor": "1"})
             self.assertEqual(given.status_code, 200)

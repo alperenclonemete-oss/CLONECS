@@ -3,7 +3,14 @@
 function doPost(e) {
   try {
     var m = JSON.parse(e.postData.contents);
-    MailApp.sendEmail({ to: m.to, subject: m.subject, body: m.text, htmlBody: m.html, name: 'vantap', noReply: true });
+    MailApp.sendEmail({
+      to: m.to,
+      subject: m.subject,
+      body: m.text,
+      htmlBody: m.html,
+      name: 'vantap',
+      noReply: true
+    });
     return cevap({ ok: true });
   } catch (hata) {
     console.error(hata);
@@ -12,10 +19,12 @@ function doPost(e) {
 }
 
 function cevap(sonuc) {
-  return ContentService.createTextOutput(JSON.stringify(sonuc)).setMimeType(ContentService.MimeType.JSON);
+  var cikti = ContentService.createTextOutput(JSON.stringify(sonuc));
+  return cikti.setMimeType(ContentService.MimeType.JSON);
 }
 
 // İzin vermek için bir kez çalıştır. Bugün kaç mail hakkın kaldığını yazar.
 function izinVer() {
-  console.log('Bugün kalan mail hakkı: ' + MailApp.getRemainingDailyQuota());
+  var kalan = MailApp.getRemainingDailyQuota();
+  console.log('Bugün kalan mail hakkı: ' + kalan);
 }

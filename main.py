@@ -22,7 +22,7 @@ load_dotenv()
 
 from account_store import account_tables, authenticate_user, change_password, check_password, consume_steam_login_state, create_link, create_session, create_steam_login_state, create_user, delete_session, delete_user, delete_user_sessions, export_user, find_user, get_user, get_user_for_session, link_steam_account, list_favorites, persistent_storage_configured, prepare_database, reset_password, save_email, save_faceit_nickname, set_favorite, steam_only, unlink_steam_account, upsert_steam_user, verify_email
 from training_analysis import COMPARED, compact, compare, map_records
-from security import TOO_MANY, SecurityMiddleware, limiter, secure_cookies
+from security import TOO_MANY, SecurityMiddleware, email_address, limiter, secure_cookies
 import billing
 import mail
 from site_info import legal_ready
@@ -476,14 +476,6 @@ def account_payload(user: dict[str, Any]) -> dict[str, Any]:
 
 def valid_local_username(value: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z0-9_.-]{3,32}", value) and not re.fullmatch(r"steam_\d{17}", value, re.IGNORECASE))
-
-
-def email_address(value: Any) -> str:
-    """The address in the form we store it. Only a sent mail can prove that it works."""
-    value = value.strip().lower() if isinstance(value, str) else ""
-    if len(value) > 254 or not re.fullmatch(r"[^\s@<>\"(),:;]{1,64}@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]", value):
-        raise HTTPException(status_code=400, detail="Geçerli bir e-posta adresi gir.")
-    return value
 
 
 def faceit_nickname(value: str) -> str:

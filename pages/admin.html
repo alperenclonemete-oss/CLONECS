@@ -14,7 +14,7 @@
 <h2>Açılış için eksikler</h2>
 <p>Ayarlar Render’da, vantap servisinin Environment sayfasına yazılır. Burada yalnızca girilip girilmediği görünür.</p>
 <div id="setup"></div>
-<button type="button" class="go" id="mailTest" hidden>Kendime deneme maili at</button>
+<form id="mailTest" hidden><label>Deneme maili gidecek adres<input name="to" type="email" required maxlength="254" autocomplete="email"></label><button class="go">Gönder</button><p id="mailNote" role="status"></p></form>
 <h2>Sayılar</h2>
 <dl id="numbers"></dl>
 <h2>Ödeme uyarıları</h2>
