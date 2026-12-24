@@ -44,7 +44,7 @@ def legal_date(lang: str) -> str:
 
 def page(name: str, folder: Path = PAGES, **values: object) -> str:
     text = (folder / f"{name}.html").read_text(encoding="utf-8")
-    return stamped(fill(text, date_tr=legal_date("tr"), date_en=legal_date("en"), legal=legal_ready(), mail=mail.ready(), **values))
+    return stamped(fill(text, date_tr=legal_date("tr"), date_en=legal_date("en"), legal=legal_ready(), mail=mail.ready(), google_mail=mail.sender() == "google", resend=mail.sender() == "resend", **values))
 
 
 def answer(request: Request, text: str) -> Response:

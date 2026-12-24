@@ -1,10 +1,13 @@
 """Letters to players: password reset, address check and subscription notices.
 
-Render's free plan blocks the mail ports, so letters go out through Resend's web address.
-Without RESEND_API_KEY and MAIL_FROM nothing is sent and the page hides what needs a letter."""
+Render's free plan blocks the mail ports, so letters go out over a web address. GOOGLE_MAIL_URL is a small script
+inside our own Google mail (tools/google-mail.gs) that can send and cannot read. RESEND_API_KEY with MAIL_FROM is
+the other way, for the day Google's daily limit is too small. Without either nothing is sent and the page hides
+what needs a letter."""
 import html
 import logging
 import os
+import re
 
 import httpx
 
@@ -12,7 +15,7 @@ from security import limiter
 
 log = logging.getLogger("vantap.mail")
 ENDPOINT = "https://api.resend.com/emails"
-DAILY = 95  # The free plan ends at 100 a day.
+DAILY = {"google": 1000, "resend": 95}  # Google allows a script 1,500 a day and our own mail needs room. Resend is free up to 100.
 PER_ADDRESS = 5  # An hour. Nobody's inbox may be flooded through our forms.
 
 # subject, first line, button, closing line
@@ -48,8 +51,20 @@ TEXT = {
 }
 
 
+def google_address() -> str:
+    """The script's address in the form that works without a Google sign-in, or nothing when it is not one."""
+    found = re.fullmatch(r"https://script\.google\.com/(?:[\w.-]+/)*s/([\w-]{20,200})/exec", os.getenv("GOOGLE_MAIL_URL", "").strip())
+    return f"https://script.google.com/macros/s/{found[1]}/exec" if found else ""
+
+
+def sender() -> str:
+    if google_address():
+        return "google"
+    return "resend" if os.getenv("RESEND_API_KEY", "").strip() and os.getenv("MAIL_FROM", "").strip() else ""
+
+
 def ready() -> bool:
-    return bool(os.getenv("RESEND_API_KEY", "").strip() and os.getenv("MAIL_FROM", "").strip())
+    return bool(sender())
 
 
 def letter(kind: str, lang: str, link: str, **values: str) -> tuple[str, str, str]:
@@ -66,23 +81,38 @@ def letter(kind: str, lang: str, link: str, **values: str) -> tuple[str, str, st
 
 async def send(to: str | None, kind: str, lang: str, link: str, **values: str) -> bool:
     """Never raises: a letter that fails must not undo what the player just did."""
-    if not to or not ready():
+    way = sender()
+    if not to or not way:
         return False
-    if limiter.hit(("mail-to", to), PER_ADDRESS, 3600) or limiter.hit(("mail-day",), DAILY, 86400):
+    if limiter.hit(("mail-to", to), PER_ADDRESS, 3600) or limiter.hit(("mail-day",), DAILY[way], 86400):
         log.warning("Letter %s held back by the sending limit", kind)
         return False
     subject, text, body = letter(kind, lang, link, **values)
+    try:
+        problem = await (by_google if way == "google" else by_resend)(to, subject, text, body)
+    except httpx.HTTPError as exc:
+        problem = exc.__class__.__name__
+    if problem:
+        log.warning("Letter %s not sent by %s: %s", kind, way, problem)
+    return not problem
+
+
+# Both return what went wrong, in words of our own: the service's answer may repeat the player's address.
+async def by_google(to: str, subject: str, text: str, body: str) -> str:
+    async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:  # Google gives the script's answer at a second address.
+        answer = await client.post(google_address(), json={"to": to, "subject": subject, "text": text, "html": body})
+    try:
+        done = answer.json()
+    except ValueError:  # A Google page instead of the script's answer.
+        return f"HTTP {answer.status_code}, the script is not open to Anyone or was removed"
+    return "" if isinstance(done, dict) and done.get("ok") is True else "the script could not send, its daily limit may be used up"
+
+
+async def by_resend(to: str, subject: str, text: str, body: str) -> str:
     message = {"from": os.environ["MAIL_FROM"].strip(), "to": [to], "subject": subject, "text": text, "html": body}
     reply = os.getenv("CONTACT_EMAIL", "").strip()
     if reply:
         message["reply_to"] = reply
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            answer = await client.post(ENDPOINT, json=message, headers={"Authorization": f"Bearer {os.environ['RESEND_API_KEY'].strip()}"})
-    except httpx.HTTPError as exc:
-        log.warning("Letter %s failed: %s", kind, exc.__class__.__name__)
-        return False
-    if answer.status_code >= 300:
-        log.warning("Letter %s refused: HTTP %s", kind, answer.status_code)  # The answer may repeat the address.
-        return False
-    return True
+    async with httpx.AsyncClient(timeout=10) as client:
+        answer = await client.post(ENDPOINT, json=message, headers={"Authorization": f"Bearer {os.environ['RESEND_API_KEY'].strip()}"})
+    return f"HTTP {answer.status_code}" if answer.status_code >= 300 else ""

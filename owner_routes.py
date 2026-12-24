@@ -29,8 +29,9 @@ def setup() -> list[dict]:
         {"title": "Satış için ek bilgiler", "why": "Alıcının satıcıyı bulabilmesi için. Vergi no ve telefon şirket kurulunca.",
          "needs": [{"name": "OPERATOR_ADDRESS", "ok": bool(known["address"])}, {"name": "OPERATOR_TAX", "ok": bool(known["tax"]), "optional": True},
                    {"name": "OPERATOR_PHONE", "ok": bool(known["phone"]), "optional": True}]},
-        {"title": "E-posta gönderimi (Resend)", "why": "Parola yenileme, adres onayı ve abonelik mailleri.",
-         "needs": [{"name": "RESEND_API_KEY", "ok": on("RESEND_API_KEY")}, {"name": "MAIL_FROM", "ok": on("MAIL_FROM")}]},
+        {"title": "E-posta gönderimi", "why": "Parola yenileme, adres onayı ve abonelik mailleri Google mailinden gider.",
+         "needs": [{"name": "GOOGLE_MAIL_URL", "ok": bool(mail.google_address())}] if mail.sender() != "resend"
+         else [{"name": "RESEND_API_KEY", "ok": True}, {"name": "MAIL_FROM", "ok": True}]},
         {"title": "Ödeme (Paddle)", "why": "Hepsi girilince Plus satışa açılır. Deneme anahtarlarıyla yalnızca sen görürsün.",
          "needs": [{"name": "BILLING_PROVIDER = paddle", "ok": chosen == "paddle"},
                    *({"name": "PADDLE_" + name, "ok": on("PADDLE_" + name)} for name in ("API_KEY", "CLIENT_TOKEN", "WEBHOOK_SECRET", "PRICE_PLUS"))]},
@@ -90,5 +91,5 @@ async def mail_test(request: Request):
     if not user.get("email"):
         raise HTTPException(409, "Önce Ayarlar’dan e-postanı ekle.")
     if not await mail.send(user["email"], "test", "tr", "https://vantap.app", name=user.get("steam_persona_name") or user["username"]):
-        raise HTTPException(502, "Mail gönderilemedi. RESEND_API_KEY, MAIL_FROM ve Resend’deki alan adı onayını kontrol et.")
+        raise HTTPException(502, "Mail gönderilemedi. Google betiğinde “Erişimi olanlar” ayarı “Herkes” olmalı ve adresi Render’a eksiksiz yazılmalı.")
     return {"ok": True}

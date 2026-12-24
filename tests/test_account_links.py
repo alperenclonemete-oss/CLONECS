@@ -1,11 +1,13 @@
 """New passwords through a letter or through Steam, proof of an address, and the player's own copy of the data."""
 import asyncio
+import json
 import re
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import httpx
 from fastapi.testclient import TestClient
 
 import account_store as store
@@ -145,6 +147,41 @@ class LetterTests(unittest.TestCase):
             self.assertEqual([send() for _ in range(5)], [True] * 4 + [False])
         with patch.dict("os.environ", {"RESEND_API_KEY": ""}):
             self.assertFalse(send())
+
+    def test_the_address_of_the_google_script(self):
+        script = "AKfycb" + "x" * 60
+        good = f"https://script.google.com/macros/s/{script}/exec"
+        for address, wanted in ((good, good), (f" {good} ", good), (f"https://script.google.com/a/macros/vantap.example/s/{script}/exec", good),
+                                (f"https://script.google.com/macros/s/{script}/dev", ""), (good.replace("google.com", "google.com.evil.example"), ""),
+                                (good.replace("https", "http"), ""), ("https://script.google.com/home", ""), ("", "")):
+            with patch.dict("os.environ", {"GOOGLE_MAIL_URL": address}):
+                self.assertEqual(mail.google_address(), wanted, address)
+
+    def test_sending_through_our_google_mail(self):
+        got = []
+
+        def google(request):  # Like the real one: the script runs on the first address, its answer waits at the second.
+            if request.url.host == "script.google.com":
+                got.append(json.loads(request.content))
+                return httpx.Response(302, headers={"location": "https://script.googleusercontent.com/macros/echo?key=1"})
+            self.assertEqual(request.method, "GET")
+            return self.reply
+
+        real = httpx.AsyncClient
+        env = {**ENV, "GOOGLE_MAIL_URL": "https://script.google.com/macros/s/AKfycb" + "x" * 60 + "/exec"}
+        self.addCleanup(security.limiter.clear)
+        with patch.dict("os.environ", env), patch("mail.httpx.AsyncClient", lambda **options: real(transport=httpx.MockTransport(google), **options)):
+            self.assertEqual(mail.sender(), "google")  # Also when Resend is set.
+            for reply, sent in ((httpx.Response(200, json={"ok": True}), True), (httpx.Response(200, json={"ok": False}), False),
+                                (httpx.Response(200, text="<html>Sign in</html>"), False), (httpx.Response(404, text="gone"), False)):
+                self.reply = reply
+                security.limiter.clear()
+                self.assertEqual(asyncio.run(mail.send("a@example.com", "reset", "tr", "https://x", name="x")), sent)
+        self.assertEqual(got[0]["to"], "a@example.com")
+        self.assertEqual(set(got[0]), {"to", "subject", "text", "html"})
+        script = (Path(mail.__file__).parent / "tools/google-mail.gs").read_text(encoding="utf-8")
+        for field in got[0]:  # The script reads what we send.
+            self.assertIn(f"m.{field}", script)
 
 
 if __name__ == "__main__":

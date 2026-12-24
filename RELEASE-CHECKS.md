@@ -24,7 +24,7 @@ Mevcut FastAPI servisi ve statik dosyalar birlikte yayınlanır. Yeni paket, der
 Hepsi Render'daki ortam ayarlarına yazılır, koda yazılmaz. Hangisinin eksik olduğu `/admin` sayfasında görünür.
 
 - Site sahibi: OPERATOR_NAME, CONTACT_EMAIL. Satış için ayrıca OPERATOR_ADDRESS.
-- E-posta: RESEND_API_KEY, MAIL_FROM. Boşsa parola yalnızca Steam ile yenilenir.
+- E-posta: GOOGLE_MAIL_URL. Şirket mailinin Google hesabında tools/google-mail.gs "Web uygulaması" olarak yayınlanır, "Şu kullanıcı olarak yürüt: Ben", "Erişimi olanlar: Herkes". Adres parola gibi saklanır. Boşsa parola yalnızca Steam ile yenilenir. Google günde 1.500 maile izin verir; yetmezse yerine RESEND_API_KEY ve MAIL_FROM girilir.
 - Ödeme: BILLING_PROVIDER boşken her şey ücretsizdir. `paddle` için PADDLE_API_KEY, PADDLE_CLIENT_TOKEN, PADDLE_WEBHOOK_SECRET ve PADDLE_PRICE_PLUS gerekir. Paddle'a verilecek bildirim adresi `/api/billing/webhook/paddle`, ödeme sayfası `/plus`. Deneme (sandbox) anahtarlarıyla canlı sitede sayfayı yalnızca site sahibi kullanabilir.
 - Başka bir ödeme şirketi: billing_paddle.py ile aynı işlevleri veren bir dosya yazılır ve billing.py içindeki `provider()` listesine eklenir. Sayfalar ve kayıtlar değişmez.
 
