@@ -13,6 +13,21 @@ Mevcut FastAPI servisi ve statik dosyalar birlikte yayınlanır. Yeni paket, der
 - [GamerLegion amblemi](https://www.gamerlegion.gg/cdn/shop/files/Core_Logo_White_Black.svg?v=1697103240&width=50) kulübün vektör dosyasıdır. magic için [CSBud](https://csbud.gg/teams) üzerinden 200 × 116 piksellik görsel kullanılır. Yerel amblemlerin kaynakları static/team-logo-sources.json içinde tutulur. Takım sayfasındaki PandaScore kadrosu, arşivdeki sıralamadan bağımsızdır.
 - Mirage CT dış rehberleri [CS2Tricks](https://www.cs2tricks.com/) üzerinde açılır. Duruş şemaları kayıtlı konum ve bakış açısından çizilir. Fotoğraf, oyun içi doğrulama veya yeni bir radar noktası sayılmaz. [CS2Strat](https://www.cs2strat.com/maps/mirage) kaynaklı planlar ile rol provalarının şematik rotaları ayrı tutulur.
 
+- Hukuki sayfalar `pages/` klasöründedir. OPERATOR_NAME ve CONTACT_EMAIL dolana kadar 404 verir; kayıtta e-posta ve onay da o zaman istenir. Metin değişince account_store.py içindeki LEGAL_VERSION yenilenir, sayfadaki tarih oradan gelir.
+
+- Steam mesaj botu varsayılan olarak kapalıdır ve STEAM_BOT_ID yoksa ayarlarda görünmez. Yalnızca mesajı kendisi açan oyuncuya, maç başına bir kez yazar. Steam'in kuralları otomatik kullanımı yasaklar; açma kararı site sahibinindir ve bot, maç takibinin kullandığı hesaptan ayrı bir hesapla çalıştırılmalıdır. Bot açılmadan önce gizlilik metnine mesaj ayarı da eklenir.
+
+- Yeni tablolar ve sütunlar ilk açılışta kendiliğinden eklenir. tools/backup.sql hesap tablolarının günlük kopyasını kurar, bir kez Supabase'de çalıştırılır.
+
+## Ayarlar
+
+Hepsi Render'daki ortam ayarlarına yazılır, koda yazılmaz. Hangisinin eksik olduğu `/admin` sayfasında görünür.
+
+- Site sahibi: OPERATOR_NAME, CONTACT_EMAIL. Satış için ayrıca OPERATOR_ADDRESS.
+- E-posta: RESEND_API_KEY, MAIL_FROM. Boşsa parola yalnızca Steam ile yenilenir.
+- Ödeme: BILLING_PROVIDER boşken her şey ücretsizdir. `paddle` için PADDLE_API_KEY, PADDLE_CLIENT_TOKEN, PADDLE_WEBHOOK_SECRET ve PADDLE_PRICE_PLUS gerekir. Paddle'a verilecek bildirim adresi `/api/billing/webhook/paddle`, ödeme sayfası `/plus`. Deneme (sandbox) anahtarlarıyla canlı sitede sayfayı yalnızca site sahibi kullanabilir.
+- Başka bir ödeme şirketi: billing_paddle.py ile aynı işlevleri veren bir dosya yazılır ve billing.py içindeki `provider()` listesine eklenir. Sayfalar ve kayıtlar değişmez.
+
 ## Kontroller
 
 - Python için pytest, JavaScript için node --test tests/*.test.cjs çalıştırılır. Gerçek demo testi için tests/fixture.dem ve requirements-worker.txt gerekir. Demolar Git'e eklenmez.

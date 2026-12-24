@@ -14,13 +14,18 @@ from typing import Annotated, Any
 import httpx
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Path as PathParam, Query, Request, Response
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 load_dotenv()
 
-from account_store import account_tables, authenticate_user, change_password, consume_steam_login_state, create_session, create_steam_login_state, create_user, delete_session, delete_user_sessions, get_user_for_session, link_steam_account, persistent_storage_configured, prepare_database, save_faceit_nickname, unlink_steam_account, upsert_steam_user, list_favorites, set_favorite
+from account_store import account_tables, authenticate_user, change_password, check_password, consume_steam_login_state, create_link, create_session, create_steam_login_state, create_user, delete_session, delete_user, delete_user_sessions, export_user, find_user, get_user, get_user_for_session, link_steam_account, list_favorites, persistent_storage_configured, prepare_database, reset_password, save_email, save_faceit_nickname, set_favorite, steam_only, unlink_steam_account, upsert_steam_user, verify_email
 from training_analysis import COMPARED, compact, compare, map_records
 from security import TOO_MANY, SecurityMiddleware, limiter, secure_cookies
+import billing
+import mail
+from site_info import legal_ready
 
 BASE_DIR = Path(__file__).resolve().parent
 FACEIT_API_KEY = os.getenv("FACEIT_API_KEY", "").strip()
@@ -36,6 +41,7 @@ app = FastAPI(title="Vantap", version="2.5.0", docs_url=None, redoc_url=None, op
 app.add_middleware(SecurityMiddleware)
 from match_routes import router as match_router
 from match_tracking import tracking_tables
+from match_notices import notice_tables
 app.include_router(match_router)
 from server_routes import router as server_router
 app.include_router(server_router)
@@ -47,12 +53,20 @@ from lineup_admin import router as lineup_admin_router, lineup_tables
 app.include_router(lineup_admin_router)
 from lineup_clips import router as lineup_clips_router
 app.include_router(lineup_clips_router)
+from billing_routes import router as billing_router
+app.include_router(billing_router)
+from training_plus import router as training_plus_router, calendar_tables
+app.include_router(training_plus_router)
+from owner_routes import router as owner_router
+app.include_router(owner_router)
+import site_pages
+app.include_router(site_pages.robots)
 
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 @app.on_event("startup")
 async def initialize_account_store() -> None:
-    await asyncio.to_thread(prepare_database, account_tables, lineup_tables, tracking_tables)
+    await asyncio.to_thread(prepare_database, account_tables, lineup_tables, tracking_tables, notice_tables, billing.billing_tables, calendar_tables)
     app.state.ranking_task = ranking_routes.start()
 
 
@@ -64,24 +78,12 @@ async def stop_rankings():
         await asyncio.gather(task, return_exceptions=True)
 
 
-@app.api_route("/", methods=["GET", "HEAD"])
-async def home():
-    return FileResponse(BASE_DIR / "static" / "index.html")
-
-
-@app.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
-async def robots():
-    return FileResponse(BASE_DIR / "static" / "robots.txt", media_type="text/plain")
-
-
-@app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
-async def sitemap():
-    return FileResponse(BASE_DIR / "static" / "sitemap.xml", media_type="application/xml")
-
-
-@app.get("/sw.js", include_in_schema=False)
-async def service_worker():
-    return FileResponse(BASE_DIR / "static" / "sw.js", media_type="application/javascript", headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+@app.exception_handler(StarletteHTTPException)
+async def refused(request: Request, exc: StarletteHTTPException):
+    """A visitor with a wrong address gets a page, a script gets the usual short answer."""
+    if exc.status_code == 404 and not request.url.path.startswith(("/api/", "/static/")) and "text/html" in request.headers.get("accept", ""):
+        return site_pages.lost(request)
+    return await http_exception_handler(request, exc)
 
 
 # Provider requests spend our API quota, so only signed-in visitors may start them.
@@ -252,14 +254,15 @@ def _public_base_url(request: Request) -> str:
     return base
 
 
-def _steam_redirect(request: Request, result: str, reason: str | None = None, token: str | None = None) -> RedirectResponse:
+def _steam_redirect(request: Request, result: str, reason: str | None = None, token: str | None = None, link: str | None = None) -> RedirectResponse:
     base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
     if not base:
         base = str(request.base_url).rstrip("/")
     query = {"steam_login": result}
     if reason:
         query["reason"] = reason
-    response = RedirectResponse(f"{base}/?{urlencode(query)}", status_code=303)
+    # Browsers never send the part after # to a server, so a one-time link stays out of every log.
+    response = RedirectResponse(f"{base}/#reset={link}" if link else f"{base}/?{urlencode(query)}", status_code=303)
     response.delete_cookie("steam_oauth_state", path="/api/auth/steam", httponly=True, secure=secure_cookies(), samesite="lax")
     if token:
         set_session_cookie(response, token)
@@ -297,7 +300,7 @@ async def steam_player_summary(steam_id: str) -> dict[str, Any] | None:
 
 
 @app.get("/api/auth/steam")
-async def steam_auth_start(request: Request, intent: str = Query(default="login", pattern="^(login|link)$")):
+async def steam_auth_start(request: Request, intent: str = Query(default="login", pattern="^(login|link|reset)$")):
     user_id = None
     if intent == "link":
         user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
@@ -305,7 +308,8 @@ async def steam_auth_start(request: Request, intent: str = Query(default="login"
             raise HTTPException(status_code=401, detail="Steam’i bağlamak için önce Vantap hesabına giriş yap.")
         user_id = user["user_id"]
     base = _public_base_url(request)
-    state = secrets.token_urlsafe(32)
+    # The state comes back unchanged from Steam and is checked, so it can carry what the visitor wants.
+    state = ("reset." if intent == "reset" else "") + secrets.token_urlsafe(32)
     await asyncio.to_thread(create_steam_login_state, state, user_id)
     return_to = f"{base}/api/auth/steam/callback?state={quote(state)}"
     params = {
@@ -359,6 +363,13 @@ async def steam_auth_callback(request: Request):
     except httpx.HTTPError:
         return _steam_redirect(request, "error", "verify")
     steam_id = match.group(1)
+    if state.startswith("reset."):
+        owner = await asyncio.to_thread(find_user, steam_id=steam_id)
+        if not owner:
+            return _steam_redirect(request, "error", "unknown")
+        if not steam_only(owner):
+            return _steam_redirect(request, "reset", link=await asyncio.to_thread(create_link, owner["user_id"], "reset"))
+        # Opened with Steam, so there is no password to renew. This sign-in is what they need.
     summary = await steam_player_summary(steam_id)
     persona_name = str(summary.get("personaname") or "") if summary else None
     avatar_url = str(summary.get("avatarfull") or "") if summary else None
@@ -455,12 +466,24 @@ def account_payload(user: dict[str, Any]) -> dict[str, Any]:
         "steam_only_login": bool(steam_id and user["username"] == f"steam_{steam_id}"),
         "steam_persona_name": user.get("steam_persona_name"),
         "steam_avatar_url": user.get("steam_avatar_url"),
+        "email": user.get("email"),
+        "email_verified": user.get("email_verified_at") is not None,
+        "mail_service": mail.ready(),
+        "mail": user.get("mail_consent_at") is not None,
         "persistent_storage": persistent_storage_configured(),
     }
 
 
 def valid_local_username(value: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z0-9_.-]{3,32}", value) and not re.fullmatch(r"steam_\d{17}", value, re.IGNORECASE))
+
+
+def email_address(value: Any) -> str:
+    """The address in the form we store it. Only a sent mail can prove that it works."""
+    value = value.strip().lower() if isinstance(value, str) else ""
+    if len(value) > 254 or not re.fullmatch(r"[^\s@<>\"(),:;]{1,64}@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]", value):
+        raise HTTPException(status_code=400, detail="Geçerli bir e-posta adresi gir.")
+    return value
 
 
 def faceit_nickname(value: str) -> str:
@@ -497,6 +520,56 @@ def set_session_cookie(response: Response, token: str) -> None:
     )
 
 
+_later: set[asyncio.Task] = set()
+
+
+def later(work) -> None:
+    """Letters are sent after the answer. The time an answer takes must not tell whether an account exists."""
+    task = asyncio.create_task(work)
+    _later.add(task)
+    task.add_done_callback(_later.discard)
+
+
+def site_address() -> str:
+    return os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/") or "http://localhost:8000"
+
+
+def shown_name(user: dict[str, Any]) -> str:
+    return user.get("steam_persona_name") or user["username"]
+
+
+async def ask_for_proof(user: dict[str, Any], lang: Any) -> None:
+    if user.get("email") and not user.get("email_verified_at") and mail.ready():
+        link = await asyncio.to_thread(create_link, user["user_id"], "verify", user["email"])
+        await mail.send(user["email"], "verify", str(lang), f"{site_address()}/#verify={link}", name=shown_name(user))
+
+
+async def send_reset(name: str, lang: Any) -> None:
+    user = await asyncio.to_thread(find_user, name)
+    if not user or not user.get("email"):
+        return
+    if steam_only(user):
+        await mail.send(user["email"], "steam", str(lang), site_address(), name=shown_name(user))
+        return
+    link = await asyncio.to_thread(create_link, user["user_id"], "reset", user["email"])
+    await mail.send(user["email"], "reset", str(lang), f"{site_address()}/#reset={link}", name=shown_name(user))
+
+
+async def confirm_password(user: dict[str, Any], password: Any) -> None:
+    """A stolen session must not become a way to guess the password from many addresses."""
+    if steam_only(user):
+        return
+    attempts = ("password-user", user["user_id"])
+    retry = limiter.hit(attempts, 10, 900)
+    if retry:
+        raise HTTPException(429, TOO_MANY, headers={"Retry-After": str(retry)})
+    try:
+        await asyncio.to_thread(check_password, user["user_id"], password)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    limiter.clear(attempts)
+
+
 @app.post("/api/account/register")
 async def register_account(payload: dict[str, Any], request: Request, response: Response):
     username = str(payload.get("username", "")).strip()
@@ -507,13 +580,19 @@ async def register_account(payload: dict[str, Any], request: Request, response: 
         raise HTTPException(status_code=400, detail="Parola 8-128 karakter arasında olmalı.")
     if weak_password(password, username):
         raise HTTPException(status_code=400, detail=WEAK_PASSWORD)
+    # Before the legal pages exist nobody can agree to them, and we ask for no address.
+    legal = legal_ready()
+    email = email_address(payload.get("email")) if legal else None
+    if legal and payload.get("terms") is not True:
+        raise HTTPException(status_code=400, detail="Kayıt olmak için Kullanım Şartları’nı kabul etmen gerekiyor.")
     try:
-        user = await asyncio.to_thread(create_user, username, password)
+        user = await asyncio.to_thread(create_user, username, password, email, legal and payload.get("mail") is True, legal)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     await end_session(request.cookies.get("cs2coach_session"))
     token = await asyncio.to_thread(create_session, user["user_id"])
     set_session_cookie(response, token)
+    later(ask_for_proof(user, payload.get("lang")))
     return account_payload(user)
 
 
@@ -526,9 +605,9 @@ async def login_account(payload: dict[str, Any], request: Request, response: Res
     retry = limiter.hit(attempts, 30, 900)
     if retry:
         raise HTTPException(status_code=429, detail=TOO_MANY, headers={"Retry-After": str(retry)})
-    user = await asyncio.to_thread(authenticate_user, username, password) if len(username) <= 64 and len(password) <= 128 else None
+    user = await asyncio.to_thread(authenticate_user, username, password) if len(username) <= 254 and len(password) <= 128 else None
     if not user:
-        raise HTTPException(status_code=401, detail="Kullanıcı adı veya parola hatalı.")
+        raise HTTPException(status_code=401, detail="Giriş bilgilerin hatalı.")
     limiter.clear(attempts)
     await end_session(request.cookies.get("cs2coach_session"))
     token = await asyncio.to_thread(create_session, user["user_id"])
@@ -568,7 +647,6 @@ async def update_password(payload: dict[str, Any], request: Request, response: R
         raise HTTPException(400, "Yeni parola eskisinden farklı olmalı.")
     if weak_password(new, user["username"]):
         raise HTTPException(400, WEAK_PASSWORD)
-    # A stolen session must not become a way to guess the password from many addresses.
     attempts = ("password-user", user["user_id"])
     retry = limiter.hit(attempts, 10, 900)
     if retry:
@@ -581,7 +659,106 @@ async def update_password(payload: dict[str, Any], request: Request, response: R
     forget_user_sessions(user["user_id"])
     # Only this browser stays signed in, with a new token.
     set_session_cookie(response, await asyncio.to_thread(create_session, user["user_id"]))
+    later(mail.send(user.get("email"), "changed", str(payload.get("lang")), site_address(), name=shown_name(user)))
     return account_payload(user)
+
+
+@app.post("/api/account/forgot")
+async def forgot_password(payload: dict[str, Any]):
+    """The answer is the same whether or not the account exists."""
+    name = str(payload.get("name", "")).strip()
+    if not 3 <= len(name) <= 254:
+        raise HTTPException(400, "E-postanı veya kullanıcı adını yaz.")
+    if not mail.ready():
+        raise HTTPException(503, "E-posta gönderimi henüz açık değil. Steam bağladıysan parolanı Steam ile yenileyebilirsin.")
+    later(send_reset(name, payload.get("lang")))
+    return {"ok": True}
+
+
+@app.post("/api/account/reset")
+async def renew_password(payload: dict[str, Any], request: Request, response: Response):
+    token, new = str(payload.get("token", ""))[:200], payload.get("password")
+    if not isinstance(new, str) or not 8 <= len(new) <= 128:
+        raise HTTPException(400, "Parola 8-128 karakter arasında olmalı.")
+    if weak_password(new, ""):
+        raise HTTPException(400, WEAK_PASSWORD)
+    try:
+        user_id = await asyncio.to_thread(reset_password, token, new)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    forget_user_sessions(user_id)
+    user = await asyncio.to_thread(get_user, user_id)
+    await end_session(request.cookies.get("cs2coach_session"))
+    set_session_cookie(response, await asyncio.to_thread(create_session, user_id))
+    later(mail.send(user.get("email"), "changed", str(payload.get("lang")), site_address(), name=shown_name(user)))
+    return account_payload(user)
+
+
+@app.post("/api/account/verify")
+async def confirm_email(payload: dict[str, Any]):
+    try:
+        await asyncio.to_thread(verify_email, str(payload.get("token", ""))[:200])
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    return {"ok": True}
+
+
+@app.post("/api/account/verify/send")
+async def resend_proof(payload: dict[str, Any], request: Request):
+    user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
+    if not user:
+        raise HTTPException(401, "Önce giriş yap.")
+    if not mail.ready() or not user.get("email"):
+        raise HTTPException(409, "Onay maili şu an gönderilemiyor.")
+    later(ask_for_proof(user, payload.get("lang")))
+    return {"ok": True}
+
+
+@app.get("/api/account/export")
+async def export_account(request: Request):
+    """Everything we keep about the player, as one file."""
+    user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
+    if not user:
+        raise HTTPException(401, "Önce giriş yap.")
+    data = await asyncio.to_thread(export_user, user["user_id"])
+    return JSONResponse(data, headers={"content-disposition": 'attachment; filename="vantap-verilerim.json"'})
+
+
+@app.post("/api/account/email")
+async def update_email(payload: dict[str, Any], request: Request):
+    token = request.cookies.get("cs2coach_session")
+    user = await asyncio.to_thread(get_user_for_session, token)
+    if not user:
+        raise HTTPException(401, "Önce giriş yap.")
+    email = email_address(payload.get("email")) if payload.get("email") else None
+    if email != user.get("email"):  # Whoever owns the address can renew the password.
+        await confirm_password(user, payload.get("password"))
+    try:
+        await asyncio.to_thread(save_email, user["user_id"], email, payload.get("mail") is True)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    updated = await asyncio.to_thread(get_user_for_session, token) or user
+    if email != user.get("email"):
+        later(ask_for_proof(updated, payload.get("lang")))
+    return account_payload(updated)
+
+
+@app.post("/api/account/delete")
+async def delete_account(payload: dict[str, Any], request: Request, response: Response):
+    user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
+    if not user:
+        raise HTTPException(401, "Önce giriş yap.")
+    if payload.get("confirm") is not True:
+        raise HTTPException(400, "Hesabı silmeyi onayla.")
+    await confirm_password(user, payload.get("password"))
+    try:
+        await billing.end_all(user["user_id"])  # Nobody may keep paying for an account that is gone.
+    except billing.BillingError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    await asyncio.to_thread(delete_user, user["user_id"])
+    forget_user_sessions(user["user_id"])
+    response.delete_cookie("cs2coach_session", path="/", httponly=True, secure=secure_cookies(), samesite="strict")
+    return {"authenticated": False, "persistent_storage": persistent_storage_configured()}
 
 
 @app.post("/api/account/faceit")
@@ -965,3 +1142,7 @@ async def coach_report(payload: dict[str, Any]):
         "recommendations": report,
         "segments_count": len(segments),
     }
+
+
+# Last, because it takes every address with a single name.
+app.include_router(site_pages.router)

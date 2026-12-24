@@ -22,9 +22,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import extract_lineups as x
 
-CLIPS = x.ROOT / "clips"
-POSTERS = x.ROOT / "static" / "lineup-posters"
+# PREPARED_DIR keeps a new set apart until it has been looked at.
+CLIPS = Path(os.environ["PREPARED_DIR"]) / "clips" if os.getenv("PREPARED_DIR") else x.ROOT / "clips"
+POSTERS = Path(os.environ["PREPARED_DIR"]) / "lineup-posters" if os.getenv("PREPARED_DIR") else x.ROOT / "static" / "lineup-posters"
 AIM, LANDING = 2.6, 4.0  # Seconds: just before the release, and the cut to the landing.
+# The recordings are the top 648 rows of a 720 row picture, so players aim at row 360, not at the middle.
+AIM_POINT = 640, 360
 START_GAP, LANDING_GAP, ANGLE_GAP = 25, 60, 4  # units, units, degrees
 
 
@@ -43,6 +46,16 @@ def mismatch(row, throw):
     return ""
 
 
+def crosshair(until=None):
+    """Many pros play with a dot of a few pixels that vanishes in the video. Draw a bright one around it."""
+    gap, length, width, (cx, cy) = 8, 18, 4, AIM_POINT
+    half, when = width // 2, f":enable='lt(t,{until})'" if until else ""
+    parts = [(gap, -half, length, width), (-gap - length, -half, length, width), (-half, gap, width, length),
+             (-half, -gap - length, width, length), (-half, -half, width, width)]
+    return ",".join(f"drawbox=x={cx + a - edge}:y={cy + b - edge}:w={w + 2 * edge}:h={h + 2 * edge}:color={color}:t=fill{when}"
+                    for edge, color in ((2, "black@0.9"), (0, "0x2BFF5A")) for a, b, w, h in parts)
+
+
 def timed(early):
     """Filter that delays the throw by `early` seconds and leaves the landing where it is."""
     if not early:
@@ -56,11 +69,11 @@ def encode(ffmpeg, source, name, throw_only, early=0):
     if not clip.exists():
         part = clip.with_suffix(".part.mp4")
         cut = ["-t", str(LANDING - .05)] if throw_only else []
-        subprocess.run([ffmpeg, "-y", "-v", "error", "-i", str(source), *cut, "-an", "-map_metadata", "-1", "-vf", timed(early), "-c:v", "libx264", "-preset", "slower",
-                        "-crf", "30", "-pix_fmt", "yuv420p", "-force_key_frames", f"{AIM},{LANDING}", "-threads", "3", "-movflags", "+faststart", str(part)], check=True)
+        subprocess.run([ffmpeg, "-y", "-v", "error", "-i", str(source), *cut, "-an", "-map_metadata", "-1", "-vf", f"{timed(early)},{crosshair(LANDING - .02)},unsharp=5:5:0.5", "-c:v", "libx264", "-preset", "slower",
+                        "-crf", "26", "-pix_fmt", "yuv420p", "-force_key_frames", f"{AIM},{LANDING}", "-threads", "3", "-movflags", "+faststart", str(part)], check=True)
         part.replace(clip)
     if not poster.exists():
-        subprocess.run([ffmpeg, "-y", "-v", "error", "-ss", str(AIM - early), "-i", str(source), "-frames:v", "1", "-vf", "scale=640:-2", "-c:v", "libwebp", "-quality", "72", str(poster)], check=True)
+        subprocess.run([ffmpeg, "-y", "-v", "error", "-ss", str(AIM - early), "-i", str(source), "-frames:v", "1", "-vf", f"{crosshair()},scale=960:-2", "-c:v", "libwebp", "-quality", "78", str(poster)], check=True)
     return hashlib.sha256(clip.read_bytes()).hexdigest()[:8]
 
 
@@ -85,10 +98,14 @@ def main():
             refused[shot["id"]] = reason
         else:
             jobs.append((source, shot["id"], shot["id"] in review["throw_only"], review.get("early", {}).get(shot["id"], 0)))
-    CLIPS.mkdir(exist_ok=True)
-    POSTERS.mkdir(exist_ok=True)
+    CLIPS.mkdir(parents=True, exist_ok=True)
+    POSTERS.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max(1, (os.cpu_count() or 4) // 4)) as pool:
         versions = list(pool.map(lambda job: encode(ffmpeg, *job), jobs))
+    if os.getenv("PREPARED_DIR"):
+        size = sum((CLIPS / f"{name}.mp4").stat().st_size for _, name, *_ in jobs)
+        print(f"{len(jobs)} klip {CLIPS} klasöründe hazır ({size / 1e6:.0f} MB). Katalog değişmedi.")
+        return
     for row in seed:
         row.pop("clip", None)
     for (_, name, *_), version in zip(jobs, versions):

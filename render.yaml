@@ -1,6 +1,7 @@
 services:
   - type: web
-    name: cs2-coach
+    name: vantap
+    region: frankfurt
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
@@ -14,6 +15,26 @@ services:
       - key: STEAM_API_KEY
         sync: false
       - key: PUBLIC_BASE_URL
+        sync: false
+      - key: OPERATOR_NAME
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: OPERATOR_ADDRESS
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: BILLING_PROVIDER
+        sync: false
+      - key: PADDLE_API_KEY
+        sync: false
+      - key: PADDLE_CLIENT_TOKEN
+        sync: false
+      - key: PADDLE_WEBHOOK_SECRET
+        sync: false
+      - key: PADDLE_PRICE_PLUS
         sync: false
       - key: FACEIT_GAME_ID
         value: cs2

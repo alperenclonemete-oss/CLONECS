@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vantap Plus</title><meta name="description" content="Haftalık rapor ve antrenman takvimi. Aylık abonelik, istediğin an iptal.">
+<link rel="icon" type="image/svg+xml" href="/static/vantap-mark.svg?v=2"><link rel="stylesheet" href="/static/legal.css?v=vt1"><link rel="stylesheet" href="/static/plus.css?v=vt1">
+</head>
+<body class="plus" data-provider="{{provider}}" data-token="{{token}}"<!--if:practice--> data-practice<!--/if-->>
+<header><a href="/" aria-label="Vantap"><img src="/static/vantap.svg?v=2" alt="Vantap"></a><button type="button" lang="tr">Türkçe</button><button type="button" lang="en">English</button></header>
+<main>
+<article lang="tr">
+<h1>vantap Plus</h1>
+<p class="lead">Haftalık rapor ve antrenman takvimi. Aylık abonelik.</p>
+<!--if:practice--><p class="practice">Deneme modu. Gerçek para çekilmez, bu sayfayı yalnızca sen görüyorsun.</p><!--/if-->
+<div class="offer">
+<section>
+<h2>Haftalık rapor</h2>
+<p>Son 7 günün önceki haftayla yan yana: ADR, K/D, HS ve harita harita galibiyetin. En iyi maçın da orada.</p>
+<h2>Antrenman takvimi</h2>
+<p>Günlerini ve saatini seç. Her güne lobide geride kaldığın bir konu düşer, telefonunun takvimi 10 dakika önce haber verir.</p>
+<p class="free">Lineup’lar, taktikler, Pro Config, sunucular, maç istatistikleri ve günlük plan ücretsiz kalır.</p>
+</section>
+<section class="buy">
+<!--if:!open--><p class="big">Henüz satışta değil</p><p>Haftalık rapor ve antrenman takvimi şimdilik herkese açık.</p><a class="go" href="/#/training">Antrenmana git</a><!--/if-->
+<!--if:open-->
+<div data-view="load" role="status">Yükleniyor…</div>
+<div data-view="guest" hidden><p>Plus hesabına bağlanır. Önce giriş yap veya kayıt ol.</p><button type="button" class="go" data-sign-in>Giriş yap</button></div>
+<div data-view="buy" hidden>
+<p class="price"><strong data-price></strong> <span>/ ay, vergiler dahil</span></p>
+<ul><li>Her ay aynı fiyatla yenilenir, sen iptal edene kadar.</li><li>Ayarlar’dan istediğin an iptal edersin.</li><li>İlk 14 gün içinde paranın tamamını geri alırsın.</li></ul>
+<label><input type="checkbox"> <span><a href="/refunds" target="_blank">Abonelik ve iade</a> koşullarını ve <a href="/terms" target="_blank">Kullanım Şartları</a>’nı okudum. Plus’ın hemen açılmasını istiyorum.</span></label>
+<button type="button" class="go" data-buy>Siparişi onayla ve öde</button>
+<p class="seller"><!--if:paddle-->Ödemeyi satıcı olarak Paddle alır ve faturanı gönderir. <!--/if-->Hizmeti {{operator}} sunar. <a href="/contact">İletişim</a></p>
+</div>
+<div data-view="wait" hidden role="status"><p class="big">Ödemen kontrol ediliyor</p><p>Bu sayfa açık kalsın, genelde birkaç saniye sürer.</p></div>
+<div data-view="done" hidden><p class="big">Plus açık</p><p data-until></p><a class="go" href="/#/training">Haftana bak</a><p class="seller"><a href="/#/settings">Aboneliğini Ayarlar’dan yönet</a></p></div>
+<p class="error" role="alert" hidden></p>
+<!--/if-->
+</section>
+</div>
+<nav class="legal-links"><a href="/terms">Kullanım Şartları</a><a href="/privacy">Gizlilik Politikası</a><a href="/refunds">Abonelik ve iade</a><a href="/contact">İletişim</a></nav>
+</article>
+<article lang="en">
+<h1>vantap Plus</h1>
+<p class="lead">A weekly report and a training calendar. Monthly subscription.</p>
+<!--if:practice--><p class="practice">Practice mode. No real money is taken, and only you can see this page.</p><!--/if-->
+<div class="offer">
+<section>
+<h2>Weekly report</h2>
+<p>Your last 7 days next to the week before: ADR, K/D, HS and your wins map by map. Your best match is there too.</p>
+<h2>Training calendar</h2>
+<p>Pick your days and your hour. Each day gets a topic where you trail your lobbies, and your phone’s calendar reminds you 10 minutes before.</p>
+<p class="free">Lineups, tactics, Pro Config, servers, match stats and the daily plan stay free.</p>
+</section>
+<section class="buy">
+<!--if:!open--><p class="big">Not on sale yet</p><p>The weekly report and the training calendar are open to everyone for now.</p><a class="go" href="/#/training">Go to training</a><!--/if-->
+<!--if:open-->
+<div data-view="load" role="status">Loading…</div>
+<div data-view="guest" hidden><p>Plus belongs to an account. Sign in or sign up first.</p><button type="button" class="go" data-sign-in>Sign in</button></div>
+<div data-view="buy" hidden>
+<p class="price"><strong data-price></strong> <span>/ month, taxes included</span></p>
+<ul><li>Renews every month at the same price until you cancel.</li><li>Cancel in Settings at any time.</li><li>Get all of your money back within the first 14 days.</li></ul>
+<label><input type="checkbox"> <span>I have read the <a href="/refunds" target="_blank">subscription and refund rules</a> and the <a href="/terms" target="_blank">Terms of Service</a>. I want Plus to start right away.</span></label>
+<button type="button" class="go" data-buy>Confirm order and pay</button>
+<p class="seller"><!--if:paddle-->Paddle takes the payment as the seller of record and sends your invoice. <!--/if-->The service is provided by {{operator}}. <a href="/contact">Contact</a></p>
+</div>
+<div data-view="wait" hidden role="status"><p class="big">Checking your payment</p><p>Keep this page open, it usually takes a few seconds.</p></div>
+<div data-view="done" hidden><p class="big">Plus is on</p><p data-until></p><a class="go" href="/#/training">See your week</a><p class="seller"><a href="/#/settings">Manage your subscription in Settings</a></p></div>
+<p class="error" role="alert" hidden></p>
+<!--/if-->
+</section>
+</div>
+<nav class="legal-links"><a href="/terms">Terms of Service</a><a href="/privacy">Privacy Policy</a><a href="/refunds">Subscription and refunds</a><a href="/contact">Contact</a></nav>
+</article>
+</main>
+<!--if:paddle--><script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<!--/if--><script src="/static/legal.js?v=vt1"></script><!--if:open--><script src="/static/plus.js?v=vt1"></script><!--/if-->
+</body>
+</html>

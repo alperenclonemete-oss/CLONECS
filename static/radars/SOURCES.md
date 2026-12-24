@@ -40,9 +40,9 @@ labeled approximate/2024. The two Dust2 Mid-to-B destinations use the approximat
 CT passage (51%,25%), corrected against landing screenshots.
 
 ## Radar and image assets
-The *_radar_psd.png game assets are from
+The *_radar_psd.webp game assets are from
 https://github.com/ees-q/cs2_radar_map_files except Cache, from
-https://github.com/MurkyYT/cs2-map-icons/blob/main/images/radars/de_cache_radar_psd.png .
+https://github.com/MurkyYT/cs2-map-icons/blob/main/images/radars/de_cache_radar_psd.webp .
 Game imagery remains the property of its respective owners.
 The included radar images cover the current catalog and its supported floors.
 

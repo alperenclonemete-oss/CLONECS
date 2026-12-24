@@ -185,8 +185,7 @@ body .server-picks .button-cta{font-weight:800}
 
 body #authModal.auth-modal{inset:0;max-width:none;max-height:none;overflow:hidden}
 body #authModal .auth-modal-backdrop{border-radius:0!important;padding:0}
-body #authModal :is(.modal-intro,small,label,.auth-modal-tab,.muted,.notice,.auth-dialog p){color:#c9d0de}
-body #authModal .auth-modal-tab.is-active{background:#30445e;color:white}
+body #authModal :is(.modal-intro,small,label,.muted,.notice,.auth-dialog p){color:#c9d0de}
 body #authModal .auth-dialog{max-height:calc(100dvh - 40px);overflow:auto}
 body #authModal .auth-close{border-radius:50%!important;min-height:42px}
 body #authModal button.auth-modal-backdrop:hover{transform:none;box-shadow:none}
@@ -213,7 +212,7 @@ body .tab-panel .server-picks details article+article{margin-top:12px}
  body .site-header .cl-public-nav{margin-inline:auto}
 }
 
-body #authModal :is(.auth-or-divider span,.modal-security){color:#bec9d8;font-size:13px}
+body #authModal .auth-or-divider span{color:#bec9d8;font-size:13px}
 body #lineupsTab button[data-team] small{color:inherit;opacity:1}
 body #tacticsTab :is([data-play],[data-rewind],[data-undo],[data-clear]){color:#121c27;background:#9ccaff;border:1px solid #b2d8ff}
 body #tacticsTab :is([data-play],[data-rewind],[data-undo],[data-clear]):hover:not(:disabled){background:#c1dcff}
@@ -309,7 +308,7 @@ body .vt-alt-guide a{color:#a4ccff}
 #landingPage #cl-product .quick-guide{width:100%;min-width:0}
 #landingPage #cl-product .cl-preview-exercises li{padding:12px 0}
 #landingPage #cl-product #preview-training .cl-inline-link{justify-self:center}
-#landingPage #lineupScene .vt-mirage{position:absolute;inset:0;pointer-events:none;opacity:.52;mix-blend-mode:screen;background:url('/static/radars/de_mirage_radar_psd.png') center 36%/clamp(650px,76vw,1480px) auto no-repeat,linear-gradient(#c9dfff13 1px,transparent 1px) center/48px 48px,linear-gradient(90deg,#c9dfff13 1px,transparent 1px) center/48px 48px;mask-image:radial-gradient(ellipse 65% 58% at center,#0009 12%,#000b 54%,transparent)}
+#landingPage #lineupScene .vt-mirage{position:absolute;inset:0;pointer-events:none;opacity:.52;mix-blend-mode:screen;background:url('/static/radars/de_mirage_radar_psd.webp') center 36%/clamp(650px,76vw,1480px) auto no-repeat,linear-gradient(#c9dfff13 1px,transparent 1px) center/48px 48px,linear-gradient(90deg,#c9dfff13 1px,transparent 1px) center/48px 48px;mask-image:radial-gradient(ellipse 65% 58% at center,#0009 12%,#000b 54%,transparent)}
 #landingPage #lineupScene{isolation:isolate}
 #landingPage #lineupScene .trajectory path{stroke:#c9b8ff;stroke-width:2.5;opacity:1}
 #landingPage #lineupScene .lineup-grenade{width:clamp(54px,6.6vw,94px);mix-blend-mode:screen}
@@ -412,7 +411,7 @@ body .vt-alt-guide a{color:#a4ccff}
 .atlas-board{position:absolute;aspect-ratio:1;height:112%;max-width:98%;transform:rotateX(38deg) rotateZ(-19deg);transform-style:preserve-3d;transition:transform .6s}
 .atlas-board img,.atlas-board svg,.atlas-board:before,.atlas-board:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .atlas-board img{filter:grayscale(1) sepia(.9) hue-rotate(177deg) saturate(2.1) brightness(1.8);opacity:.96}
-.atlas-board:before,.atlas-board:after{content:'';mask:url(/static/radars/de_mirage_radar_psd.png) center/contain no-repeat;background:#426b9e;transform:translateZ(-7px)}
+.atlas-board:before,.atlas-board:after{content:'';mask:url(/static/radars/de_mirage_radar_psd.webp) center/contain no-repeat;background:#426b9e;transform:translateZ(-7px)}
 .atlas-board:after{background:#161e30;transform:translateZ(-16px)}
 .atlas-board svg{transform:translateZ(4px);filter:drop-shadow(0 0 5px #719efe)}
 .vt-atlas span{position:absolute;right:10%;bottom:12%;display:flex;align-items:center;gap:13px;letter-spacing:.16em;font:800 12px var(--vt-type);padding:8px 14px;background:#172439e8;border:1px solid #8dc8ff55;color:#ddecff;border-radius:40px}

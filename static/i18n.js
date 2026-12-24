@@ -13,7 +13,7 @@
     'script','style','code','pre','textarea','[contenteditable]','[data-no-translate]',
     '#profileWidgetName','#profileMenuAccount','#profileWidgetInitials','.config-player-name',
     '.settings-player-card h2','.settings-player-initials','.profile .name','.server-card h3',
-    '.steam-profile-copy h2','#configSelectedTeam','.config-team-name'
+    '#settingsEmail[data-no-translate]','.steam-profile-copy h2','#configSelectedTeam','.config-team-name'
   ].join(',');
   const word = k => rows.get(k)?.[col] || k;
   const labels = {

@@ -295,7 +295,7 @@ PAGE = """<!doctype html><html lang="tr"><meta charset="utf-8"><title>%(map)s at
 label{display:flex;gap:14px;align-items:center;padding:12px;margin-bottom:8px;background:#1b222d;border-radius:12px;cursor:pointer}label:hover,label:focus-within{background:#27384e}label:has(input[type=checkbox]:checked){outline:2px solid #8fd3a8}
 input[type=checkbox]{width:22px;height:22px}input[type=text]{width:100%%;box-sizing:border-box;background:#12171f;color:#fff;border:1px solid #3a4659;border-radius:8px;padding:8px;font:inherit}label>span{flex:1}small{display:block;color:#b8c7dc}code{font-size:12px;user-select:all;overflow-wrap:anywhere}
 button{position:sticky;bottom:16px;width:100%%;padding:14px;border:0;border-radius:12px;background:#a4d4ff;color:#101722;font:700 16px system-ui;cursor:pointer}</style>
-<main><div id="map"><img src="../../static/radars/de_%(map)s_radar_psd.png" alt=""><svg viewBox="0 0 100 100"></svg></div>
+<main><div id="map"><img src="../../static/radars/de_%(map)s_radar_psd.webp" alt=""><svg viewBox="0 0 100 100"></svg></div>
 <div><h1>%(map)s: %(count)d aday atış</h1><p>%(note)s Beğendiklerini işaretle, adını düzelt, en altta kaydet. Üstüne gelince haritada görünür.</p><div id="rows"></div><button id="save">Seçilenleri kaydet</button></div></main>
 <script>const rows=%(data)s,box=document.getElementById('rows'),svg=document.querySelector('svg');
 const kinds={smoke:'Smoke',flash:'Flash',molotov:'Molotof',he:'HE'};

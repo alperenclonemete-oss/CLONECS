@@ -2,6 +2,7 @@ import asyncio
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 from account_store import get_user_for_session
+from match_notices import notice_state, turn_off, turn_on
 from match_tracking import connect_tracking, disconnect_tracking, tracking_status, cipher
 
 router = APIRouter(prefix="/api/cs2")
@@ -10,6 +11,10 @@ router = APIRouter(prefix="/api/cs2")
 class ConnectBody(BaseModel):
     auth_code: str = Field(min_length=1, max_length=32)
     share_code: str = Field(min_length=1, max_length=64)
+
+
+class NoticeBody(BaseModel):
+    lang: str = Field(default="tr", max_length=5)
 
 
 async def account(request):
@@ -46,3 +51,26 @@ async def disconnect(request: Request):
     user = await account(request)
     await asyncio.to_thread(disconnect_tracking, user["user_id"])
     return {"disconnected": True}
+
+
+@router.get("/notices")
+async def notices(request: Request):
+    user = await account(request)
+    return await asyncio.to_thread(notice_state, user["user_id"], user["steam_id"])
+
+
+@router.post("/notices")
+async def notices_on(body: NoticeBody, request: Request):
+    user = await account(request)
+    try:
+        await asyncio.to_thread(turn_on, user["user_id"], user["steam_id"], body.lang)
+    except ValueError as exc:
+        raise HTTPException(503, str(exc))
+    return await asyncio.to_thread(notice_state, user["user_id"], user["steam_id"])
+
+
+@router.delete("/notices")
+async def notices_off(request: Request):
+    user = await account(request)
+    await asyncio.to_thread(turn_off, user["user_id"])
+    return await asyncio.to_thread(notice_state, user["user_id"], user["steam_id"])

@@ -12,7 +12,7 @@ async function open(browser, mode) {
   const page = await browser.newPage({
     viewport: mobile ? {width:390,height:844} : {width:1400,height:880},
     reducedMotion: mode === 'reduce' ? 'reduce' : 'no-preference',
-    isMobile: mobile, hasTouch: mobile, locale:'tr-TR', serviceWorkers: 'block'
+    isMobile: mobile, hasTouch: mobile, locale:'tr-TR',serviceWorkers: 'block'
   });
   page.setDefaultTimeout(5000);
   page.on('pageerror', error => {errors.push(error.message); console.error(error.message)});
@@ -28,6 +28,12 @@ async function open(browser, mode) {
     return route.fulfill({path:file});
   });
   await page.goto(endpoint);
+  if(mobile){ // A tapped button keeps its colours on a touch screen.
+    await page.evaluate(()=>document.body.insertAdjacentHTML('beforeend','<div class="ng" id="probe" style="position:fixed;inset:0 auto auto 0;z-index:99999"><button type="button">x</button></div>'));
+    await page.locator('#probe button').hover();
+    assert.notEqual(await page.locator('#probe button').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)');
+    await page.evaluate(()=>document.querySelector('#probe').remove());
+  }
   await page.waitForTimeout(750);
   assert(await page.locator('#cl-hero-title').isVisible());
   assert.equal(await page.locator('.vf').count(),8);

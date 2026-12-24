@@ -57,7 +57,7 @@ vm.createContext(context);vm.runInContext(fs.readFileSync('static/lineup-catalog
    const nodes=Object.values(parseKV3(fs.readFileSync(file,'utf8'))),id=r.id.replace(/^(annotations|valve)-/,'');
    assert.deepEqual(r.worldStart,nodes.find(n=>n?.Id===id).Position);
    assert.deepEqual(r.worldTarget,nodes.find(n=>n?.MasterNodeId===id&&n.SubType==='destination').Position);
-   if(['nuke','train','vertigo'].includes(r.map))for(const f of [r.startFloor,r.targetFloor])assert.ok(fs.existsSync('static/radars/de_'+r.map+(f==='lower'?'_lower':'')+'_radar_psd.png'));
+   if(['nuke','train','vertigo'].includes(r.map))for(const f of [r.startFloor,r.targetFloor])assert.ok(fs.existsSync('static/radars/de_'+r.map+(f==='lower'?'_lower':'')+'_radar_psd.webp'));
  }
  assert.ok(seed.some(r=>r.map==='vertigo'&&r.startFloor!==r.targetFloor));
  console.log('PASS: every source row, all 10 maps, CT/T and grenade filters, 16 photo records, source-coordinate parity, floor assets, storage and clustering');

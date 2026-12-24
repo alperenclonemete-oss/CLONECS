@@ -14,6 +14,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
+from site_info import legal_ready
+
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
@@ -110,14 +112,33 @@ def account_tables(cur: Any) -> None:
             user_id TEXT NOT NULL REFERENCES coach_users(user_id) ON DELETE CASCADE,
             expires_at BIGINT NOT NULL
         )"""])
-    columns = ("steam_id", "steam_persona_name", "steam_avatar_url")
+    columns = {"steam_id": "TEXT", "steam_persona_name": "TEXT", "steam_avatar_url": "TEXT", "email": "TEXT", "mail_consent_at": "BIGINT", "email_verified_at": "BIGINT"}
     if DATABASE_URL:
-        added = [f"ALTER TABLE coach_users ADD COLUMN IF NOT EXISTS {column} TEXT" for column in columns]
+        added = [f"ALTER TABLE coach_users ADD COLUMN IF NOT EXISTS {column} {kind}" for column, kind in columns.items()]
     else:
         present = {row["name"] for row in cur.execute("PRAGMA table_info(coach_users)").fetchall()}
-        added = [f"ALTER TABLE coach_users ADD COLUMN {column} TEXT" for column in columns if column not in present]
+        added = [f"ALTER TABLE coach_users ADD COLUMN {column} {kind}" for column, kind in columns.items() if column not in present]
     run_all(cur, added + [
         "CREATE UNIQUE INDEX IF NOT EXISTS coach_users_steam_id_unique ON coach_users(steam_id)",
+        "CREATE UNIQUE INDEX IF NOT EXISTS coach_users_email_unique ON coach_users(email)",
+        # Every yes and no, with the text version it was given for. Rows are only ever added.
+        """CREATE TABLE IF NOT EXISTS coach_consents (
+            user_id TEXT NOT NULL REFERENCES coach_users(user_id) ON DELETE CASCADE,
+            kind TEXT NOT NULL,
+            granted INTEGER NOT NULL,
+            version TEXT NOT NULL,
+            created_at BIGINT NOT NULL
+        )""",
+        "CREATE INDEX IF NOT EXISTS coach_consents_user ON coach_consents(user_id)",
+        # One-time links: a new password (reset) or proof of an address (verify).
+        """CREATE TABLE IF NOT EXISTS account_links (
+            token_hash TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL REFERENCES coach_users(user_id) ON DELETE CASCADE,
+            kind TEXT NOT NULL,
+            email TEXT,
+            expires_at BIGINT NOT NULL
+        )""",
+        "CREATE INDEX IF NOT EXISTS account_links_user ON account_links(user_id)",
         "CREATE INDEX IF NOT EXISTS coach_sessions_expiry ON coach_sessions(expires_at)",
         "CREATE INDEX IF NOT EXISTS coach_sessions_user ON coach_sessions(user_id)",
         """CREATE TABLE IF NOT EXISTS steam_login_states (
@@ -135,7 +156,7 @@ def account_tables(cur: Any) -> None:
             PRIMARY KEY(user_id, player_name, team_name)
         )""",
     ])
-    protect_tables(cur, "coach_users", "coach_sessions", "steam_login_states", "coach_favorites")
+    protect_tables(cur, "coach_users", "coach_sessions", "steam_login_states", "coach_favorites", "coach_consents", "account_links")
 
 
 def init_database() -> None:
@@ -174,29 +195,52 @@ def verify_password(password: str, encoded: str) -> bool:
 _UNKNOWN_USER_HASH = hash_password(secrets.token_urlsafe(32))
 
 
-def create_user(username: str, password: str) -> dict[str, Any]:
+# Date of the current terms and privacy texts in static/terms.html and static/privacy.html.
+LEGAL_VERSION = "2026-12-24"
+EMAIL_TAKEN = "Bu e-posta adresi başka bir hesapta kullanılıyor."
+
+
+def record_consent(cur: Any, user_id: str, kind: str, granted: bool) -> None:
+    marks = ", ".join(["%s" if DATABASE_URL else "?"] * 5)
+    cur.execute(f"INSERT INTO coach_consents(user_id, kind, granted, version, created_at) VALUES ({marks})",
+                (user_id, kind, int(granted), LEGAL_VERSION, int(time.time())))
+
+
+def create_user(username: str, password: str, email: str | None = None, mail: bool = False, terms: bool = False) -> dict[str, Any]:
     user_id = str(uuid.uuid4())
     encoded = hash_password(password)
+    now = int(time.time())
+    marks = ", ".join(["%s" if DATABASE_URL else "?"] * 6)
+    mail = bool(mail and email)
     try:
         with connection() as conn:
             with db_cursor(conn) as cur:
-                cur.execute("INSERT INTO coach_users(user_id, username, password_hash, created_at) VALUES (%s, %s, %s, %s)" if DATABASE_URL else "INSERT INTO coach_users(user_id, username, password_hash, created_at) VALUES (?, ?, ?, ?)", (user_id, username, encoded, int(time.time())))
+                cur.execute(f"INSERT INTO coach_users(user_id, username, password_hash, email, mail_consent_at, created_at) VALUES ({marks})",
+                            (user_id, username, encoded, email, now if mail else None, now))
+                if terms:
+                    record_consent(cur, user_id, "terms", True)
+                if mail:
+                    record_consent(cur, user_id, "mail", True)
     except Exception as exc:
         if "unique" in str(exc).lower() or "duplicate" in str(exc).lower():
-            raise ValueError("Bu kullanıcı adı zaten kullanımda.") from exc
+            taken = any(name in str(exc) for name in ("coach_users.email", "coach_users_email_unique"))
+            raise ValueError(EMAIL_TAKEN if taken else "Bu kullanıcı adı zaten kullanımda.") from exc
         raise
-    return {"user_id": user_id, "username": username, "faceit_nickname": None}
+    return {"user_id": user_id, "username": username, "faceit_nickname": None, "email": email, "mail_consent_at": now if mail else None}
 
 
-def authenticate_user(username: str, password: str) -> dict[str, Any] | None:
+def authenticate_user(name: str, password: str) -> dict[str, Any] | None:
+    """Accept the username or the e-mail address. Usernames cannot contain @."""
+    column, value = ("email", name.lower()) if "@" in name else ("username", name)
+    marker = "%s" if DATABASE_URL else "?"
     with connection() as conn:
         with db_cursor(conn) as cur:
-            cur.execute("SELECT user_id, username, password_hash, faceit_nickname, steam_id, steam_persona_name, steam_avatar_url FROM coach_users WHERE username = %s" if DATABASE_URL else "SELECT user_id, username, password_hash, faceit_nickname, steam_id, steam_persona_name, steam_avatar_url FROM coach_users WHERE username = ?", (username,))
+            cur.execute(f"SELECT user_id, username, password_hash, faceit_nickname, steam_id, steam_persona_name, steam_avatar_url, email, mail_consent_at, email_verified_at FROM coach_users WHERE {column} = {marker}", (value,))
             row = cur.fetchone()
     matches = verify_password(password, row["password_hash"] if row else _UNKNOWN_USER_HASH)
     if not row or not matches:
         return None
-    return {"user_id": row["user_id"], "username": row["username"], "faceit_nickname": row["faceit_nickname"], "steam_id": row["steam_id"], "steam_persona_name": row["steam_persona_name"], "steam_avatar_url": row["steam_avatar_url"]}
+    return {key: row[key] for key in row.keys() if key != "password_hash"}
 
 
 def create_steam_login_state(state: str, user_id: str | None = None) -> None:
@@ -233,6 +277,8 @@ def upsert_steam_user(steam_id: str, persona_name: str | None, avatar_url: str |
             username = "steam_" + steam_id
             password_hash = hash_password(secrets.token_urlsafe(48))
             cur.execute("INSERT INTO coach_users(user_id, username, password_hash, steam_id, steam_persona_name, steam_avatar_url, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s)" if DATABASE_URL else "INSERT INTO coach_users(user_id, username, password_hash, steam_id, steam_persona_name, steam_avatar_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", (user_id, username, password_hash, steam_id, persona_name, avatar_url, int(time.time())))
+            if legal_ready():
+                record_consent(cur, user_id, "terms", True)  # The Steam button states this.
     return {"user_id": user_id, "username": username, "faceit_nickname": None, "steam_id": steam_id, "steam_persona_name": persona_name, "steam_avatar_url": avatar_url}
 
 
@@ -269,7 +315,7 @@ def get_user_for_session(token: str | None) -> dict[str, Any] | None:
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     with connection() as conn:
         with db_cursor(conn) as cur:
-            cur.execute("SELECT u.user_id, u.username, u.faceit_nickname, u.steam_id, u.steam_persona_name, u.steam_avatar_url FROM coach_sessions s JOIN coach_users u ON u.user_id=s.user_id WHERE s.token_hash=%s AND s.expires_at>%s" if DATABASE_URL else "SELECT u.user_id, u.username, u.faceit_nickname, u.steam_id, u.steam_persona_name, u.steam_avatar_url FROM coach_sessions s JOIN coach_users u ON u.user_id=s.user_id WHERE s.token_hash=? AND s.expires_at>?", (token_hash, int(time.time())))
+            cur.execute("SELECT u.user_id, u.username, u.faceit_nickname, u.steam_id, u.steam_persona_name, u.steam_avatar_url, u.email, u.mail_consent_at, u.email_verified_at FROM coach_sessions s JOIN coach_users u ON u.user_id=s.user_id WHERE s.token_hash=%s AND s.expires_at>%s" if DATABASE_URL else "SELECT u.user_id, u.username, u.faceit_nickname, u.steam_id, u.steam_persona_name, u.steam_avatar_url, u.email, u.mail_consent_at, u.email_verified_at FROM coach_sessions s JOIN coach_users u ON u.user_id=s.user_id WHERE s.token_hash=? AND s.expires_at>?", (token_hash, int(time.time())))
             row = cur.fetchone()
     return dict(row) if row else None
 
@@ -304,8 +350,144 @@ def change_password(user_id: str, current: str, new: str) -> None:
         if not row or not verify_password(current, row["password_hash"]):
             raise ValueError("Şu anki parolan yanlış.")
         cur.execute(f"UPDATE coach_users SET password_hash={marker} WHERE user_id={marker}", (encoded, user_id))
-        cur.execute(f"DELETE FROM coach_sessions WHERE user_id={marker}", (user_id,))
-        cur.execute(f"DELETE FROM steam_login_states WHERE user_id={marker}", (user_id,))
+        for table in ("coach_sessions", "steam_login_states", "account_links"):
+            cur.execute(f"DELETE FROM {table} WHERE user_id={marker}", (user_id,))
+
+
+def save_email(user_id: str, email: str | None, mail: bool) -> None:
+    marker = "%s" if DATABASE_URL else "?"
+    mail = bool(mail and email)
+    try:
+        with connection() as conn, db_cursor(conn) as cur:
+            if not DATABASE_URL:
+                cur.execute("BEGIN IMMEDIATE")
+            lock = " FOR UPDATE" if DATABASE_URL else ""
+            cur.execute(f"SELECT email, mail_consent_at FROM coach_users WHERE user_id={marker}{lock}", (user_id,))
+            row = cur.fetchone()
+            if not row:
+                return
+            allowed = row["mail_consent_at"] is not None
+            # Permission belongs to one address, so a new address needs its own yes.
+            since = row["mail_consent_at"] if mail and allowed and row["email"] == email else int(time.time()) if mail else None
+            cur.execute(f"UPDATE coach_users SET email={marker}, mail_consent_at={marker} WHERE user_id={marker}", (email, since, user_id))
+            if row["email"] != email:  # The new address is not proven yet, and links sent to the old one must die.
+                cur.execute(f"UPDATE coach_users SET email_verified_at=NULL WHERE user_id={marker}", (user_id,))
+                cur.execute(f"DELETE FROM account_links WHERE user_id={marker}", (user_id,))
+            if mail != allowed or (mail and row["email"] != email):
+                record_consent(cur, user_id, "mail", mail)
+    except Exception as exc:
+        if "unique" in str(exc).lower() or "duplicate" in str(exc).lower():
+            raise ValueError(EMAIL_TAKEN) from exc
+        raise
+
+
+def steam_only(row: Any) -> bool:
+    """Opened with the Steam button and never given a password."""
+    return bool(row["steam_id"] and row["username"] == f'steam_{row["steam_id"]}')
+
+
+def check_password(user_id: str, password: Any) -> None:
+    """Ask again before something that a stolen session must not be able to do."""
+    marker = "%s" if DATABASE_URL else "?"
+    with connection() as conn, db_cursor(conn) as cur:
+        cur.execute(f"SELECT username, steam_id, password_hash FROM coach_users WHERE user_id={marker}", (user_id,))
+        row = cur.fetchone()
+    if row and not steam_only(row) and not (isinstance(password, str) and len(password) <= 128 and verify_password(password, row["password_hash"])):
+        raise ValueError("Şu anki parolan yanlış.")
+
+
+def delete_user(user_id: str) -> None:
+    """Remove the account and, through the foreign keys, everything stored for it."""
+    marker = "%s" if DATABASE_URL else "?"
+    with connection() as conn, db_cursor(conn) as cur:
+        cur.execute(f"DELETE FROM coach_users WHERE user_id={marker}", (user_id,))
+
+
+def get_user(user_id: str) -> dict[str, Any] | None:
+    marker = "%s" if DATABASE_URL else "?"
+    with connection() as conn, db_cursor(conn) as cur:
+        cur.execute(f"SELECT {ACCOUNT_FIELDS} FROM coach_users WHERE user_id={marker}", (user_id,))
+        row = cur.fetchone()
+    return dict(row) if row else None
+
+
+# ---- One-time links
+ACCOUNT_FIELDS = "user_id, username, faceit_nickname, steam_id, steam_persona_name, steam_avatar_url, email, mail_consent_at, email_verified_at"
+LINK_LIFE = {"reset": 3600, "verify": 3 * 86400}
+OLD_LINK = "Bu bağlantının süresi dolmuş veya daha önce kullanılmış. Yenisini iste."
+
+
+def find_user(name: str = "", steam_id: str = "") -> dict[str, Any] | None:
+    column, value = ("steam_id", steam_id) if steam_id else ("email", name.lower()) if "@" in name else ("username", name)
+    marker = "%s" if DATABASE_URL else "?"
+    with connection() as conn, db_cursor(conn) as cur:
+        cur.execute(f"SELECT {ACCOUNT_FIELDS} FROM coach_users WHERE {column}={marker}", (value,))
+        row = cur.fetchone()
+    return dict(row) if row else None
+
+
+def create_link(user_id: str, kind: str, email: str | None = None) -> str:
+    """Only the hash is stored, so a copy of the database opens no account."""
+    token, now = secrets.token_urlsafe(32), int(time.time())
+    marker = "%s" if DATABASE_URL else "?"
+    with connection() as conn, db_cursor(conn) as cur:
+        cur.execute(f"DELETE FROM account_links WHERE expires_at<={marker} OR (user_id={marker} AND kind={marker})", (now, user_id, kind))
+        cur.execute(f"INSERT INTO account_links(token_hash, user_id, kind, email, expires_at) VALUES ({', '.join([marker] * 5)})",
+                    (hashlib.sha256(token.encode()).hexdigest(), user_id, kind, email, now + LINK_LIFE[kind]))
+    return token
+
+
+def _take_link(cur: Any, token: str, kind: str) -> dict[str, Any]:
+    marker = "%s" if DATABASE_URL else "?"
+    cur.execute(f"DELETE FROM account_links WHERE token_hash={marker} AND kind={marker} AND expires_at>{marker} RETURNING user_id, email",
+                (hashlib.sha256(token.encode()).hexdigest(), kind, int(time.time())))
+    row = cur.fetchone()
+    if not row:
+        raise ValueError(OLD_LINK)
+    return dict(row)
+
+
+def reset_password(token: str, new: str) -> str:
+    """Set a password without the old one. Ends every session and returns the account."""
+    marker = "%s" if DATABASE_URL else "?"
+    encoded = hash_password(new)
+    with connection() as conn, db_cursor(conn) as cur:
+        link = _take_link(cur, token, "reset")
+        user_id = link["user_id"]
+        cur.execute(f"UPDATE coach_users SET password_hash={marker} WHERE user_id={marker}", (encoded, user_id))
+        if link["email"]:  # The letter arrived, so the address is proven.
+            cur.execute(f"UPDATE coach_users SET email_verified_at={marker} WHERE user_id={marker} AND email={marker}", (int(time.time()), user_id, link["email"]))
+        for table in ("coach_sessions", "steam_login_states", "account_links"):
+            cur.execute(f"DELETE FROM {table} WHERE user_id={marker}", (user_id,))
+    return user_id
+
+
+def verify_email(token: str) -> None:
+    marker = "%s" if DATABASE_URL else "?"
+    with connection() as conn, db_cursor(conn) as cur:
+        link = _take_link(cur, token, "verify")
+        cur.execute(f"UPDATE coach_users SET email_verified_at={marker} WHERE user_id={marker} AND email={marker}", (int(time.time()), link["user_id"], link["email"]))
+
+
+# What a player may take along. Secrets and hashes are left out.
+EXPORT = {
+    "account": "SELECT username, email, email_verified_at, mail_consent_at, faceit_nickname, steam_id, steam_persona_name, created_at FROM coach_users WHERE user_id=?",
+    "consents": "SELECT kind, granted, version, created_at FROM coach_consents WHERE user_id=? ORDER BY created_at",
+    "favorites": "SELECT player_name, team_name, created_at FROM coach_favorites WHERE user_id=? ORDER BY created_at",
+    "matches": "SELECT share_code, status, result_json, created_at FROM cs2_matches WHERE user_id=? ORDER BY created_at",
+    "calendar": "SELECT days, minutes, start, updated_at FROM training_calendars WHERE user_id=?",
+    "subscriptions": "SELECT provider, plan, status, period_end, ends_at, created_at FROM billing_subscriptions WHERE user_id=? ORDER BY created_at",
+    "payments": "SELECT transaction_id, amount, currency, refunded, paid_at FROM billing_payments WHERE user_id=? ORDER BY paid_at",
+}
+
+
+def export_user(user_id: str) -> dict[str, list[dict[str, Any]]]:
+    found = {}
+    with connection() as conn, db_cursor(conn) as cur:
+        for name, query in EXPORT.items():
+            cur.execute(query.replace("?", "%s") if DATABASE_URL else query, (user_id,))
+            found[name] = [dict(row) for row in cur.fetchall()]
+    return found
 
 
 def save_faceit_nickname(user_id: str, nickname: str | None) -> None:
@@ -325,8 +507,7 @@ def unlink_steam_account(user_id: str, password: str, new_username: str | None) 
         row = cur.fetchone()
         if not row or not row["steam_id"]:
             raise ValueError("Steam hesabı bağlı değil.")
-        steam_only = row["username"] == f'steam_{row["steam_id"]}'
-        if steam_only:
+        if steam_only(row):
             if not new_username:
                 raise ValueError("Vantap için bir kullanıcı adı ve parola belirle.")
             encoded = hash_password(password)

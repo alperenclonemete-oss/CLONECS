@@ -18,7 +18,8 @@ class SecurityTests(unittest.TestCase):
     def setUp(self):
         temp = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(patch.object(store, "DB_PATH", Path(temp) / "accounts.sqlite"))
-        self.enterContext(patch.dict("os.environ", {"PUBLIC_BASE_URL": "https://vantap.example"}))
+        self.enterContext(patch.dict("os.environ", {"PUBLIC_BASE_URL": "https://vantap.example", "OPERATOR_NAME": "Test <Owner>", "CONTACT_EMAIL": "hello@vantap.example",
+                                                    "RESEND_API_KEY": "", "BILLING_PROVIDER": ""}))
         store.init_database()
         init_tracking()
         self.reset()
@@ -37,13 +38,124 @@ class SecurityTests(unittest.TestCase):
     def login(self, name, password, **headers):
         return self.client.post("/api/account/login", json={"username": name, "password": password}, headers=headers)
 
+    def form(self, **changes):
+        return {"username": "player_one", "email": "Player@Example.com", "password": PASSWORD, "terms": True, "mail": False, **changes}
+
+    def register(self, **changes):
+        return self.client.post("/api/account/register", json=self.form(**changes))
+
+    def consents(self):
+        with store.connection() as conn, store.db_cursor(conn) as cur:
+            cur.execute("SELECT kind, granted, version FROM coach_consents ORDER BY rowid")
+            return [(row["kind"], row["granted"]) for row in cur.fetchall() if row["version"] == store.LEGAL_VERSION]
+
+    def test_sign_up_needs_an_address_and_the_terms(self):
+        for email in ("", None, "a@b", "a b@example.com", "a@example..com", "<a>@example.com", "a" * 250 + "@example.com"):
+            self.assertEqual(self.register(email=email).status_code, 400, email)
+        for terms in (False, None, "on"):
+            self.assertEqual(self.register(terms=terms).status_code, 400, terms)
+        security.limiter.clear()
+        account = self.register(mail="on").json()
+        self.assertEqual((account["email"], account["mail"]), ("player@example.com", False))
+        self.assertEqual(self.consents(), [("terms", 1)])
+        taken = self.register(username="player_two")
+        self.assertEqual((taken.status_code, taken.json()["detail"]), (409, store.EMAIL_TAKEN))
+        self.assertIn("kullanıcı adı", self.register(email="other@example.com").json()["detail"])
+
+    def test_either_name_signs_in(self):
+        account = self.register(mail=True).json()
+        for name in ("player_one", "PLAYER@example.com"):
+            data = self.login(name, PASSWORD).json()
+            self.assertEqual((data["account_id"], data["email"], data["mail"]), (account["account_id"], "player@example.com", True))
+        self.assertEqual(self.login("player@example.com", "Wrong-one-123").status_code, 401)
+
+    def test_mail_permission_can_be_given_and_withdrawn(self):
+        self.assertEqual(self.client.post("/api/account/email", json={"email": "a@example.com"}).status_code, 401)
+        self.sign_in()
+        save = lambda email, mail: self.client.post("/api/account/email", json={"email": email, "mail": mail, "password": PASSWORD})
+        self.assertEqual(save("nope", True).status_code, 400)
+        self.assertEqual(save("a@example.com", True).json()["mail"], True)
+        self.assertEqual(save("a@example.com", True).json()["mail"], True)
+        self.assertEqual(save("b@example.com", True).json()["email"], "b@example.com")
+        self.assertEqual(save("b@example.com", False).json()["mail"], False)
+        self.assertEqual(self.consents(), [("mail", 1), ("mail", 1), ("mail", 0)])
+        self.assertEqual((save("", True).json()["email"], self.client.get("/api/account").json()["mail"]), (None, False))
+        store.create_user("other", PASSWORD, "taken@example.com")
+        self.assertEqual(save("taken@example.com", False).status_code, 409)
+
+    def test_deleting_an_account_removes_everything(self):
+        user = self.sign_in()
+        store.set_favorite(user["user_id"], "donk", "Spirit", True)
+        self.client.post("/api/account/email", json={"email": "a@example.com", "mail": True, "password": PASSWORD})
+        delete = lambda **body: self.client.post("/api/account/delete", json=body).status_code
+        self.assertEqual(delete(password=PASSWORD), 400)
+        self.assertEqual(delete(confirm=True), 400)
+        self.assertEqual(delete(confirm=True, password="Wrong-one-123"), 400)
+        self.assertEqual(delete(confirm=True, password=PASSWORD), 200)
+        with store.connection() as conn, store.db_cursor(conn) as cur:
+            for table in ("coach_users", "coach_sessions", "coach_favorites", "coach_consents"):
+                cur.execute(f"SELECT COUNT(*) AS n FROM {table}")
+                self.assertEqual(cur.fetchone()["n"], 0, table)
+        steam = store.upsert_steam_user(STEAM_ID, "Player", None)
+        self.assertEqual(self.consents(), [("terms", 1)])
+        self.client.cookies.set("cs2coach_session", store.create_session(steam["user_id"]))
+        self.assertEqual(delete(confirm=True), 200)
+
+    def test_older_database_gains_the_new_columns(self):
+        with store.connection() as conn:
+            conn.executescript("DROP TABLE coach_consents; DROP INDEX coach_users_email_unique;"
+                               "ALTER TABLE coach_users DROP COLUMN email; ALTER TABLE coach_users DROP COLUMN mail_consent_at;")
+        store.init_database()
+        self.assertEqual(self.register().status_code, 200)
+
+    def test_legal_pages_are_public(self):
+        for path in ("/privacy", "/terms", "/refunds", "/contact"):
+            page = self.client.get(path)
+            self.assertEqual((page.status_code, page.headers["cache-control"]), (200, "no-cache"))
+            self.assertEqual(page.text.count("<article lang="), 2)
+            self.assertIn("Test &lt;Owner&gt;", page.text)
+            self.assertIn("hello@vantap.example", page.text)
+            for left in ("{{", "<!--if", "<mark>"):
+                self.assertNotIn(left, page.text)
+            self.assertEqual(self.client.get(path, headers={"if-none-match": page.headers["etag"]}).status_code, 304)
+
+    def test_without_an_operator_the_old_sign_up_stays(self):
+        """Nobody may be asked to accept terms that name nobody."""
+        with patch.dict("os.environ", {"OPERATOR_NAME": ""}):
+            for path in ("/privacy", "/terms", "/refunds", "/contact"):
+                self.assertEqual(self.client.get(path).status_code, 404, path)
+            page = self.client.get("/").text
+            for part in ('id="registerEmail"', 'id="registerTerms"', "İlk girişte Kullanım Şartları"):
+                self.assertNotIn(part, page)
+            self.assertIn('id="emailRow" hidden', page)
+            self.assertNotIn("/privacy", self.client.get("/sitemap.xml").text)
+            account = self.client.post("/api/account/register", json={"username": "player_one", "password": PASSWORD, "email": "x@example.com"})
+            self.assertEqual((account.status_code, account.json()["email"]), (200, None))
+            self.assertEqual(self.consents(), [])
+        page = self.client.get("/").text
+        self.assertIn('id="registerEmail"', page)
+        self.assertNotIn('id="emailRow" hidden', page)
+
+    def test_wrong_addresses_get_a_page(self):
+        page = self.client.get("/olmayan-sayfa", headers={"accept": "text/html"})
+        self.assertEqual(page.status_code, 404)
+        self.assertIn("Böyle bir sayfa yok", page.text)
+        self.assertEqual(self.client.get("/api/nope", headers={"accept": "text/html"}).json(), {"detail": "Not Found"})
+
+    def test_files_with_their_own_fingerprint_stay_in_the_browser(self):
+        with patch.dict(main.site_pages.VERSIONS, {"app.js": "abc123"}, clear=True):
+            self.assertIn("/static/app.js?v=abc123", self.client.get("/").text)
+            rule = lambda version: self.client.get("/static/app.js" + version).headers["cache-control"]
+            self.assertIn("immutable", rule("?v=abc123"))
+            self.assertEqual((rule("?v=old"), rule("")), ("no-cache", "no-cache"))
+
     def test_headers_and_hidden_documentation(self):
         page = self.client.get("/")
         self.assertIn("script-src 'self';", page.headers["content-security-policy"])
         self.assertEqual(page.headers["x-frame-options"], "DENY")
         self.assertEqual(page.headers["cache-control"], "no-cache")
         self.assertEqual(self.client.get("/static/training.js").headers["cache-control"], "no-cache")
-        self.assertNotIn("cache-control", self.client.get("/static/vantap-icon-192.png").headers)
+        self.assertEqual(self.client.get("/static/vantap-icon-192.png").headers["cache-control"], "public, max-age=86400")
         self.assertNotIn("strict-transport-security", page.headers)
         self.assertEqual(self.client.get("/api/account").headers["cache-control"], "no-store")
         for path in ("/docs", "/redoc", "/openapi.json"):
@@ -92,9 +204,9 @@ class SecurityTests(unittest.TestCase):
 
     def test_weak_passwords_are_refused(self):
         for password in ("password123", "12345678", "aaaaaaaa", "player_one", "Galatasaray1905"):
-            response = self.client.post("/api/account/register", json={"username": "player_one", "password": password})
+            response = self.client.post("/api/account/register", json=self.form(password=password))
             self.assertEqual(response.status_code, 400, password)
-        self.assertEqual(self.client.post("/api/account/register", json={"username": "player_one", "password": PASSWORD}).status_code, 200)
+        self.assertEqual(self.client.post("/api/account/register", json=self.form()).status_code, 200)
 
     def test_provider_quota_requires_a_session(self):
         paths = ("/api/player?nickname=test", "/api/player/p1/matches", "/api/player/p1/stats",

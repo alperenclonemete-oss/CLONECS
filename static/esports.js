@@ -108,7 +108,7 @@ const back=()=>`<button type="button" class="es-back" data-back>${icon('back')}<
 // Where the numbers come from and how old they are.
 function source(){
  const at=[...store].filter(([p])=>/^match/.test(p)).map(([,v])=>v.answer.updated_at).filter(Boolean);
- return `<p class="es-source"><a href="https://pandascore.co" target="_blank" rel="noopener noreferrer" data-no-translate>PandaScore</a>${at.length?`<span>Son güncelleme</span> <span data-no-translate>${esc(time(Math.max(...at)*1000))}</span>`:''}</p>`;
+ return `<p class="es-source"><span>Kaynak</span> <a href="https://pandascore.co" target="_blank" rel="noopener noreferrer" data-no-translate>PandaScore</a>${at.length?`<span>Son güncelleme</span> <span data-no-translate>${esc(time(Math.max(...at)*1000))}</span>`:''}</p>`;
 }
 const failed=answer=>`<div class="es-none"><p>${esc(answer?.message||'Veri şu anda alınamadı.')}</p><button type="button" class="secondary" data-retry>Tekrar dene</button></div>`;
 

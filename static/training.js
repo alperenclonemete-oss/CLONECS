@@ -49,13 +49,14 @@ function blank(){return {minutes:30,map:'mirage',days:{},throws:{}}}
 const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString('sv-SE')};
 const dayNumber=()=>Math.floor(Date.parse(dayKey())/864e5);
 const today=()=>state.days[dayKey()]??={};
+let past={status:'idle'},dates={status:'idle'};
 const parse=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 
 function restore(){
  const account=window.activeAccountData||{},next=account.account_id?'clone-practice-v3:'+account.account_id:'';
  if(next===key)return;
- key=next;stopTimer();state=blank();report=null;status='idle';ticket++;open='';serversFor='';
+ key=next;stopTimer();state=blank();report=null;status='idle';ticket++;open='';serversFor='';past={status:'idle'};dates={status:'idle'};
  const saved=next&&parse(next);
  if(saved){
    state={minutes:lengths[saved.minutes]?saved.minutes:30,map:C.maps[saved.map]?saved.map:'mirage',days:object(saved.days),throws:object(saved.throws)};
@@ -110,7 +111,82 @@ function steamReport(data){
  return {source:'steam',topics:out,maps:[],matches:rows.length};
 }
 
-const topic=()=>topics[today().topic]?today().topic:report?.topics[0]?.key||Object.keys(topics)[dayNumber()%6];
+const topic=()=>topics[today().topic]?today().topic:dates.plan?.days.includes(weekday())?dayTopic():report?.topics[0]?.key||Object.keys(topics)[dayNumber()%6];
+
+// ---- Weekly report and calendar
+const weekday=(ahead=0)=>{const d=new Date();d.setDate(d.getDate()+ahead);return (d.getDay()+6)%7};
+// Training days take turns between the three weakest topics.
+function dayTopic(ahead=0){
+ const weak=(report?.topics||[]).slice(0,3).map(t=>t.key),list=weak.length?weak:Object.keys(topics);
+ return list[(dayNumber()+ahead)%list.length];
+}
+async function loadExtras(force){
+ if(!key)return;
+ const mine=key,get=async(url,into,read)=>{
+   if(!force&&into.status!=='idle'&&into.status!=='failed')return into;
+   into.status='loading';
+   try{
+     const r=await fetch(url,{signal:AbortSignal.timeout(45000)});
+     if(r.status===402)return {status:'locked'};
+     if(!r.ok)throw Error(r.status);
+     return {status:'ready',...read(await r.json())};
+   }catch{return {status:'failed'}}
+ };
+ const [a,b]=await Promise.all([get('/api/training/week',past,data=>({data:data.weeks?data:null})),get('/api/training/calendar',dates,data=>({plan:data.calendar||null}))]);
+ if(mine!==key)return;
+ past=a;dates=b;render();
+}
+const locked=text=>`<p>${text}</p><a class="tr-link" href="/plus">Plus’a geç</a>`;
+const mapName=id=>C.maps[id]||id.replace(/^./,c=>c.toUpperCase());
+const digits={adr:1,kd:2,hs:0};
+function reportPanel(){
+ const head='<h2 id="trReport">Haftan</h2>',{status,data}=past;
+ if(status==='locked')return head+locked('Son 7 günün önceki haftayla yan yana.');
+ if(status==='failed')return head+'<p>Maç verine şu an ulaşılamadı.</p><button type="button" data-again>Tekrar dene</button>';
+ if(status!=='ready')return head+'<div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div>';
+ if(!data?.source)return head+'<p>FACEIT hesabını bağlayınca haftan burada çıkar.</p>';
+ const {this:now,last,changes,maps,best}=data;
+ if(!now.matches)return head+'<p>Son 7 günde maçın yok.</p>';
+ const cell=(id,name)=>{
+   const v=now[id],c=changes[id],shown=v==null?'—':v.toFixed(digits[id])+(id==='hs'?'%':'');
+   return `<div><dt data-no-translate>${name}</dt><dd><b data-no-translate>${shown}</b>${c==null?'':`<span data-no-translate data-way="${c>0?'up':c<0?'down':''}">${c>0?'+':''}${c.toFixed(digits[id])}</span>`}</dd></div>`};
+ return `<div class="ng-top">${head}<span>Son 7 gün</span></div>
+  <dl class="tr-numbers"><div><dt>Maç</dt><dd><b data-no-translate>${now.matches}</b>${now.won==null?'':`<span>${now.won} galibiyet</span>`}</dd></div>${cell('adr','ADR')}${cell('kd','K/D')}${cell('hs','HS')}</dl>
+  <p>${Object.keys(changes).length?'Yandaki sayılar bir önceki haftaya göre fark.':`<span>Fark için iki haftada da en az 3 maç gerekir.</span> <span>Önceki hafta</span>: <span>${last.matches} maç</span>`}</p>
+  <ul class="tr-maps">${maps.map(m=>`<li><span data-no-translate>${esc(mapName(m.map))}</span><span>${m.won==null?`${m.matches} maç`:`${m.won} / ${m.matches} galibiyet`}</span><span data-no-translate>${m.adr==null?'':'ADR '+Math.round(m.adr)}</span></li>`).join('')}</ul>
+  ${best&&now.matches>1?`<p><span>En iyi maçın:</span> <span data-no-translate>${esc(mapName(best.map))} · ADR ${Math.round(best.adr)}${best.kills==null?'':' · '+best.kills+'–'+best.deaths}</span></p>`:''}`;
+}
+function calendarPanel(){
+ const head='<h2 id="trCalendar">Takvim</h2>',{status,plan:p}=dates;
+ if(status==='locked')return head+locked('Antrenman günlerini seç, telefonun haber versin.');
+ if(status==='failed')return head+'<p>Takvimin açılamadı.</p><button type="button" data-again>Tekrar dene</button>';
+ if(status!=='ready')return head+'<div class="skeleton skeleton-row"></div>';
+ const lang=document.documentElement.lang||'tr',days=p?.days||[];
+ // 6 January 2025 was a Monday.
+ const name=(n,weekday)=>esc(new Date(2025,0,6+n).toLocaleDateString(lang,{weekday}));
+ const next=[0,1,2,3,4,5,6,7].filter(n=>days.includes(weekday(n))).slice(0,3);
+ return `${head}<p>${days.length?'Her güne geride kaldığın konulardan biri düşer.':'Hangi günler çalışacaksın?'}</p>
+  <div class="tr-pick" role="group" aria-label="Antrenman günleri">${[0,1,2,3,4,5,6].map(n=>`<button type="button" data-day="${n}" aria-pressed="${days.includes(n)}" aria-label="${name(n,'long')}" data-no-translate>${name(n,'short')}</button>`).join('')}</div>
+  ${days.length?`<div class="tr-when"><label><span>Saat</span><input type="time" data-start value="${esc(p.start)}"></label><label><span>Süre</span><select data-length>${Object.keys(lengths).map(n=>`<option value="${n}"${Number(n)===p.minutes?' selected':''}>${n} dk</option>`).join('')}</select></label></div>
+  <ol class="tr-next">${next.map(n=>`<li><span${n>1?' data-no-translate':''}>${n===0?'Bugün':n===1?'Yarın':name(weekday(n),'long')}</span><b>${topics[n?dayTopic(n):topic()].name}</b></li>`).join('')}</ol>
+  <a class="tr-link" href="/api/training/calendar.ics?lang=${lang==='tr'?'tr':'en'}" download>Telefonunun takvimine ekle</a>`:''}
+  <p class="tr-saved" data-calendar-note role="status"></p>`;
+}
+let saving=0;
+async function saveDates(values){
+ const before=dates.plan,turn=++saving;
+ dates.plan={start:'20:00',minutes:state.minutes,days:[],...before,...values};
+ if(!dates.plan.days.length)dates.plan=null;
+ else state.minutes=dates.plan.minutes;
+ save();render();
+ const {days=[],minutes=30,start='20:00'}=dates.plan||{};
+ let text='';
+ try{
+   const r=await fetch('/api/training/calendar',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({days,minutes,start})});
+   if(!r.ok)throw Error(r.status);
+ }catch{if(turn===saving){dates.plan=before;text='Takvim kaydedilemedi. Tekrar dene.';render()}}
+ const note=$('[data-calendar-note]');if(note&&text)note.textContent=text;
+}
 const map=()=>C.maps[today().map]?today().map:report?.maps[0]?.map||state.map;
 function plan(){
  const n=dayNumber(),mins=lengths[state.minutes],pick=(list)=>list[n%list.length],focus=topic();
@@ -218,7 +294,9 @@ function week(){
    return {mins,name:new Date(id+'T12:00:00').toLocaleDateString(lang,{weekday:'short'}),now:!back};
  });
  const top=Math.max(45,...days.map(d=>d.mins)),sum=days.reduce((a,d)=>a+d.mins,0);
- return `<section class="tc-panel tr-week" aria-labelledby="trWeek"><div class="ng-top"><h2 id="trWeek">Son 7 gün</h2><span>${sum} dk</span></div>
+ return `<section class="tc-panel tr-report" aria-labelledby="trReport">${reportPanel()}</section>
+ <section class="tc-panel tr-calendar" aria-labelledby="trCalendar">${calendarPanel()}</section>
+ <section class="tc-panel tr-week" aria-labelledby="trWeek"><div class="ng-top"><h2 id="trWeek">Çalıştığın süre</h2><span>${sum} dk</span></div>
   <div class="tr-days" data-no-translate>${days.map(d=>`<div${d.now?' data-now':''}><i style="--h:${d.mins/top*100}%"></i><b>${d.mins||''}</b><span>${esc(d.name)}</span></div>`).join('')}</div></section>
  <section class="tc-panel tr-note"><label for="practiceNote"><h2>Çalışma notu</h2></label><p id="trAsk">Bir sonraki maçta neyi tekrar edeceksin?</p><textarea id="practiceNote" rows="3" maxlength="500" aria-describedby="trAsk">${esc(today().note||'')}</textarea><p class="tr-saved" role="status">Çalışmaların ve notların bu tarayıcıda saklanır.</p></section>`;
 }
@@ -232,7 +310,7 @@ function render(){
 }
 // Enough of an element's identity to find it again after the page is drawn anew.
 function mark(n){
- for(const name of ['data-minutes','data-topic','data-open-step','data-map','data-learned','data-result','data-timer','data-finish','data-reload'])
+ for(const name of ['data-minutes','data-topic','data-open-step','data-map','data-learned','data-result','data-timer','data-finish','data-reload','data-day','data-start','data-length','data-again'])
    if(n.hasAttribute(name))return '['+name+'="'+CSS.escape(n.getAttribute(name))+'"]';
  return n.id?'#'+n.id:n.classList.contains('tc-map')?'.tc-map':'';
 }
@@ -296,6 +374,8 @@ host.addEventListener('click',async e=>{
  else if(d.openStep){open=open===d.openStep?'none':d.openStep;if(open==='none'){open='';b.setAttribute('aria-expanded','false');b.nextElementSibling?.remove();b.parentElement.removeAttribute('data-open')}else render()}
  else if(d.timer!==undefined)run();
  else if(d.finish!==undefined)finish();
+ else if(d.day){const n=Number(d.day),days=dates.plan?.days||[];saveDates({days:days.includes(n)?days.filter(x=>x!==n):[...days,n].sort()})}
+ else if(d.again!==undefined){loadExtras(true);render()}
  else if(d.throw)go('lineups','clone:nades:open',{map:map(),id:d.throw});
  else if(d.round)go('tactics','clone:tactics:map',{map:map(),id:d.round});
  else if(d.go)go('servers','clone:servers:open',{mode:'retake',map:map()});
@@ -305,7 +385,9 @@ host.addEventListener('click',async e=>{
 host.addEventListener('input',e=>{if(e.target.id==='practiceNote'){const v=e.target.value.slice(0,500);if(v)today().note=v;else delete today().note;save()}});
 host.addEventListener('change',e=>{
  const d=e.target.dataset;
- if(d.learned){if(e.target.checked)state.throws[d.learned]=dayKey();else delete state.throws[d.learned];save()}
+ if(d.start!==undefined){if(e.target.value)saveDates({start:e.target.value})}
+ else if(d.length!==undefined)saveDates({minutes:Number(e.target.value)});
+ else if(d.learned){if(e.target.checked)state.throws[d.learned]=dayKey();else delete state.throws[d.learned];save()}
  else if(d.result){
    const day=today(),v=e.target.value.trim(),n=Math.min(Number(e.target.max),Math.max(0,Math.round(Number(v))));
    day.results??={};if(v===''||!Number.isFinite(n))delete day.results[d.result];else{day.results[d.result]=n;e.target.value=n}
@@ -314,11 +396,11 @@ host.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{if(!host.hidden&&!e.target.closest?.('#trainingTab .ng-mapbox'))maps(false)});
 host.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.tc-map')?.getAttribute('aria-expanded')==='true'){maps(false);$('.tc-map').focus()}});
-window.addEventListener('clone:account-changed',()=>{restore();loadedAt=0;if(status!=='loading')status='idle';if(!host.hidden){load();render()}});
+window.addEventListener('clone:account-changed',()=>{restore();loadedAt=0;if(status!=='loading')status='idle';past={status:'idle'};if(!host.hidden){load();loadExtras();render()}});
 window.addEventListener('clone:training:topic',e=>{if(topics[e.detail]&&key)change(day=>{day.topic=e.detail})});
 window.addEventListener('clone:language',()=>{if(!host.hidden&&host.firstChild)render()});
 window.loadTraining=async()=>{
- restore();load();render();
+ restore();load();loadExtras();render();
  await Promise.all([C.ready,tactics.length||fetch('/static/tactics/index.json?v=1').then(r=>r.json()).then(rows=>{tactics=rows}).catch(()=>{})]);
  if(!host.hidden)render();
 };

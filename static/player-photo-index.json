@@ -555,7 +555,7 @@
     "rank": 10,
     "player": "xfl0ud",
     "team": "FUT",
-    "file": "/static/player-photos/pro-xfl0ud.png",
+    "file": "/static/player-photos/pro-xfl0ud.webp",
     "source": "Liquipedia MediaWiki API",
     "source_page": "https://liquipedia.net/counterstrike/Xfl0ud",
     "attribution_url": "https://liquipedia.net/commons/File:Xfl0ud_at_Esports_World_Cup_2026.jpg",
@@ -651,7 +651,7 @@
     "rank": 43,
     "player": "dgt",
     "team": "9z",
-    "file": "/static/player-photos/pro-dgt.png",
+    "file": "/static/player-photos/pro-dgt.webp",
     "source": "Liquipedia MediaWiki API",
     "source_page": "https://liquipedia.net/counterstrike/Dgt",
     "attribution_url": "https://liquipedia.net/commons/File:Dgt_at_BLAST_Open_Spring_2026.jpg",
@@ -663,7 +663,7 @@
     "rank": 16,
     "player": "latto",
     "team": "Legacy",
-    "file": "/static/player-photos/pro-latto.png",
+    "file": "/static/player-photos/pro-latto.webp",
     "source": "Liquipedia MediaWiki API",
     "source_page": "https://liquipedia.net/counterstrike/Latto",
     "attribution_url": "https://liquipedia.net/commons/File:Latto_at_IEM_Atlanta_2026.jpg",
@@ -675,7 +675,7 @@
     "rank": 16,
     "player": "dumau",
     "team": "Legacy",
-    "file": "/static/player-photos/pro-dumau.png",
+    "file": "/static/player-photos/pro-dumau.webp",
     "source": "Liquipedia MediaWiki API",
     "source_page": "https://liquipedia.net/counterstrike/Dumau",
     "attribution_url": "https://liquipedia.net/commons/File:Dumau_at_IEM_Krakow_2026.jpg",
@@ -687,7 +687,7 @@
     "rank": 14,
     "player": "sjuush",
     "team": "Ninjas in Pyjamas",
-    "file": "/static/player-photos/pro-sjuush.png",
+    "file": "/static/player-photos/pro-sjuush.webp",
     "source": "Liquipedia MediaWiki API",
     "source_page": "https://liquipedia.net/counterstrike/Sjuush",
     "attribution_url": "https://liquipedia.net/commons/File:Sjuush_at_BLAST_Open_Spring_2026.jpg",
@@ -699,7 +699,7 @@
     "rank": 43,
     "player": "max",
     "team": "9z",
-    "file": "/static/player-photos/pro-max.png",
+    "file": "/static/player-photos/pro-max.webp",
     "source": "Liquipedia MediaWiki API",
     "source_page": "https://liquipedia.net/counterstrike/Max",
     "attribution_url": "https://liquipedia.net/commons/File:Max_at_BLAST_Open_Spring_2026.jpg",
@@ -711,7 +711,7 @@
     "rank": 16,
     "player": "try",
     "team": "Legacy",
-    "file": "/static/player-photos/pro-try.png",
+    "file": "/static/player-photos/pro-try.webp",
     "source": "Liquipedia MediaWiki API",
     "source_page": "https://liquipedia.net/counterstrike/Try",
     "attribution_url": "https://liquipedia.net/commons/File:Try_at_BLAST_Open_Fall_2026.jpg",
@@ -735,7 +735,7 @@
     "rank": 16,
     "player": "arT",
     "team": "Legacy",
-    "file": "/static/player-photos/pro-art.png",
+    "file": "/static/player-photos/pro-art.webp",
     "source": "Liquipedia MediaWiki API",
     "source_page": "https://liquipedia.net/counterstrike/ArT",
     "attribution_url": "https://liquipedia.net/commons/File:ArT_at_IEM_Rio_2026.jpg",
@@ -759,7 +759,7 @@
     "rank": 9,
     "player": "Techno",
     "team": "The MongolZ",
-    "file": "/static/player-photos/pro-techno.png",
+    "file": "/static/player-photos/pro-techno.webp",
     "source": "Liquipedia MediaWiki API",
     "source_page": "https://liquipedia.net/counterstrike/Techno4K",
     "attribution_url": "https://liquipedia.net/commons/File:Techno4K_at_BLAST_Open_Spring_2026.jpg",
@@ -798,7 +798,7 @@
     "artist": null,
     "source": "CSDB.gg",
     "attribution_url": "https://csdb.gg/player/nin9/",
-    "file": "/static/player-photos/pro-nin9.png",
+    "file": "/static/player-photos/pro-nin9.webp",
     "team": "The MongolZ",
     "rank": 9,
     "source_url": "https://cdn-api.pandascore.co/images/player/image/25586/p38349.png"
@@ -822,7 +822,7 @@
     "artist": null,
     "source": "CSDB.gg",
     "attribution_url": "https://csdb.gg/player/mistem/",
-    "file": "/static/player-photos/pro-mistem.png",
+    "file": "/static/player-photos/pro-mistem.webp",
     "team": "Eternal Fire",
     "rank": 26,
     "source_url": "https://cdn-api.pandascore.co/images/player/image/19256/600px_miste_m_atk.png"
@@ -857,14 +857,14 @@
     "player": "Ax1Le",
     "team": "1win",
     "rank": 13,
-    "file": "/static/player-photos/pro-ax1le.png",
+    "file": "/static/player-photos/pro-ax1le.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/18553/900px_ax1le___dh_sevilla_2019.png"
   },
   {
     "player": "nafany",
     "team": "1win",
     "rank": 13,
-    "file": "/static/player-photos/pro-nafany.png",
+    "file": "/static/player-photos/pro-nafany.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/23238/900px_nafany_berlin_minor.png"
   },
   {
@@ -920,35 +920,35 @@
     "player": "stavn",
     "team": "Ninjas in Pyjamas",
     "rank": 14,
-    "file": "/static/player-photos/pro-stavn.png",
+    "file": "/static/player-photos/pro-stavn.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/18190/600px_stavn___iem_cologne_2021.png"
   },
   {
     "player": "Krimbo",
     "team": "Ninjas in Pyjamas",
     "rank": 14,
-    "file": "/static/player-photos/pro-krimbo.png",
+    "file": "/static/player-photos/pro-krimbo.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/25664/600px_krimbo_big.png"
   },
   {
     "player": "adamb",
     "team": "Ninjas in Pyjamas",
     "rank": 14,
-    "file": "/static/player-photos/pro-adamb.png",
+    "file": "/static/player-photos/pro-adamb.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/33545/501px_adamb_svenska_elitserien_spring_2022.png"
   },
   {
     "player": "HObbit",
     "team": "PARIVISION",
     "rank": 15,
-    "file": "/static/player-photos/pro-hobbit.png",
+    "file": "/static/player-photos/pro-hobbit.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17535/800px_hobbit_super_nova_malta.png"
   },
   {
     "player": "FL1T",
     "team": "PARIVISION",
     "rank": 15,
-    "file": "/static/player-photos/pro-fl1t.png",
+    "file": "/static/player-photos/pro-fl1t.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/19214/900px_fl1_t_dream_hack_open_anaheim_2020.png"
   },
   {
@@ -962,7 +962,7 @@
     "player": "LNZ",
     "team": "MIBR",
     "rank": 21,
-    "file": "/static/player-photos/pro-lnz.png",
+    "file": "/static/player-photos/pro-lnz.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/24723/c4_8v_6i.png"
   },
   {
@@ -983,21 +983,21 @@
     "player": "tomaszin",
     "team": "MIBR",
     "rank": 21,
-    "file": "/static/player-photos/pro-tomaszin.png",
+    "file": "/static/player-photos/pro-tomaszin.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/40438/7a301acfe41071dc8ed2f09cc3aafd45caccbce2_full.png"
   },
   {
     "player": "device",
     "team": "100 Thieves",
     "rank": 18,
-    "file": "/static/player-photos/pro-device.png",
+    "file": "/static/player-photos/pro-device.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17507/900px_device___epl_s10.png"
   },
   {
     "player": "rain",
     "team": "100 Thieves",
     "rank": 18,
-    "file": "/static/player-photos/pro-rain.png",
+    "file": "/static/player-photos/pro-rain.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17523/600px_rain___iem_cologne_2021.png"
   },
   {
@@ -1037,28 +1037,28 @@
     "player": "tabseN",
     "team": "BIG",
     "rank": 20,
-    "file": "/static/player-photos/pro-tabsen.png",
+    "file": "/static/player-photos/pro-tabsen.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17683/600px_tabse_n___iem_cologne_2021.png"
   },
   {
     "player": "JDC",
     "team": "BIG",
     "rank": 20,
-    "file": "/static/player-photos/pro-jdc.png",
+    "file": "/static/player-photos/pro-jdc.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/25135/jdc.png"
   },
   {
     "player": "faveN",
     "team": "BIG",
     "rank": 20,
-    "file": "/static/player-photos/pro-faven.png",
+    "file": "/static/player-photos/pro-faven.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/18189/600px_fave_n_dream_hack_open_leipzig_2020.png"
   },
   {
     "player": "blameF",
     "team": "BIG",
     "rank": 20,
-    "file": "/static/player-photos/pro-blamef.png",
+    "file": "/static/player-photos/pro-blamef.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/18290/600px_blame_f__1_of_8_.png"
   },
   {
@@ -1072,7 +1072,7 @@
     "player": "fEAR",
     "team": "fnatic",
     "rank": 22,
-    "file": "/static/player-photos/pro-fear.png",
+    "file": "/static/player-photos/pro-fear.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/25545/u_5eb3cd411344d.png"
   },
   {
@@ -1105,7 +1105,7 @@
     "player": "n0rb3r7",
     "team": "HOTU",
     "rank": 27,
-    "file": "/static/player-photos/pro-n0rb3r7.png",
+    "file": "/static/player-photos/pro-n0rb3r7.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/18287/900px_n0rb3r7_dhs19.png"
   },
   {
@@ -1134,7 +1134,7 @@
     "player": "jks",
     "team": "FlyQuest",
     "rank": 25,
-    "file": "/static/player-photos/pro-jks.png",
+    "file": "/static/player-photos/pro-jks.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17615/600px_jks___epl_s10.png"
   },
   {
@@ -1148,7 +1148,7 @@
     "player": "INS",
     "team": "FlyQuest",
     "rank": 25,
-    "file": "/static/player-photos/pro-ins.png",
+    "file": "/static/player-photos/pro-ins.webp",
     "source_url": "https://cdn-api.pandascore.co/images/player/image/17806/600px_ins___iem_cologne_2021.png"
   },
   {

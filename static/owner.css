@@ -1,0 +1,15 @@
+.quiet{color:#b9b7b1;font-size:15px}
+#setup section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 28px;padding:16px 0;border-top:1px solid #ffffff1f}
+#setup h3{margin:0;color:#f7f6f3;font-size:17px}
+#setup p{margin:4px 0 0;color:#a9a7a1;font-size:15px}
+#setup ul{margin:0;padding:0;list-style:none}
+#setup li{display:flex;justify-content:space-between;gap:12px;margin:0;padding:3px 0;font-size:15px;overflow-wrap:anywhere}
+#setup li b{color:#f0cf86;white-space:nowrap}
+#setup li[data-ok] b{color:#a5dfb5}
+#setup li[data-optional] b{color:#a9a7a1}
+form{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+label{display:grid;gap:6px;font-size:15px}
+input{min-height:48px;padding:10px 14px;border:0;border-radius:10px;background:#2a2a2b;color:#f7f6f3;font:500 16px/1.4 Manrope,system-ui,sans-serif}
+input[type=number]{width:110px}
+#note{margin-top:14px}
+@media(max-width:620px){#setup section{grid-template-columns:minmax(0,1fr)}label,label input{width:100%}}

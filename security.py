@@ -9,7 +9,7 @@ import re
 import threading
 import time
 from collections import OrderedDict, deque
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 # httpx logs complete URLs at INFO. Steam URLs contain the API key.
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -21,8 +21,8 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 CSP = "; ".join((
     "default-src 'self'",
     "script-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob:",
     "connect-src 'self'",
@@ -89,12 +89,21 @@ RULES = (
     ("login", {"POST"}, re.compile(r"/api/account/login"), 30, 900),
     ("register", {"POST"}, re.compile(r"/api/account/register"), 10, 3600),
     ("password", {"POST"}, re.compile(r"/api/account/password"), 10, 900),
+    ("email", {"POST"}, re.compile(r"/api/account/email"), 20, 900),
+    ("forgot", {"POST"}, re.compile(r"/api/account/forgot"), 6, 3600),
+    ("reset", {"POST"}, re.compile(r"/api/account/(?:reset|verify)"), 20, 900),
+    ("proof", {"POST"}, re.compile(r"/api/account/verify/send"), 5, 3600),
+    ("export", None, re.compile(r"/api/account/export"), 10, 3600),
+    ("checkout", {"POST"}, re.compile(r"/api/billing/checkout"), 10, 900),
+    ("billing", {"POST"}, re.compile(r"/api/billing/(?:cancel|resume|portal|confirm)"), 60, 900),
+    ("delete", {"POST"}, re.compile(r"/api/account/delete"), 10, 900),
     ("disconnect", {"POST"}, re.compile(r"/api/account/steam/disconnect"), 10, 900),
     ("steam", None, re.compile(r"/api/auth/steam(?:/callback)?"), 40, 600),
     ("faceit-link", {"POST"}, re.compile(r"/api/account/faceit"), 20, 600),
     ("tracking", {"POST"}, re.compile(r"/api/cs2/tracking"), 10, 600),
+    ("notices", {"POST", "DELETE"}, re.compile(r"/api/cs2/notices"), 20, 600),
     ("faceit", None, re.compile(r"/api/(?:player|match)(?:/.*)?"), 120, 60),
-    ("training", None, re.compile(r"/api/training"), 20, 60),
+    ("training", None, re.compile(r"/api/training(?:/.*)?"), 40, 60),
     ("esports", None, re.compile(r"/api/esports/.*"), 60, 60),
     ("api", None, re.compile(r"/api/.*"), 300, 60),
 )
@@ -127,6 +136,15 @@ def trusted_origin(headers) -> bool:
         return False
 
 
+def cache_rule(path: str, version: str) -> str:
+    """How long a browser may keep a file without asking again. Asking costs a trip, resending costs traffic."""
+    from site_pages import permanent
+    if path.endswith((".js", ".css", ".json", ".html")):
+        # Without the check, phones may keep showing the previous version for hours.
+        return "public, max-age=31536000, immutable" if permanent(path, version) else "no-cache"
+    return f"public, max-age={30 * 86400 if version else 86400}"
+
+
 def body_limit(path: str) -> int:
     return 2 * 1024 * 1024 if path == "/api/coach-report" else 64 * 1024
 
@@ -141,6 +159,8 @@ class SecurityMiddleware:
         path, method = scope["path"], scope["method"]
         headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope["headers"]}
 
+        version = parse_qs(scope.get("query_string", b"").decode("latin-1")).get("v", [""])[0]
+
         async def secure_send(message):
             if message["type"] == "http.response.start":
                 raw = list(message.get("headers", []))
@@ -150,9 +170,8 @@ class SecurityMiddleware:
                     extra["strict-transport-security"] = "max-age=31536000"
                 if path.startswith("/api/"):
                     extra["cache-control"] = "no-store"
-                elif path == "/" or path.endswith((".js", ".css", ".json")):
-                    # Without this, phones may keep showing the previous version for hours.
-                    extra["cache-control"] = "no-cache"
+                elif path.startswith("/static/") and message["status"] in (200, 206, 304):
+                    extra["cache-control"] = cache_rule(path, version)
                 raw += [(k.encode(), v.encode()) for k, v in extra.items() if k.encode() not in present]
                 message = {**message, "headers": raw}
             await send(message)

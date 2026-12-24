@@ -40,9 +40,9 @@ class SitePages(unittest.TestCase):
 
     def test_account_messages_exist_in_every_language(self):
         known = (STATIC / 'i18n-extra.js').read_text(encoding='utf8')
-        for name in ('account_store.py', 'match_tracking.py'):
+        for name in ('account_store.py', 'match_tracking.py', 'billing.py'):
             for node in ast.walk(ast.parse((STATIC.parent / name).read_text(encoding='utf8'))):
-                if isinstance(node, ast.Call) and getattr(node.func, 'id', '') == 'ValueError':
+                if isinstance(node, ast.Call) and getattr(node.func, 'id', '') in ('ValueError', 'BillingError'):
                     for text in (part.value for part in ast.walk(node) if isinstance(part, ast.Constant)):
                         self.assertTrue(f'"{text}":' in known, f'{name}: {text}')
 

@@ -1,0 +1,30 @@
+@font-face{font-family:Manrope;src:url(/static/vendor/manrope/latin.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Manrope;src:url(/static/vendor/manrope/latin-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+2C60-2C7F}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#161617;color:#dddbd5;font:400 17px/1.65 Manrope,system-ui,sans-serif}
+header{display:flex;align-items:center;gap:12px;max-width:760px;margin:auto;padding:18px 20px}
+header img{display:block;width:124px;height:auto}
+header a{margin-inline-end:auto}
+header button{min-height:42px;padding:8px 14px;border:0;border-radius:10px;background:#2a2a2b;color:#f1efe9;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer}
+header button[aria-pressed=true]{background:#f1efe9;color:#161617}
+main{max-width:760px;margin:auto;padding:28px 20px 72px}
+h1{margin:0 0 6px;color:#f7f6f3;font-size:clamp(30px,6vw,42px);line-height:1.15;letter-spacing:-.02em}
+h2{margin:38px 0 8px;color:#f7f6f3;font-size:21px;line-height:1.35}
+p,ul{margin:0 0 14px;max-width:66ch}
+ul{padding-inline-start:22px}
+li{margin-bottom:7px}
+b{color:#f7f6f3}
+.date{color:#a9a7a1;font-size:15px}
+a{color:#f1efe9;text-underline-offset:3px}
+:focus-visible{outline:2px solid #f1efe9;outline-offset:3px}
+[hidden]{display:none}
+.go{display:inline-block;min-height:48px;padding:12px 20px;border:0;border-radius:10px;background:#f1efe9;color:#161617;font:700 16px/1.45 Manrope,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.go:hover{background:#fff}
+.go:disabled{opacity:.55;cursor:default}
+.legal-links{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:44px;padding-top:18px;border-top:1px solid #ffffff1f;font-size:15px}
+.legal-links a{padding:6px 0;color:#b9b7b1}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;margin:0 0 20px}
+dt{color:#a9a7a1}
+dd{margin:0;color:#f7f6f3;overflow-wrap:anywhere}
+@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:12px}}

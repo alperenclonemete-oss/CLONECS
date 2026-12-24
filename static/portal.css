@@ -272,7 +272,7 @@ body .tab-panel .plot-controls button:not(:disabled):hover,body .tab-panel .plot
 #inlineFaceit button{min-height:50px}
 #inlineFeedback:not(:empty){padding:12px;border-radius:12px;background:#1c1c1c}
 #faceitTab #faceitEmpty{position:relative;isolation:isolate;overflow:hidden}
-#faceitTab #faceitEmpty:before{content:"";position:absolute;inset:0;background:url('/static/radars/de_mirage_radar_psd.png') 96% 50%/auto 125% no-repeat;opacity:.13;pointer-events:none;z-index:-1;filter:grayscale(1)}
+#faceitTab #faceitEmpty:before{content:"";position:absolute;inset:0;background:url('/static/radars/de_mirage_radar_psd.webp') 96% 50%/auto 125% no-repeat;opacity:.13;pointer-events:none;z-index:-1;filter:grayscale(1)}
 #faceitTab .workspace-heading:has(+ #faceitEmpty) p{display:none}
 #faceitTab .workspace-heading #faceitRefresh,#steamTab .workspace-heading #steamRefresh{display:inline-flex;gap:10px;align-items:center;padding:10px 16px;min-height:44px}
 #faceitTab #faceitRefresh:before,#steamTab #steamRefresh:before{content:"↻";font:20px/1 sans-serif;color:#f1efe9}

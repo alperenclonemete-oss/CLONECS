@@ -10,7 +10,7 @@ const Nav=window.VantapNav;
 let favorites;try{favorites=JSON.parse(localStorage.getItem('clonecs-nade-favorites')||'[]');if(!Array.isArray(favorites))favorites=[]}catch{favorites=[]}
 const types={smoke:'Smoke',flash:'Flash',molotov:'Molotof',he:'HE'};
 const multiFloor=()=>['vertigo','nuke','train'].includes(map),floorName=f=>f==='lower'?'Alt kat':'Üst kat';
-const radar=f=>'/static/radars/de_'+map+(multiFloor()&&f==='lower'?'_lower':'')+'_radar_psd.png';
+const radar=f=>'/static/radars/de_'+map+(multiFloor()&&f==='lower'?'_lower':'')+'_radar_psd.webp';
 const langTR=()=>document.documentElement.lang==='tr';
 const withPhotos=r=>Boolean(C.image(r.standImage)&&C.image(r.aimImage));
 const world=r=>r.coordinateSpace==='world'&&[r.worldStart,r.viewAngles].every(a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite));

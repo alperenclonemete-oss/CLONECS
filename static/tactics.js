@@ -66,7 +66,7 @@ function build(){
  $('.tc-stage').dataset.map=data.map;
  $('.tc-stage').style.setProperty('--ratio',String(w/h));
  svg.replaceChildren();
- el('image',{href:'/static/radars/de_'+data.map+'_radar_psd.png',width:1000,height:1000},svg);
+ el('image',{href:'/static/radars/de_'+data.map+'_radar_psd.webp',width:1000,height:1000},svg);
  const ground=el('g',{},svg),routes=el('g',{},svg),air=el('g',{},svg),people=el('g',{},svg);
  const nades=data.nades.map(n=>{
    const own=n.by<5,g=el('g',{class:'tc-nade','data-kind':n.type,...(own?{}:{'data-enemy':''})},ground);

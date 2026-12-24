@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Site yönetimi | vantap</title>
+<link rel="icon" type="image/svg+xml" href="/static/vantap-mark.svg?v=2"><link rel="stylesheet" href="/static/legal.css?v=vt1"><link rel="stylesheet" href="/static/owner.css?v=vt1">
+</head>
+<body>
+<header><a href="/" aria-label="Vantap"><img src="/static/vantap.svg?v=2" alt="Vantap"></a><a class="quiet" href="/admin/lineups">Lineup yönetimi</a></header>
+<main>
+<h1>Site yönetimi</h1>
+<p id="state" role="status">Yükleniyor…</p>
+<div id="panel" hidden>
+<h2>Açılış için eksikler</h2>
+<p>Ayarlar Render’da, vantap servisinin Environment sayfasına yazılır. Burada yalnızca girilip girilmediği görünür.</p>
+<div id="setup"></div>
+<button type="button" class="go" id="mailTest" hidden>Kendime deneme maili at</button>
+<h2>Sayılar</h2>
+<dl id="numbers"></dl>
+<h2>Ödeme uyarıları</h2>
+<div id="problems"></div>
+<h2>Hediye Plus</h2>
+<form id="gift"><label>Kullanıcı adı, e-posta veya SteamID<input name="name" required maxlength="254" autocomplete="off"></label><label>Gün<input name="days" type="number" min="1" max="366" value="30" required></label><button class="go">Ver</button></form>
+<p id="note" role="status"></p>
+</div>
+</main>
+<script src="/static/owner.js?v=vt1"></script>
+</body>
+</html>

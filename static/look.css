@@ -272,7 +272,7 @@ body .site-header #authActions .button-cta span{display:none}
 #landingPage #how-it-works li:before,#landingPage #how-it-works li:last-child:before,#landingPage #how-it-works li:not(:last-child):after{display:none;content:none}
 #landingPage #how-it-works ol{gap:24px}
 #landingPage #how-it-works li{grid-template-columns:1fr;padding:16px 24px 0 0;border-top:1px solid #ffffff2b}
-#landingPage #lineupScene .vt-mirage{background:url('/static/radars/de_mirage_radar_psd.png') center 36%/clamp(650px,76vw,1480px) auto no-repeat}
+#landingPage #lineupScene .vt-mirage{background:url('/static/radars/de_mirage_radar_psd.webp') center 36%/clamp(650px,76vw,1480px) auto no-repeat}
 #landingPage #lineupScene .cl-kicker{display:none}
 #landingPage #try-server{padding:0;border:0;background:none;box-shadow:none}
 #landingPage #try-server select{background-color:#ffffff12;border-color:transparent;border-radius:10px}
@@ -345,6 +345,43 @@ body .tab-panel :is(.chart-card,.chart-wrap) svg circle{fill:#f1efe9;stroke:#161
 #configsTab .config-metric:last-child{border-bottom:0!important}
 #configsTab button[data-copy-crosshair]:hover{background-color:#fff;color:#161617}
 
+/* Sign-up and sign-in */
+body #authModal .auth-dialog{width:min(100%,430px);padding:20px 26px 22px}
+body #authModal .auth-top{display:flex;align-items:center;gap:8px}
+body #authModal .auth-top .modal-logo{margin-inline-end:auto}
+body #authModal .auth-top .modal-logo img{width:118px;height:30px;margin:0;max-width:none}
+body #authModal .auth-top select{width:auto;min-height:40px;margin:0;padding:6px 10px;font:600 14px/1.2 var(--vt-type);color:#e6e4de;background:#2a2a2b;border:0;border-radius:10px}
+body #authModal .auth-close{position:relative;inset:auto;flex:0 0 40px;width:40px;height:40px;min-height:40px;border:0;border-radius:10px!important;background:#2a2a2b}
+body #authModal .auth-close:hover{background:#38383a}
+body #authModal h2{margin:18px 0 14px;font-size:26px}
+body #authModal .steam-login-btn{min-height:48px;background:#2a2a2b;border:0;border-radius:10px;font:700 16px/1.3 var(--vt-type)}
+body #authModal .steam-login-btn:hover{background:#38383a}
+body #authModal .auth-note{margin:10px 0 0;font-size:14px;line-height:1.5;color:#b9b7b1}
+body #authModal .auth-or-divider{margin:16px 0 4px}
+body #authModal .auth-or-divider span{font-size:14px;color:#b9b7b1}
+body #authModal .auth-form{gap:6px}
+body #authModal .auth-form>label{margin-top:8px;font-size:14px;color:#dddbd5}
+body #authModal .auth-form input:not([type=checkbox]){min-height:46px;font-size:16px;background:#121213;border:1px solid #ffffff2e;border-radius:10px}
+body #authModal .auth-form input:focus-visible{border-color:#f1efe9;box-shadow:none;outline:2px solid #f1efe9;outline-offset:1px}
+.auth-check{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;margin-top:8px}
+body #authModal .auth-check label{margin:0;font-size:14px;line-height:1.5;color:#dddbd5;cursor:pointer}
+:is(.auth-check,.st .st-check) input[type=checkbox]{width:20px;height:20px;min-height:0;margin:1px 0 0;padding:0;accent-color:#f1efe9;cursor:pointer}
+body #authModal .auth-submit{min-height:48px;margin-top:12px;font-size:16px}
+body #authModal .auth-switch{margin:16px 0 0;text-align:center;font-size:15px;color:#b9b7b1}
+body #authModal .auth-switch button{min-height:40px;padding:4px 6px;border:0;background:none;color:#f7f6f3;font:700 15px/1.3 var(--vt-type);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body #authModal .account-message{min-height:0;margin:0;font-size:15px;text-align:center}
+body #authModal .account-message:not(:empty){margin-top:10px}
+body #authModal .auth-legal,.st .st-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:14px 0 0;font-size:14px}
+body #authModal .auth-legal a,.st .st-legal a{padding:6px 0;color:#b9b7b1;text-decoration:underline;text-underline-offset:3px}
+.st .st-legal{justify-content:start;margin:0;padding-inline:4px}
+.st form label.st-check{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.app-footer a{margin-inline-start:8px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){body #authModal{padding:0}body #authModal .auth-dialog{width:100%;height:100%;max-height:100dvh;border:0;border-radius:0!important;padding:14px 18px 24px}}
+body #authModal .auth-modal-backdrop,body #authModal .auth-modal-backdrop:is(:hover,:focus,:active){background:#000000bf;border:0;outline:0}
+body #authModal .auth-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 10px}
+body #authModal .auth-pair>div{display:grid;gap:6px;align-content:end}
+body #authModal .auth-pair label{margin-top:8px;font-size:14px;color:#dddbd5}
+
 /* Narrow phones: the start page stays readable at arm's length. */
 @media(max-width:480px){
  html:is([lang=tr],[lang=en],[lang=zh],[lang=hi],[lang=ar]) body .site-header .cl-public-nav a{font-size:13px;padding:5px 3px}
@@ -352,3 +389,44 @@ body .tab-panel :is(.chart-card,.chart-wrap) svg circle{fill:#f1efe9;stroke:#161
  body #landingPage .cl-hero-actions .cl-cta{font-size:14px}
  body #landingPage .vt-stage small{font-size:13px}
 }
+
+/* Weekly report and calendar on the training page. */
+.tr .tr-foot{gap:34px 48px}
+.tr :is(.tr-report,.tr-calendar){align-content:start}
+.tr .tr-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;margin:0}
+.tr .tr-numbers>div{min-width:0}
+.tr .tr-numbers dt{color:#a5a4a0;font-size:14px}
+.tr .tr-numbers dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:0;font-size:14px;color:#c9c7c1}
+.tr .tr-numbers b{color:#f7f6f3;font-size:28px;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tr .tr-numbers [data-way=up]{color:#a5dfb5}
+.tr .tr-numbers [data-way=down]{color:#ffb08f}
+.tr :is(.tr-maps,.tr-next){list-style:none;margin:0;padding:0}
+.tr .tr-maps li{display:grid;grid-template-columns:minmax(0,1fr) auto 72px;gap:14px;padding:9px 0;border-top:1px solid #ffffff1a;font-size:15px;color:#c9c7c1}
+.tr .tr-maps li>:first-child{color:#f7f6f3;font-weight:700}
+.tr .tr-maps li>:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.tr .tr-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.tr .tr-pick button{min-width:0;min-height:44px;padding:8px 2px;border:0;border-radius:8px!important;background:#ffffff0d;color:#dddbd5;font-size:14px}
+.tr .tr-pick button[aria-pressed=true]{background:#f1efe9;color:#161617}
+.tr .tr-when{display:flex;flex-wrap:wrap;gap:10px 18px}
+.tr .tr-when label{display:flex;align-items:center;gap:8px;font-size:15px}
+.tr .tr-when :is(input,select){width:auto;min-width:92px;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:#ffffff0d;color:#f7f6f3;font:600 15px/1.3 var(--vt-type);color-scheme:dark}
+.tr .tr-when option{background:#212122}
+.tr .tr-next li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid #ffffff1a;font-size:15px;color:#c9c7c1}
+.tr .tr-next b{color:#f7f6f3}
+.tr a.tr-link{justify-self:start;padding:8px 0;color:#f7f6f3;font-weight:600;text-underline-offset:3px}
+.tr .tr-saved:empty{display:none}
+@container(max-width:560px){.tr .tr-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Plan, data download, password reset. */
+.st .st-actions a.st-plain{display:inline-flex;align-items:center;min-height:42px;padding:10px 14px;border-radius:10px;background:#ffffff12;color:#f1efe9;font:600 14px/1.3 var(--vt-type);text-decoration:none}
+.st .st-actions a.st-plain:hover{background:#ffffff1f}
+body #authModal .auth-forgot{margin-top:6px}
+body #authModal .auth-second{display:grid;place-items:center;min-height:48px;margin-top:12px;border-radius:10px;background:#ffffff12;color:#f1efe9;font:700 15px/1.3 var(--vt-type);text-decoration:none}
+body #authModal .auth-second:hover{background:#ffffff1f}
+#landingPage .cl-legal{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}
+#landingPage .cl-legal a{padding:6px 0;color:#a5a4a0}
+/* The plan button matches its neighbour. Premium is not shown next to a real price. */
+#landingPage .vt-prices{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#landingPage .vt-prices a.cl-cta{display:grid;place-items:center;min-height:50px;margin-top:auto;border-radius:6px;background:#ffffff14;color:#f1efe9;font:700 15px/1.3 var(--vt-type);text-decoration:none}
+#landingPage .vt-prices a.cl-cta:hover{background:#ffffff24}
+#landingPage .cl-footer>a:first-child img{width:auto;height:28px}

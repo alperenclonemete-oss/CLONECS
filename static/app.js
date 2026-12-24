@@ -599,19 +599,20 @@ const pcBack=()=>VantapNav.up(1,()=>{VantapNav.view('',{},true);setConfigView('t
 for(const id of ['configBackFavorites','configBackTeams','configBackPlayers'])$(id).addEventListener('click',pcBack);
 document.addEventListener('click',event=>{if(!$('profileWidget').contains(event.target))closeProfileMenu();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeProfileMenu();closeAuthModal();}});
+const authTitles={login:'Giriş yap',register:'Kayıt ol',forgot:'Parolanı yenile',reset:'Yeni parola belirle'};
 function setAuthMode(mode){
-  const register=mode==='register';
-  $('loginPanel').hidden=register;
-  $('registerPanel').hidden=!register;
-  $('authLoginTab').classList.toggle('is-active',!register);
-  $('authRegisterTab').classList.toggle('is-active',register);
-  $('authLoginTab').setAttribute('aria-selected',String(!register));
-  $('authRegisterTab').setAttribute('aria-selected',String(register));
+  const register=mode==='register',plain=mode==='login'||register;
+  for(const name in authTitles)$(name+'Panel').hidden=name!==mode;
+  for(const part of [document.querySelector('.auth-dialog .steam-login-btn'),$('authNote'),$('authDivider')])part.hidden=!plain;
+  $('authDialogTitle').textContent=authTitles[mode];
+  $('authSteamText').textContent=register?'Steam ile kayıt ol':'Steam ile Giriş Yap';
+  accountMessage('');
 }
 let authReturnFocus=null;
 let authCloseTimer=null;
 let authOpenFrame=null;
 let authFocusTimer=null;
+const authFirst=mode=>$(mode+'Panel').querySelector('input,.auth-second');
 function openAuthModal(mode='login'){
   clearTimeout(authCloseTimer);
   cancelAnimationFrame(authOpenFrame);
@@ -621,7 +622,7 @@ function openAuthModal(mode='login'){
   document.body.classList.add('auth-modal-open');
   setAuthMode(mode);
   authOpenFrame=requestAnimationFrame(()=>$('authModal').classList.add('is-open'));
-  authFocusTimer=setTimeout(()=>$(mode==='register'?'registerUsername':'loginUsername').focus(),80);
+  authFocusTimer=setTimeout(()=>authFirst(mode)?.focus({preventScroll:true}),80);
 }
 function closeAuthModal(){
   const modal=$('authModal');
@@ -634,7 +635,11 @@ function closeAuthModal(){
   authCloseTimer=setTimeout(()=>{if(modal.classList.contains('is-open'))return;modal.hidden=true;if(authReturnFocus?.focus)authReturnFocus.focus();},180);
 }
 document.querySelectorAll('[data-auth-open]').forEach(button=>button.addEventListener('click',()=>openAuthModal(button.dataset.authOpen)));
-document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>setAuthMode(button.dataset.authMode)));
+document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>{
+  setAuthMode(button.dataset.authMode);
+  document.querySelector('.auth-dialog').scrollTop=0;
+  authFirst(button.dataset.authMode)?.focus({preventScroll:true});
+}));
 document.querySelectorAll('[data-auth-close]').forEach(button=>button.addEventListener('click',closeAuthModal));
 function setProfileAvatar(url){
   const image=$('profileWidgetAvatar');
@@ -650,7 +655,6 @@ async function setAccountState(data,openSavedProfile=false){
   window.activeAccountData=activeAccountData;
   $('landingPage').hidden=loggedIn;
   $('authActions').hidden=loggedIn;
-  $('authLoggedOut').hidden=loggedIn;
   $('profileWidget').hidden=!loggedIn;
   $('appTabs').hidden=!loggedIn;
   $('portalWatermark').hidden=!loggedIn;
@@ -704,6 +708,15 @@ async function setAccountState(data,openSavedProfile=false){
   $('steamDisconnectCopy').textContent=data.steam_only_login?'Önce Vantap giriş bilgilerini belirle. Böylece Steam bağlantısını kaldırdıktan sonra hesabına erişebilirsin.':'Parolanı doğrula. Steam maç takibi de durdurulacak.';
   $('passwordRow').hidden=Boolean(data.steam_only_login);
   $('passwordForm').elements.username.value=data.username||'';
+  $('settingsEmail').textContent=!data.email?'Henüz eklemedin.':data.email;
+  $('settingsEmail').toggleAttribute('data-no-translate',Boolean(data.email));
+  $('emailToggle').textContent=data.email?'Değiştir':'Ekle';
+  const unproven=Boolean(data.email&&!data.email_verified&&data.mail_service);
+  $('emailProof').hidden=$('emailProofSend').hidden=!unproven;
+  $('emailForm').elements.email.value=data.email||'';
+  $('emailForm').elements.mail.checked=Boolean(data.mail);
+  $('deletePasswordLabel').hidden=Boolean(data.steam_only_login);
+  $('deleteForm').elements.password.required=!data.steam_only_login;
   const persistenceNote=$('accountPersistenceNote');
   persistenceNote.hidden=Boolean(data.persistent_storage);
   persistenceNote.textContent=data.persistent_storage?'':'Sunucuda kalıcı depolama etkin değil. Hesap değişiklikleri yeniden başlatmada kaybolabilir.';
@@ -715,10 +728,13 @@ async function setAccountState(data,openSavedProfile=false){
 }
 function securityMessage(text,type=''){const el=$('securityMessage');el.textContent=text;el.className='profile-message'+(type?' '+type:'')}
 function closeSecurityForms(){
-  for(const name of ['password','logoutAll']){
+  for(const name of ['email','password','logoutAll','delete']){
     $(name+'Form').hidden=true;$(name+'Toggle').setAttribute('aria-expanded','false');
     for(const input of $(name+'Form').querySelectorAll('[type=password]'))input.value='';
   }
+  $('emailForm').elements.email.value=activeAccountData?.email||'';
+  $('emailForm').elements.mail.checked=Boolean(activeAccountData?.mail);
+  askForPassword();
 }
 function accountMessage(text,type=''){
   const el=$('authMessage');el.textContent=text;el.className='account-message'+(type?' '+type:'');const profile=$('profileMessage');profile.textContent=text;profile.className='profile-message'+(type?' '+type:'');
@@ -727,25 +743,58 @@ async function restoreAccount(){
   try{
     const data=await api('/api/account');
     const params=new URLSearchParams(location.search),steamResult=params.get('steam_login'),reason=params.get('reason');
+    if(data.authenticated&&(steamResult==='success')&&goOn())return;
     await setAccountState(data,true);
+    await followLink(data);
     if(steamResult==='success'||steamResult==='linked'){
       if(steamResult==='linked'){await selectMainTab('settings');accountMessage('Steam hesabı bağlandı.','success');}
       history.replaceState({},'',location.pathname+location.hash);
     }else if(steamResult==='error'){
-      const messages={state:'Steam giriş doğrulaması başarısız oldu. Lütfen tekrar dene.',expired:'Steam giriş isteğinin süresi doldu. Tekrar dene.',cancelled:'Steam girişi iptal edildi.',setup:'Steam girişi için sunucu adresi yapılandırılmamış.',return:'Steam dönüş adresi doğrulanamadı.',identity:'Steam hesabı doğrulanamadı.',verify:'Steam doğrulama sunucusuna erişilemedi.',already_linked:'Bu Steam hesabı başka bir Vantap hesabına bağlı.'};
+      const messages={state:'Steam giriş doğrulaması başarısız oldu. Lütfen tekrar dene.',expired:'Steam giriş isteğinin süresi doldu. Tekrar dene.',cancelled:'Steam girişi iptal edildi.',setup:'Steam girişi için sunucu adresi yapılandırılmamış.',return:'Steam dönüş adresi doğrulanamadı.',identity:'Steam hesabı doğrulanamadı.',verify:'Steam doğrulama sunucusuna erişilemedi.',already_linked:'Bu Steam hesabı başka bir Vantap hesabına bağlı.',unknown:'Bu Steam hesabına bağlı bir Vantap hesabı yok. Steam ile kayıt olabilirsin.'};
       if(data.authenticated)await selectMainTab('settings');else openAuthModal('login');accountMessage(messages[reason]||'Steam ile giriş tamamlanamadı. Tekrar dene.','error');history.replaceState({},'',location.pathname+location.hash);
     }
   }catch(e){accountMessage('Hesap bilgisi alınamadı: '+e.message,'error');}
 }async function submitAuth(form,path){
-  const button=form.querySelector('button[type="submit"]');button.disabled=true;accountMessage('Hesabın kontrol ediliyor…');
+  const button=form.querySelector('button[type="submit"]'),body=Object.fromEntries(new FormData(form).entries());
+  if('repeat_password' in body){
+    if(body.repeat_password!==body.password){accountMessage('Parolalar aynı değil.','error');form.elements.repeat_password.focus();return}
+    delete body.repeat_password;
+    for(const name of ['terms','mail'])body[name]=Boolean(form.elements[name]?.checked);
+    body.lang=siteLanguage();
+  }
+  button.disabled=true;accountMessage('Hesabın kontrol ediliyor…');
   try{
-    const body=Object.fromEntries(new FormData(form).entries());
     const data=await api(path,{method:'POST',body:JSON.stringify(body)});
     accountMessage(path.endsWith('/register')?'Yeni hesap oluşturuldu.':'Giriş başarılı.','success');
-    const passwordField=form.querySelector('[name="password"]');if(passwordField)passwordField.value='';
+    form.reset();
+    if(goOn())return;
     await setAccountState(data,true);
   }catch(e){accountMessage(e.message,'error');}
   finally{button.disabled=false;}
+}
+const siteLanguage=()=>document.documentElement.lang||'tr';
+// The Plus page sends visitors here to sign in and wants them back afterwards.
+function goOn(){
+  let to;try{to=sessionStorage.getItem('vantap-next');sessionStorage.removeItem('vantap-next')}catch{}
+  if(to==='/plus')location.href=to;
+  return to==='/plus';
+}
+// One-time links from our mails: /#reset=… and /#verify=…
+let resetToken='';
+async function followLink(data){
+  const [,kind,token]=location.hash.match(/^#(reset|verify|login)(?:=([\w-]+))?$/)||[];
+  if(!kind)return;
+  history.replaceState({},'',location.pathname);
+  if(kind==='login'){if(!data.authenticated)openAuthModal('login');return}
+  if(kind==='reset'){resetToken=token||'';openAuthModal('reset');return}
+  try{
+    await api('/api/account/verify',{method:'POST',body:JSON.stringify({token})});
+    if(data.authenticated){await setAccountState(await api('/api/account'));await selectMainTab('settings');securityMessage('E-posta adresin onaylandı.','success')}
+    else{openAuthModal('login');accountMessage('E-posta adresin onaylandı.','success')}
+  }catch(error){
+    if(data.authenticated){await selectMainTab('settings');securityMessage(error.message,'error')}
+    else{openAuthModal('login');accountMessage(error.message,'error')}
+  }
 }
 function steamMetric(label,value,suffix=''){
   const shown=value===null||value===undefined?'—':String(value)+suffix;
@@ -807,6 +856,30 @@ document.querySelectorAll('[data-open-connections]').forEach(button=>button.addE
 }));
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();submitAuth(e.currentTarget,'/api/account/login');});
 $('registerForm').addEventListener('submit',e=>{e.preventDefault();submitAuth(e.currentTarget,'/api/account/register');});
+$('forgotForm')?.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,button=form.querySelector('button');
+  button.disabled=true;
+  try{
+    await api('/api/account/forgot',{method:'POST',body:JSON.stringify({name:form.elements.name.value.trim(),lang:siteLanguage()})});
+    form.reset();
+    accountMessage('Bu bilgiyle bir hesap varsa mail yola çıktı. Gelmezse spam klasörüne de bak.','success');
+  }catch(error){accountMessage(error.message,'error')}
+  finally{button.disabled=false}
+});
+$('resetForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,button=form.querySelector('button'),fields=form.elements;
+  if(fields.password.value!==fields.repeat_password.value){accountMessage('Parolalar aynı değil.','error');fields.repeat_password.focus();return}
+  button.disabled=true;
+  try{
+    const data=await api('/api/account/reset',{method:'POST',body:JSON.stringify({token:resetToken,password:fields.password.value,lang:siteLanguage()})});
+    form.reset();resetToken='';
+    await setAccountState(data,true);await selectMainTab('settings');
+    securityMessage('Yeni parolan kaydedildi. Diğer cihazlardaki oturumlar kapatıldı.','success');
+  }catch(error){accountMessage(error.message,'error')}
+  finally{button.disabled=false}
+});
 async function saveFaceitProfile(event){
   event.preventDefault();
   const form=event.currentTarget,inline=form.id==='inlineFaceit';
@@ -868,12 +941,50 @@ $('steamDisconnectForm').addEventListener('submit',async event=>{
   }catch(error){accountMessage(error.message,'error')}
   finally{button.disabled=false}
 });
-for(const name of ['password','logoutAll'])$(name+'Toggle').addEventListener('click',event=>{
+for(const name of ['email','password','logoutAll','delete'])$(name+'Toggle').addEventListener('click',event=>{
   const open=$(name+'Form').hidden;
   closeSecurityForms();securityMessage('');
   if(!open)return;
   $(name+'Form').hidden=false;event.currentTarget.setAttribute('aria-expanded','true');
-  $(name+'Form').querySelector('[type=password],button').focus();
+  $(name+'Form').querySelector('label:not([hidden]) input,button').focus();
+});
+// A new address can renew the password, so the change needs the old one.
+$('emailForm').elements.email.addEventListener('input',askForPassword);
+function askForPassword(){
+  const fields=$('emailForm').elements,ask=!activeAccountData.steam_only_login&&fields.email.value.trim().toLowerCase()!==(activeAccountData.email||'');
+  $('emailPasswordLabel').hidden=!ask;fields.password.required=ask;if(!ask)fields.password.value='';
+}
+$('emailProofSend').addEventListener('click',async event=>{
+  const button=event.currentTarget;button.disabled=true;
+  try{await api('/api/account/verify/send',{method:'POST',body:JSON.stringify({lang:siteLanguage()})});securityMessage('Onay maili gönderildi.','success')}
+  catch(error){securityMessage(error.message,'error')}
+  finally{button.disabled=false}
+});
+$('emailForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,button=form.querySelector('button'),fields=form.elements,owner=activeAccountData.account_id;
+  if(fields.mail.checked&&!fields.email.value.trim()){securityMessage('Geçerli bir e-posta adresi gir.','error');fields.email.focus();return}
+  button.disabled=true;
+  try{
+    const data=await api('/api/account/email',{method:'POST',body:JSON.stringify({email:fields.email.value.trim(),mail:fields.mail.checked,password:fields.password.value||null,lang:siteLanguage()})});
+    if(owner!==activeAccountData.account_id)return;
+    closeSecurityForms();
+    await setAccountState(data);
+    securityMessage('E-posta ayarın kaydedildi.','success');
+    $('emailToggle').focus();
+  }catch(error){if(owner===activeAccountData.account_id)securityMessage(error.message,'error')}
+  finally{button.disabled=false}
+});
+$('deleteForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,button=form.querySelector('button'),steam=activeAccountData.steam_only_login;
+  button.disabled=true;
+  try{
+    const data=await api('/api/account/delete',{method:'POST',body:JSON.stringify({confirm:true,...(steam?{}:{password:form.elements.password.value})})});
+    closeSecurityForms();
+    await setAccountState(data);
+  }catch(error){securityMessage(error.message,'error')}
+  finally{button.disabled=false}
 });
 $('passwordForm').addEventListener('submit',async event=>{
   event.preventDefault();
@@ -881,7 +992,7 @@ $('passwordForm').addEventListener('submit',async event=>{
   if(fields.new_password.value!==fields.repeat_password.value){securityMessage('Yeni parolalar aynı değil.','error');fields.repeat_password.focus();return}
   button.disabled=true;
   try{
-    await api('/api/account/password',{method:'POST',body:JSON.stringify({current_password:fields.current_password.value,new_password:fields.new_password.value})});
+    await api('/api/account/password',{method:'POST',body:JSON.stringify({current_password:fields.current_password.value,new_password:fields.new_password.value,lang:siteLanguage()})});
     if(owner!==activeAccountData.account_id)return;
     closeSecurityForms();
     securityMessage('Parolan değişti. Diğer cihazlardaki oturumlar kapatıldı.','success');
@@ -1015,7 +1126,7 @@ function mountLineupMotion(signal){
       for(const img of section.querySelectorAll('img[data-art]')){
         if(!img.src){img.decoding='async';img.loading='eager';img.src=img.dataset.art}
       }
-      if(!smokeArtwork.src)smokeArtwork.src='/static/lineup/smoke-cloud.png';
+      if(!smokeArtwork.src)smokeArtwork.src='/static/lineup/smoke-cloud.webp';
     }
     const lazyArt=ScrollTrigger.create({trigger:section,start:'top 148%',once:true,onEnter:loadArt});
     section.classList.add('scrub-ready');

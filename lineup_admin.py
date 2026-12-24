@@ -37,12 +37,16 @@ def init_lineups():
     prepare_database(lineup_tables)
 
 
+def is_owner(user):
+    allowed = {v.strip() for v in os.getenv("LINEUP_ADMIN_STEAM_IDS", OWNER_STEAM).split(",") if v.strip()}
+    return bool(user and user.get("steam_id") in allowed)
+
+
 async def require_admin(request, mutation=False):
     if os.getenv("LINEUP_ADMIN_ENABLED", "true").lower() != "true":
         raise HTTPException(403, "Lineup düzenleme kapalı.")
     user = await asyncio.to_thread(get_user_for_session, request.cookies.get("cs2coach_session"))
-    allowed = {v.strip() for v in os.getenv("LINEUP_ADMIN_STEAM_IDS", OWNER_STEAM).split(",") if v.strip()}
-    if not user or user.get("steam_id") not in allowed:
+    if not is_owner(user):
         raise HTTPException(403, "Bu bölüm yalnızca yöneticiye açık. Yönetici Steam hesabınla giriş yap.")
     if mutation:
         if request.headers.get("x-lineup-editor") != "1":

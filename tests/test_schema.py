@@ -6,10 +6,13 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 import account_store as store
+import billing
 import lineup_admin
+import match_notices
 import match_tracking
+import training_plus
 
-STEPS = (store.account_tables, lineup_admin.lineup_tables, match_tracking.tracking_tables)
+STEPS = (store.account_tables, lineup_admin.lineup_tables, match_tracking.tracking_tables, match_notices.notice_tables, billing.billing_tables, training_plus.calendar_tables)
 
 
 class Cursor:
@@ -43,9 +46,10 @@ class SchemaTests(unittest.TestCase):
 
     def test_postgres_needs_few_trips(self):
         asked = self.postgres()
-        self.assertLessEqual(len(asked), 7)
+        self.assertLessEqual(len(asked), 13)
         everything = "\n".join(query for query, _ in asked)
-        for table in ("coach_users", "coach_sessions", "steam_login_states", "coach_favorites", "lineup_edits", "lineup_videos", "cs2_tracking", "cs2_matches"):
+        for table in ("coach_users", "coach_sessions", "steam_login_states", "coach_favorites", "lineup_edits", "lineup_videos", "cs2_tracking", "cs2_matches", "coach_consents", "match_notice_settings", "match_notices", "account_links", "training_calendars",
+                      "billing_orders", "billing_subscriptions", "billing_payments", "billing_events"):
             self.assertIn(f"CREATE TABLE IF NOT EXISTS {table} ", everything)
             self.assertTrue(any(values and table in values[0] for _, values in asked), table + " is not protected")
         self.assertIn("BYTEA", everything)
