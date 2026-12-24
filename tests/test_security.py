@@ -27,7 +27,7 @@ class SecurityTests(unittest.TestCase):
         self.client = self.enterContext(TestClient(main.app))
 
     def reset(self):
-        security.limiter.clear()
+        security.forget_counts()
         main._session_checks.clear()
 
     def sign_in(self, name="player_one"):
@@ -54,7 +54,7 @@ class SecurityTests(unittest.TestCase):
             self.assertEqual(self.register(email=email).status_code, 400, email)
         for terms in (False, None, "on"):
             self.assertEqual(self.register(terms=terms).status_code, 400, terms)
-        security.limiter.clear()
+        security.forget_counts()
         account = self.register(mail="on").json()
         self.assertEqual((account["email"], account["mail"]), ("player@example.com", False))
         self.assertEqual(self.consents(), [("terms", 1)])
@@ -170,9 +170,9 @@ class SecurityTests(unittest.TestCase):
 
     def test_password_guessing_is_stopped_per_address(self):
         store.create_user("victim", PASSWORD)
-        for _ in range(30):
-            self.assertEqual(self.login("victim", "wrong").status_code, 401)
-        blocked = self.login("victim", PASSWORD)
+        for i in range(30):  # Ten for one name, thirty for all names together.
+            self.assertEqual(self.login(("victim", "second", "third")[i // 10], "wrong").status_code, 401)
+        blocked = self.login("fourth", PASSWORD)
         self.assertEqual(blocked.status_code, 429)
         self.assertGreater(int(blocked.headers["retry-after"]), 0)
 
@@ -182,12 +182,86 @@ class SecurityTests(unittest.TestCase):
             codes = [self.login("victim", "wrong", **{"cf-connecting-ip": f"9.9.{i}.1"}).status_code for i in range(31)]
         self.assertEqual(codes, [401] * 30 + [429])
 
+    def test_the_owner_is_not_locked_out(self):
+        store.create_user("victim", PASSWORD, "victim@example.com")
+        at = lambda ip: {"cf-connecting-ip": ip}
+        with patch.dict("os.environ", {"RENDER": "true"}):
+            self.assertEqual(self.login("victim", PASSWORD, **at("9.1.1.1")).status_code, 200)
+            codes = [self.login("victim", "wrong", **at("9.2.2.2")).status_code for _ in range(12)]
+            self.assertEqual(codes, [401] * 10 + [429] * 2)  # One attacker is stopped early.
+            self.assertEqual(self.login("victim", PASSWORD, **at("9.3.3.3")).status_code, 200)
+            for i in range(31):  # Many attackers close the name, but not for the address the owner uses.
+                self.login("victim", "wrong", **at(f"9.9.{i}.1"))
+            self.assertEqual(self.login("victim", PASSWORD, **at("9.4.4.4")).status_code, 429)
+            for name in ("victim", "victim@example.com"):
+                self.assertEqual(self.login(name, PASSWORD, **at("9.1.1.1")).status_code, 200)
+
+    def test_steam_accounts_need_a_new_sign_in_for_final_steps(self):
+        user = store.upsert_steam_user(STEAM_ID, "player", None)
+        with patch("account_store.time.time", return_value=__import__("time").time() - 1000):
+            old = store.create_session(user["user_id"])
+        steps = (("steam/disconnect", {"username": "taken", "password": PASSWORD}), ("delete", {"confirm": True}))
+        for path, body in steps:
+            self.client.cookies.set("cs2coach_session", old)
+            self.assertEqual(self.client.post("/api/account/" + path, json=body).status_code, 403)
+        self.client.cookies.set("cs2coach_session", store.create_session(user["user_id"]))
+        self.assertEqual(self.client.post("/api/account/delete", json={"confirm": True}).status_code, 200)
+
+    def test_one_visitor_cannot_use_up_the_traffic(self):
+        with patch.object(security.Traffic, "LIMITS", ((600, 3000), (86400, 5000))), patch.dict("os.environ", {"RENDER": "true"}):
+            get = lambda ip: self.client.get("/api/health", headers={"cf-connecting-ip": ip}).status_code
+            security.traffic.add("9.1.1.1", 3000)
+            self.assertEqual([get("9.1.1.1"), get("9.1.1.2")], [429, 200])
+            security.traffic.add("2001:db8:1:2::1", 3000)
+            self.assertEqual([get("2001:db8:1:9::1"), get("2001:db8:1:100::1")], [429, 200])
+            # Many downloads at once: each is counted before its first byte, so the later ones are cut.
+            security.forget_counts()
+            big = lambda: self.client.get("/static/app.js", headers={"cf-connecting-ip": "9.5.5.5"})
+            with patch.object(security.traffic, "wait", side_effect=[0, 5]):
+                late = big()
+            self.assertEqual((late.status_code, len(late.content) < 200), (429, True))
+            self.assertEqual(big().status_code, 200)
+            self.assertEqual(big().status_code, 429)
+            security.traffic.add("9.1.1.1", 3000)
+            with patch("security.time.monotonic", return_value=security.time.monotonic() + 601):
+                self.assertEqual(security.traffic.wait("9.1.1.1"), 0)
+                security.traffic.add("9.1.1.1", 2000)
+                self.assertGreater(security.traffic.wait("9.1.1.1"), 80000)
+
+    def test_account_counters_outlive_a_flood_of_addresses(self):
+        security.accounts.hit(("login-name", "victim"), 30, 900)
+        for i in range(20001):
+            security.limiter.hit(("api", str(i)), 300, 60)
+        self.assertIn(("login-name", "victim"), security.accounts._hits)
+        # A refused attempt is not counted anywhere.
+        security.accounts.hit(("full",), 1, 60)
+        self.assertGreater(security.accounts.hit_all((("open",), 5, 60), (("full",), 1, 60)), 0)
+        self.assertEqual(len(security.accounts._hits[("open",)]), 0)
+
+    def test_unreadable_requests_are_refused_quietly(self):
+        for body in (b'{"username":"\\ud800","password":"long-enough"}', b"[]"):
+            answer = self.client.post("/api/account/login", content=body, headers={"content-type": "application/json"})
+            self.assertIn(answer.status_code, (400, 422))
+            self.assertEqual(answer.json(), {"detail": main.UNREADABLE})
+
+        answer = self.client.post("/api/account/register", content=b'{"username":"player_two","password":"long-enough-\\ud800"}', headers={"content-type": "application/json"})
+        self.assertEqual((answer.status_code, answer.json()), (400, {"detail": main.UNREADABLE}))
+
+    def test_too_many_passwords_at_once(self):
+        store.create_user("victim", PASSWORD)
+        with patch.object(store, "_hash_line", store.threading.BoundedSemaphore(1)):
+            store._hash_line.acquire()
+            answer = self.login("victim", PASSWORD)
+            self.assertEqual((answer.status_code, answer.headers["retry-after"]), (503, "5"))
+            store._hash_line.release()
+            self.assertEqual(self.login("victim", PASSWORD).status_code, 200)
+
     def test_successful_login_clears_the_name_counter(self):
         store.create_user("player_one", PASSWORD)
         for _ in range(3):
             self.login("player_one", "wrong")
         self.assertEqual(self.login("player_one", PASSWORD).status_code, 200)
-        self.assertNotIn(("login-name", "player_one"), security.limiter._hits)
+        self.assertNotIn(("login-name", "player_one"), security.accounts._hits)
 
     def test_forwarded_header_cannot_reset_limits(self):
         client = ("10.0.0.1", 1)
@@ -333,8 +407,9 @@ class SecurityTests(unittest.TestCase):
 
     def test_new_postgres_tables_are_locked_once(self):
         cur = MagicMock()
-        cur.fetchall.return_value = [{"name": "first_table"}]
+        cur.fetchall.return_value = [{"name": "first_table", "locked": False, "roles": None}, {"name": "second_table", "locked": True, "roles": "anon, authenticated"}]
         with patch.object(store, "DATABASE_URL", "postgresql://example"):
             store.protect_tables(cur, "first_table", "second_table")
         statements = [call.args[0] for call in cur.execute.call_args_list]
         self.assertEqual([s for s in statements if s.startswith("ALTER")], ["ALTER TABLE first_table ENABLE ROW LEVEL SECURITY"])
+        self.assertEqual([s for s in statements if s.startswith("REVOKE")], ["REVOKE ALL ON TABLE second_table FROM anon, authenticated"])

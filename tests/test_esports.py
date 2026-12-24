@@ -6,6 +6,8 @@ from pathlib import Path
 from unittest.mock import patch
 import httpx
 import esports_routes as er
+import security
+from types import SimpleNamespace
 
 class ProviderTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -55,6 +57,16 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
         er._calls.extend([er.time.time()]*er.HOURLY)
         with patch.object(httpx.AsyncClient,'get',side_effect=AssertionError('Over budget')):
             self.assertEqual((await er.matches('past'))['status'],'limit')
+    async def test_one_visitor_cannot_use_up_the_hour(self):
+        security.forget_counts();self.addCleanup(security.forget_counts);calls=[]
+        async def send(client,url,**kw):
+            calls.append(url);return httpx.Response(200,json=[] if 'matches' in url else {'id':1,'name':'x'})
+        ask=lambda host:SimpleNamespace(headers={},client=(host,1))
+        with patch.object(httpx.AsyncClient,'get',send),patch.multiple(er,PER_VISITOR=3,CHOSEN=5):
+            self.assertEqual([(await er.team(ask('a'),i))['status'] for i in range(1,6)],['ok']*3+['limit']*2)
+            self.assertEqual((await er.team(ask('a'),1))['status'],'ok')  # Kept answers cost nothing.
+            self.assertEqual([(await er.team(ask('b'),i))['status'] for i in range(10,13)],['ok']*2+['limit'])
+            self.assertEqual((await er.matches('running'))['status'],'ok')  # The list has its own share.
     async def test_events_join_their_stages(self):
         def stage(item,name,tier,begin,end):return {'id':item,'name':name,'begin_at':begin,'end_at':end,'has_bracket':name=='Playoffs','tier':tier,'prizepool':'1250000 United States Dollar' if name=='Playoffs' else None,'serie_id':9,'league':{'name':'PGL'},'serie':{'full_name':'Major 2026','begin_at':None,'end_at':None,'winner_id':124530},'teams':[{'id':124530,'name':'Furia Esports'}],'matches':[{'status':'finished'}]}
         now=datetime.now(timezone.utc);day=lambda n:(now-timedelta(days=n)).strftime('%Y-%m-%dT10:00:00Z')

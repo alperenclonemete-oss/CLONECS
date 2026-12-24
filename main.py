@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections import OrderedDict
 import json
 import os
 import re
@@ -13,16 +14,18 @@ from typing import Annotated, Any
 
 import httpx
 from dotenv import load_dotenv
+from psycopg import DataError
 from fastapi import Depends, FastAPI, HTTPException, Path as PathParam, Query, Request, Response
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.exception_handlers import http_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 load_dotenv()
 
-from account_store import account_tables, authenticate_user, change_password, check_password, consume_steam_login_state, create_link, create_session, create_steam_login_state, create_user, delete_session, delete_user, delete_user_sessions, export_user, find_user, get_user, get_user_for_session, link_steam_account, list_favorites, persistent_storage_configured, prepare_database, reset_password, save_email, save_faceit_nickname, set_favorite, steam_only, unlink_steam_account, upsert_steam_user, verify_email
+from account_store import Busy, account_tables, authenticate_user, change_password, check_password, consume_steam_login_state, create_link, create_session, create_steam_login_state, create_user, delete_session, delete_user, delete_user_sessions, export_user, find_user, get_user, get_user_for_session, link_steam_account, list_favorites, persistent_storage_configured, prepare_database, reset_password, save_email, save_faceit_nickname, set_favorite, signed_in_lately, steam_only, unlink_steam_account, upsert_steam_user, verify_email
 from training_analysis import COMPARED, compact, compare, map_records
-from security import TOO_MANY, SecurityMiddleware, email_address, limiter, secure_cookies
+from security import TOO_MANY, SecurityMiddleware, accounts, client_ip, email_address, secure_cookies
 import billing
 import mail
 from site_info import legal_ready
@@ -84,6 +87,22 @@ async def refused(request: Request, exc: StarletteHTTPException):
     if exc.status_code == 404 and not request.url.path.startswith(("/api/", "/static/")) and "text/html" in request.headers.get("accept", ""):
         return site_pages.lost(request)
     return await http_exception_handler(request, exc)
+
+
+@app.exception_handler(Busy)
+async def busy(request: Request, exc: Busy):
+    return JSONResponse({"detail": TOO_MANY}, 503, {"Retry-After": "5"})
+
+
+UNREADABLE = "İstek okunamadı. Sayfayı yenileyip tekrar dene."
+
+
+@app.exception_handler(RequestValidationError)
+@app.exception_handler(UnicodeEncodeError)
+@app.exception_handler(DataError)
+async def unreadable(request: Request, exc: Exception):
+    """Half characters, zero bytes, NaN and wrong fields. The usual answer would send back what was typed, codes included."""
+    return JSONResponse({"detail": UNREADABLE}, 422 if isinstance(exc, RequestValidationError) else 400)
 
 
 # Provider requests spend our API quota, so only signed-in visitors may start them.
@@ -498,6 +517,7 @@ COMMON_PASSWORDS = {"password", "parola", "sifre", "qwerty", "qwertyuiop", "asdf
 
 
 def weak_password(password: str, username: str) -> bool:
+    password.encode()  # Half a character cannot be stored. The handler above answers.
     lowered = password.casefold()
     base = re.sub(r"[\d\W_]+$", "", lowered)  # "password123!" is as easy to guess as "password".
     return (lowered == username.casefold() or base in COMMON_PASSWORDS or len(set(lowered)) < 4
@@ -552,14 +572,33 @@ async def confirm_password(user: dict[str, Any], password: Any) -> None:
     if steam_only(user):
         return
     attempts = ("password-user", user["user_id"])
-    retry = limiter.hit(attempts, 10, 900)
+    retry = accounts.hit(attempts, 10, 900)
     if retry:
         raise HTTPException(429, TOO_MANY, headers={"Retry-After": str(retry)})
     try:
         await asyncio.to_thread(check_password, user["user_id"], password)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
-    limiter.clear(attempts)
+    accounts.clear(attempts)
+
+
+async def confirm_steam(token: str | None) -> None:
+    """An account without a password, left open on a shared computer, must not be taken over or removed there."""
+    if not await asyncio.to_thread(signed_in_lately, token):
+        raise HTTPException(403, "Güvenlik için çıkış yapıp Steam ile yeniden gir, sonra tekrar dene.")
+
+
+# Where players signed in from lately: (name, address). Their own address keeps working while others guess.
+_homes: OrderedDict[tuple[str, str], None] = OrderedDict()
+
+
+def remember_home(user: dict[str, Any], address: str) -> None:
+    for name in (user["username"], user.get("email")):
+        if name:
+            _homes[(name, address)] = None
+            _homes.move_to_end((name, address))
+    while len(_homes) > 10000:
+        _homes.popitem(last=False)
 
 
 @app.post("/api/account/register")
@@ -584,6 +623,7 @@ async def register_account(payload: dict[str, Any], request: Request, response: 
     await end_session(request.cookies.get("cs2coach_session"))
     token = await asyncio.to_thread(create_session, user["user_id"])
     set_session_cookie(response, token)
+    remember_home(user, client_ip(request.headers, request.client))
     later(ask_for_proof(user, payload.get("lang")))
     return account_payload(user)
 
@@ -592,15 +632,19 @@ async def register_account(payload: dict[str, Any], request: Request, response: 
 async def login_account(payload: dict[str, Any], request: Request, response: Response):
     username = str(payload.get("username", "")).strip()
     password = str(payload.get("password", ""))
-    # The per-address limit lives in the middleware. This one stops guesses spread over many addresses.
-    attempts = ("login-name", username[:64].casefold())
-    retry = limiter.hit(attempts, 30, 900)
+    # The middleware limits each address. Here one address gets ten tries at one name, so it cannot lock the owner out
+    # alone, and guesses spread over many addresses share thirty. An address the player used before is not part of those.
+    name, address = (username.lower() if "@" in username else username)[:254], client_ip(request.headers, request.client)
+    here, everyone = ("login-here", name, address), ("login-name", name)
+    retry = accounts.hit(here, 10, 900) or (0 if (name, address) in _homes else accounts.hit(everyone, 30, 900))
     if retry:
         raise HTTPException(status_code=429, detail=TOO_MANY, headers={"Retry-After": str(retry)})
     user = await asyncio.to_thread(authenticate_user, username, password) if len(username) <= 254 and len(password) <= 128 else None
     if not user:
         raise HTTPException(status_code=401, detail="Giriş bilgilerin hatalı.")
-    limiter.clear(attempts)
+    accounts.clear(here)
+    accounts.clear(everyone)
+    remember_home(user, address)
     await end_session(request.cookies.get("cs2coach_session"))
     token = await asyncio.to_thread(create_session, user["user_id"])
     set_session_cookie(response, token)
@@ -640,14 +684,14 @@ async def update_password(payload: dict[str, Any], request: Request, response: R
     if weak_password(new, user["username"]):
         raise HTTPException(400, WEAK_PASSWORD)
     attempts = ("password-user", user["user_id"])
-    retry = limiter.hit(attempts, 10, 900)
+    retry = accounts.hit(attempts, 10, 900)
     if retry:
         raise HTTPException(429, TOO_MANY, headers={"Retry-After": str(retry)})
     try:
         await asyncio.to_thread(change_password, user["user_id"], current, new)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
-    limiter.clear(attempts)
+    accounts.clear(attempts)
     forget_user_sessions(user["user_id"])
     # Only this browser stays signed in, with a new token.
     set_session_cookie(response, await asyncio.to_thread(create_session, user["user_id"]))
@@ -742,6 +786,8 @@ async def delete_account(payload: dict[str, Any], request: Request, response: Re
         raise HTTPException(401, "Önce giriş yap.")
     if payload.get("confirm") is not True:
         raise HTTPException(400, "Hesabı silmeyi onayla.")
+    if steam_only(user):
+        await confirm_steam(request.cookies.get("cs2coach_session"))
     await confirm_password(user, payload.get("password"))
     try:
         await billing.end_all(user["user_id"])  # Nobody may keep paying for an account that is gone.
@@ -793,6 +839,7 @@ async def disconnect_steam(payload: dict[str, Any], request: Request):
             raise HTTPException(400, "Vantap için geçerli bir kullanıcı adı belirle.")
         if weak_password(password, username):
             raise HTTPException(400, WEAK_PASSWORD)
+        await confirm_steam(token)
     else:
         username = None
     try:

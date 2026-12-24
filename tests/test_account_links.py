@@ -27,8 +27,8 @@ class LinkTests(unittest.TestCase):
         self.enterContext(patch.object(store, "DB_PATH", Path(temp) / "accounts.sqlite"))
         self.enterContext(patch.dict("os.environ", ENV))
         self.letters = self.enterContext(patch.object(mail, "send", AsyncMock(return_value=True)))
-        security.limiter.clear()
-        self.addCleanup(security.limiter.clear)
+        security.forget_counts()
+        self.addCleanup(security.forget_counts)
         self.client = self.enterContext(TestClient(main.app))
         self.user = store.create_user("player_one", PASSWORD, "player@example.com")
 
@@ -69,11 +69,22 @@ class LinkTests(unittest.TestCase):
         token = store.create_link(self.user["user_id"], "reset", "player@example.com")
         with patch("account_store.time.time", return_value=__import__("time").time() + 3601):
             self.assertRaises(ValueError, store.reset_password, token, NEW)
-        first, second = (store.create_link(self.user["user_id"], "reset") for _ in range(2))
-        self.assertRaises(ValueError, store.reset_password, first, NEW)  # Only the newest letter works.
-        self.assertRaises(ValueError, store.verify_email, second)  # And only for what it was sent for.
+        first, second, third = (store.create_link(self.user["user_id"], "reset") for _ in range(3))
+        self.assertRaises(ValueError, store.verify_email, second)  # A link works only for what it was sent for.
+        store.reset_password(first, NEW)  # A stranger asking for more letters does not end the first one.
+        self.assertRaises(ValueError, store.reset_password, third, NEW)  # Using one ends the others.
+        second = store.create_link(self.user["user_id"], "reset")
         store.save_email(self.user["user_id"], "new@example.com", False)
         self.assertRaises(ValueError, store.reset_password, second, NEW)
+
+    def test_steam_of_whoever_typed_the_address_first_is_let_go(self):
+        store.link_steam_account(self.user["user_id"], STEAM_ID, "stranger", None)
+        store.reset_password(store.create_link(self.user["user_id"], "reset", "player@example.com"), NEW)
+        self.assertIsNone(store.find_user(steam_id=STEAM_ID))
+        # From now on the address is proven, so a Steam account linked later stays.
+        store.link_steam_account(self.user["user_id"], STEAM_ID, "player", None)
+        store.reset_password(store.create_link(self.user["user_id"], "reset", "player@example.com"), PASSWORD)
+        self.assertEqual(store.find_user(steam_id=STEAM_ID)["user_id"], self.user["user_id"])
 
     def test_a_new_address_needs_the_password_and_a_proof(self):
         self.client.cookies.set("cs2coach_session", store.create_session(self.user["user_id"]))
@@ -135,8 +146,8 @@ class LetterTests(unittest.TestCase):
                 self.assertNotIn("<b>x", body)
 
     def test_sending(self):
-        security.limiter.clear()
-        self.addCleanup(security.limiter.clear)
+        security.forget_counts()
+        self.addCleanup(security.forget_counts)
         client = AsyncMock()
         client.__aenter__.return_value.post.return_value = MagicMock(status_code=200)
         send = lambda: asyncio.run(mail.send("a@example.com", "reset", "tr", "https://x", name="x"))
@@ -157,6 +168,14 @@ class LetterTests(unittest.TestCase):
             with patch.dict("os.environ", {"GOOGLE_MAIL_URL": address}):
                 self.assertEqual(mail.google_address(), wanted, address)
 
+    def test_new_addresses_cannot_use_up_the_days_letters(self):
+        security.forget_counts()
+        self.addCleanup(security.forget_counts)
+        with patch.dict("os.environ", {**ENV, "GOOGLE_MAIL_URL": ""}), patch.dict(mail.DAILY, resend=10), patch.object(mail, "by_resend", AsyncMock(return_value="")):
+            send = lambda kind, i: asyncio.run(mail.send(f"{kind}{i}@example.com", kind, "tr", "https://x", name="x"))
+            self.assertEqual([send("verify", i) for i in range(8)], [True] * 6 + [False] * 2)
+            self.assertEqual([send("reset", i) for i in range(5)], [True] * 4 + [False])
+
     def test_sending_through_our_google_mail(self):
         got = []
 
@@ -169,18 +188,21 @@ class LetterTests(unittest.TestCase):
 
         real = httpx.AsyncClient
         env = {**ENV, "GOOGLE_MAIL_URL": "https://script.google.com/macros/s/AKfycb" + "x" * 60 + "/exec"}
-        self.addCleanup(security.limiter.clear)
+        self.addCleanup(security.forget_counts)
         with patch.dict("os.environ", env), patch("mail.httpx.AsyncClient", lambda **options: real(transport=httpx.MockTransport(google), **options)):
             self.assertEqual(mail.sender(), "google")  # Also when Resend is set.
             for reply, sent in ((httpx.Response(200, json={"ok": True}), True), (httpx.Response(200, json={"ok": False}), False),
                                 (httpx.Response(200, text="<html>Sign in</html>"), False), (httpx.Response(404, text="gone"), False)):
                 self.reply = reply
-                security.limiter.clear()
+                security.forget_counts()
                 self.assertEqual(asyncio.run(mail.send("a@example.com", "reset", "tr", "https://x", name="x")), sent)
         self.assertEqual(got[0]["to"], "a@example.com")
         self.assertEqual(set(got[0]), {"to", "subject", "text", "html"})
         script = (Path(mail.__file__).parent / "tools/google-mail.gs").read_text(encoding="utf-8")
-        for field in got[0]:  # The script reads what we send.
+        with patch.dict("os.environ", {**env, "GOOGLE_MAIL_KEY": " secret "}), patch("mail.httpx.AsyncClient", lambda **options: real(transport=httpx.MockTransport(google), **options)):
+            asyncio.run(mail.send("a@example.com", "reset", "tr", "https://x", name="x"))
+        self.assertEqual(got[-1]["key"], "secret")
+        for field in got[-1]:  # The script reads what we send.
             self.assertIn(f"m.{field}", script)
 
 

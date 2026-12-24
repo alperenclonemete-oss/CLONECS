@@ -83,12 +83,18 @@ def run_all(cur: Any, statements: list[str]) -> None:
 
 
 def protect_tables(cur: Any, *tables: str) -> None:
-    """Close Supabase's public data API for our tables. The table owner is unaffected."""
+    """Close Supabase's public data API for our tables, twice: row security, and no rights for its public roles.
+    The table owner is unaffected."""
     if not DATABASE_URL:
         return
-    cur.execute("SELECT name FROM unnest(%s::text[]) AS name JOIN pg_class ON oid = to_regclass(name) WHERE NOT relrowsecurity", (list(tables),))
-    for row in cur.fetchall():  # Fixed names from our own modules. Only new ones: this needs an exclusive lock.
-        cur.execute(f"ALTER TABLE {row['name']} ENABLE ROW LEVEL SECURITY")
+    cur.execute("""SELECT name, relrowsecurity AS locked, (SELECT string_agg(rolname, ', ') FROM pg_roles WHERE rolname IN ('anon', 'authenticated')
+            AND has_table_privilege(rolname, to_regclass(name), 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE')) AS roles
+        FROM unnest(%s::text[]) AS name JOIN pg_class ON oid = to_regclass(name)""", (list(tables),))
+    for row in cur.fetchall():  # Fixed names from our own modules. Only what is missing: this needs an exclusive lock.
+        if not row["locked"]:
+            cur.execute(f"ALTER TABLE {row['name']} ENABLE ROW LEVEL SECURITY")
+        if row["roles"]:
+            cur.execute(f"REVOKE ALL ON TABLE {row['name']} FROM {row['roles']}")
 
 
 def prepare_database(*steps: Any) -> None:
@@ -165,11 +171,21 @@ def init_database() -> None:
 
 # Each scrypt call needs 16 MB. Bound parallel work on small instances.
 _hash_slots = threading.BoundedSemaphore(4)
+_hash_line = threading.BoundedSemaphore(12)
+
+
+class Busy(Exception):
+    """Too many passwords at once. Waiting ones would hold the threads every other page needs."""
 
 
 def _scrypt(password: str, salt: bytes, n: int, r: int, p: int, length: int) -> bytes:
-    with _hash_slots:
-        return hashlib.scrypt(password.encode("utf-8"), salt=salt, n=n, r=r, p=p, dklen=length)
+    if not _hash_line.acquire(blocking=False):
+        raise Busy()
+    try:
+        with _hash_slots:
+            return hashlib.scrypt(password.encode("utf-8"), salt=salt, n=n, r=r, p=p, dklen=length)
+    finally:
+        _hash_line.release()
 
 
 def hash_password(password: str) -> str:
@@ -298,10 +314,13 @@ def link_steam_account(user_id: str, steam_id: str, persona_name: str | None, av
             cur.execute("UPDATE coach_users SET steam_id=%s, steam_persona_name=%s, steam_avatar_url=%s WHERE user_id=%s" if DATABASE_URL else "UPDATE coach_users SET steam_id=?, steam_persona_name=?, steam_avatar_url=? WHERE user_id=?", (steam_id, persona_name, avatar_url, user_id))
     return {**dict(user), "steam_id": steam_id, "steam_persona_name": persona_name, "steam_avatar_url": avatar_url}
 
+SESSION_LIFE = 60 * 60 * 24 * 30
+
+
 def create_session(user_id: str) -> str:
     token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(token.encode()).hexdigest()
-    expires_at = int(time.time()) + 60 * 60 * 24 * 30
+    expires_at = int(time.time()) + SESSION_LIFE
     with connection() as conn:
         with db_cursor(conn) as cur:
             cur.execute("DELETE FROM coach_sessions WHERE expires_at <= %s" if DATABASE_URL else "DELETE FROM coach_sessions WHERE expires_at <= ?", (int(time.time()),))
@@ -318,6 +337,15 @@ def get_user_for_session(token: str | None) -> dict[str, Any] | None:
             cur.execute("SELECT u.user_id, u.username, u.faceit_nickname, u.steam_id, u.steam_persona_name, u.steam_avatar_url, u.email, u.mail_consent_at, u.email_verified_at FROM coach_sessions s JOIN coach_users u ON u.user_id=s.user_id WHERE s.token_hash=%s AND s.expires_at>%s" if DATABASE_URL else "SELECT u.user_id, u.username, u.faceit_nickname, u.steam_id, u.steam_persona_name, u.steam_avatar_url, u.email, u.mail_consent_at, u.email_verified_at FROM coach_sessions s JOIN coach_users u ON u.user_id=s.user_id WHERE s.token_hash=? AND s.expires_at>?", (token_hash, int(time.time())))
             row = cur.fetchone()
     return dict(row) if row else None
+
+
+def signed_in_lately(token: str | None, seconds: int = 900) -> bool:
+    """Accounts without a password have nothing to ask for before a step that cannot be undone. A new sign-in proves the owner."""
+    marker = "%s" if DATABASE_URL else "?"
+    with connection() as conn, db_cursor(conn) as cur:
+        cur.execute(f"SELECT expires_at FROM coach_sessions WHERE token_hash={marker}", (hashlib.sha256((token or "").encode()).hexdigest(),))
+        row = cur.fetchone()
+    return bool(row and row["expires_at"] - SESSION_LIFE > time.time() - seconds)
 
 
 def delete_session(token: str | None) -> None:
@@ -427,11 +455,12 @@ def find_user(name: str = "", steam_id: str = "") -> dict[str, Any] | None:
 
 
 def create_link(user_id: str, kind: str, email: str | None = None) -> str:
-    """Only the hash is stored, so a copy of the database opens no account."""
+    """Only the hash is stored, so a copy of the database opens no account.
+    Earlier links keep working until one is used. Otherwise a stranger could end the owner's letter by asking for another."""
     token, now = secrets.token_urlsafe(32), int(time.time())
     marker = "%s" if DATABASE_URL else "?"
     with connection() as conn, db_cursor(conn) as cur:
-        cur.execute(f"DELETE FROM account_links WHERE expires_at<={marker} OR (user_id={marker} AND kind={marker})", (now, user_id, kind))
+        cur.execute(f"DELETE FROM account_links WHERE expires_at<={marker}", (now,))
         cur.execute(f"INSERT INTO account_links(token_hash, user_id, kind, email, expires_at) VALUES ({', '.join([marker] * 5)})",
                     (hashlib.sha256(token.encode()).hexdigest(), user_id, kind, email, now + LINK_LIFE[kind]))
     return token
@@ -439,8 +468,11 @@ def create_link(user_id: str, kind: str, email: str | None = None) -> str:
 
 def _take_link(cur: Any, token: str, kind: str) -> dict[str, Any]:
     marker = "%s" if DATABASE_URL else "?"
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    if DATABASE_URL:  # The account first, as everywhere else. Two links used at the same moment would wait for each other forever.
+        cur.execute("SELECT user_id FROM coach_users WHERE user_id=(SELECT user_id FROM account_links WHERE token_hash=%s) FOR UPDATE", (token_hash,))
     cur.execute(f"DELETE FROM account_links WHERE token_hash={marker} AND kind={marker} AND expires_at>{marker} RETURNING user_id, email",
-                (hashlib.sha256(token.encode()).hexdigest(), kind, int(time.time())))
+                (token_hash, kind, int(time.time())))
     row = cur.fetchone()
     if not row:
         raise ValueError(OLD_LINK)
@@ -455,11 +487,23 @@ def reset_password(token: str, new: str) -> str:
         link = _take_link(cur, token, "reset")
         user_id = link["user_id"]
         cur.execute(f"UPDATE coach_users SET password_hash={marker} WHERE user_id={marker}", (encoded, user_id))
+        cur.execute(f"SELECT email_verified_at FROM coach_users WHERE user_id={marker}", (user_id,))
+        if link["email"] and cur.fetchone()["email_verified_at"] is None:
+            # First proof of who owns this address. Whoever typed it in before may have tied their own Steam to the account.
+            _forget_steam(cur, user_id)
         if link["email"]:  # The letter arrived, so the address is proven.
             cur.execute(f"UPDATE coach_users SET email_verified_at={marker} WHERE user_id={marker} AND email={marker}", (int(time.time()), user_id, link["email"]))
         for table in ("coach_sessions", "steam_login_states", "account_links"):
             cur.execute(f"DELETE FROM {table} WHERE user_id={marker}", (user_id,))
     return user_id
+
+
+def _forget_steam(cur: Any, user_id: str) -> None:
+    marker = "%s" if DATABASE_URL else "?"
+    cur.execute(f"UPDATE coach_users SET steam_id=NULL, steam_persona_name=NULL, steam_avatar_url=NULL WHERE user_id={marker} AND steam_id IS NOT NULL", (user_id,))
+    if cur.rowcount:
+        cur.execute(f"DELETE FROM cs2_tracking WHERE user_id={marker}", (user_id,))
+        cur.execute(f"DELETE FROM cs2_matches WHERE user_id={marker} AND status != 'complete'", (user_id,))
 
 
 def verify_email(token: str) -> None:

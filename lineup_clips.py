@@ -15,8 +15,9 @@ CLIPS = Path(__file__).resolve().parent / "clips"
 DAILY_BYTES = 120 * 1024 * 1024
 # Films may use this much of it. The rest is kept for players opening a lineup.
 FILM_BYTES = 80 * 1024 * 1024
+VISITOR_BYTES = DAILY_BYTES // 3  # Nobody may switch the videos off for everyone else.
 DAY = 86400
-_sent: deque[tuple[float, int, bool]] = deque()
+_sent: deque[tuple[float, int, bool, str]] = deque()
 
 
 def requested_bytes(header: str, size: int) -> int:
@@ -30,15 +31,15 @@ def requested_bytes(header: str, size: int) -> int:
     return max(0, min(int(last) if last else size - 1, size - 1) - int(first) + 1)
 
 
-def within_allowance(size: int, film: bool = False) -> bool:
+def within_allowance(size: int, film: bool = False, visitor: str = "") -> bool:
     now = time.monotonic()
     while _sent and _sent[0][0] <= now - DAY:
         _sent.popleft()
-    if sum(n for _, n, _ in _sent) + size > DAILY_BYTES:
+    if sum(n for _, n, _, _ in _sent) + size > DAILY_BYTES or sum(n for _, n, _, v in _sent if v == visitor) + size > VISITOR_BYTES:
         return False
-    if film and sum(n for _, n, f in _sent if f) + size > FILM_BYTES:
+    if film and sum(n for _, n, f, _ in _sent if f) + size > FILM_BYTES:
         return False
-    _sent.append((now, size, film))
+    _sent.append((now, size, film, visitor))
     return True
 
 
@@ -46,10 +47,11 @@ def send(folder: Path, name: str, request: Request, film: bool = False) -> FileR
     path = folder / f"{name}.mp4"
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", name) or not path.is_file():
         raise HTTPException(404)
-    retry = limiter.hit(("films" if film else "clips", client_ip(request.headers, request.client)), 120, 600)
+    visitor = client_ip(request.headers, request.client)
+    retry = limiter.hit(("films" if film else "clips", visitor), 120, 600)
     if retry:
         raise HTTPException(429, TOO_MANY, {"Retry-After": str(retry)})
-    if not within_allowance(requested_bytes(request.headers.get("range", ""), path.stat().st_size), film):
+    if not within_allowance(requested_bytes(request.headers.get("range", ""), path.stat().st_size), film, visitor):
         raise HTTPException(503, "Videolar şu an açılamıyor.", {"Cache-Control": "no-store"})
     # The address carries a version, so a browser never has to fetch the same clip twice.
     return FileResponse(path, media_type="video/mp4", headers={"Cache-Control": "public, max-age=31536000, immutable"})

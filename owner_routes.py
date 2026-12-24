@@ -31,7 +31,7 @@ def setup() -> list[dict]:
          "needs": [{"name": "OPERATOR_ADDRESS", "ok": bool(known["address"])}, {"name": "OPERATOR_TAX", "ok": bool(known["tax"]), "optional": True},
                    {"name": "OPERATOR_PHONE", "ok": bool(known["phone"]), "optional": True}]},
         {"title": "E-posta gönderimi", "why": "Parola yenileme, adres onayı ve abonelik mailleri Google mailinden gider.",
-         "needs": [{"name": "GOOGLE_MAIL_URL", "ok": bool(mail.google_address())}] if mail.sender() != "resend"
+         "needs": [{"name": "GOOGLE_MAIL_URL", "ok": bool(mail.google_address())}, {"name": "GOOGLE_MAIL_KEY", "ok": on("GOOGLE_MAIL_KEY"), "optional": True}] if mail.sender() != "resend"
          else [{"name": "RESEND_API_KEY", "ok": True}, {"name": "MAIL_FROM", "ok": True}]},
         {"title": "Ödeme (Paddle)", "why": "Hepsi girilince Plus satışa açılır. Deneme anahtarlarıyla yalnızca sen görürsün.",
          "needs": [{"name": "BILLING_PROVIDER = paddle", "ok": chosen == "paddle"},

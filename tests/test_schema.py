@@ -23,7 +23,7 @@ class Cursor:
         self.asked.append((query, values))
 
     def fetchall(self):
-        return [{"name": name} for name in self.asked[-1][1][0] if name in self.open_tables]
+        return [{"name": name, "locked": name not in self.open_tables, "roles": None} for name in self.asked[-1][1][0]]
 
     def close(self):
         pass

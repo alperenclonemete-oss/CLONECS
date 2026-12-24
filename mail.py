@@ -11,11 +11,12 @@ import re
 
 import httpx
 
-from security import limiter
+from security import accounts
 
 log = logging.getLogger("vantap.mail")
 ENDPOINT = "https://api.resend.com/emails"
 DAILY = {"google": 1000, "resend": 95}  # Google allows a script 1,500 a day and our own mail needs room. Resend is free up to 100.
+NEW_ADDRESSES = .6  # The share proofs of new addresses may take. The rest stays for passwords, whoever opens accounts in bulk.
 PER_ADDRESS = 5  # An hour. Nobody's inbox may be flooded through our forms.
 
 # subject, first line, button, closing line
@@ -84,7 +85,10 @@ async def send(to: str | None, kind: str, lang: str, link: str, **values: str) -
     way = sender()
     if not to or not way:
         return False
-    if limiter.hit(("mail-to", to), PER_ADDRESS, 3600) or limiter.hit(("mail-day",), DAILY[way], 86400):
+    rules = [(("mail-to", to), PER_ADDRESS, 3600), (("mail-day",), DAILY[way], 86400)]
+    if kind == "verify":
+        rules.append((("mail-new",), int(DAILY[way] * NEW_ADDRESSES), 86400))
+    if accounts.hit_all(*rules):
         log.warning("Letter %s held back by the sending limit", kind)
         return False
     subject, text, body = letter(kind, lang, link, **values)
@@ -99,8 +103,11 @@ async def send(to: str | None, kind: str, lang: str, link: str, **values: str) -
 
 # Both return what went wrong, in words of our own: the service's answer may repeat the player's address.
 async def by_google(to: str, subject: str, text: str, body: str) -> str:
+    message = {"to": to, "subject": subject, "text": text, "html": body}
+    if key := os.getenv("GOOGLE_MAIL_KEY", "").strip():  # Then the script's address alone is not enough to send in our name.
+        message["key"] = key
     async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:  # Google gives the script's answer at a second address.
-        answer = await client.post(google_address(), json={"to": to, "subject": subject, "text": text, "html": body})
+        answer = await client.post(google_address(), json=message)
     try:
         done = answer.json()
     except ValueError:  # A Google page instead of the script's answer.

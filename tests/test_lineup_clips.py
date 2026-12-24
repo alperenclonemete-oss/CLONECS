@@ -9,14 +9,14 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 import lineup_clips as c
-from security import limiter
+from security import forget_counts
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 class LineupClips(unittest.TestCase):
     def setUp(self):
-        limiter.clear()
+        forget_counts()
         c._sent.clear()
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -36,7 +36,11 @@ class LineupClips(unittest.TestCase):
         self.assertIn("immutable", r.headers["cache-control"])
         r = self.client.get("/clips/demo-1.mp4", headers={"Range": "bytes=2-4"})
         self.assertEqual((r.status_code, r.content), (206, b"234"))
-        self.assertEqual(sum(n for _, n, _ in c._sent), 13)
+        self.assertEqual(sum(n for _, n, *_ in c._sent), 13)
+
+    def test_one_visitor_leaves_videos_for_the_others(self):
+        with patch.object(c, "VISITOR_BYTES", 25):
+            self.assertEqual([c.within_allowance(10, visitor=who) for who in "aaab"], [True, True, False, True])
 
     def test_unknown_names_are_refused(self):
         for name in ("demo-2", "demo.1", "%2e%2e%2fmain"):

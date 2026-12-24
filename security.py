@@ -64,15 +64,23 @@ class RateLimiter:
 
     def hit(self, key: tuple, limit: int, window: int) -> int:
         """Record an attempt. Return 0 when allowed, otherwise the seconds to wait."""
+        return self.hit_all((key, limit, window))
+
+    def hit_all(self, *rules: tuple[tuple, int, int]) -> int:
+        """Record one attempt under several rules, or under none when any of them says no."""
         now = time.monotonic()
         with self._lock:
-            hits = self._hits.setdefault(key, deque())
-            self._hits.move_to_end(key)
-            while hits and hits[0] <= now - window:
-                hits.popleft()
-            if len(hits) >= limit:
-                return max(1, int(hits[0] + window - now) + 1)
-            hits.append(now)
+            found = []
+            for key, limit, window in rules:
+                hits = self._hits.setdefault(key, deque())
+                self._hits.move_to_end(key)
+                while hits and hits[0] <= now - window:
+                    hits.popleft()
+                if len(hits) >= limit:
+                    return max(1, int(hits[0] + window - now) + 1)
+                found.append(hits)
+            for hits in found:
+                hits.append(now)
             while len(self._hits) > self._max_keys:
                 self._hits.popitem(last=False)
         return 0
@@ -85,7 +93,57 @@ class RateLimiter:
                 self._hits.pop(key, None)
 
 
-limiter = RateLimiter()
+limiter = RateLimiter()  # Counts visitors by their address.
+accounts = RateLimiter()  # Counts by account and by inbox. Apart, so a flood of addresses cannot push these out.
+
+
+class Traffic:
+    """How much each address has downloaded. The host stops the whole site when the month's traffic is used up,
+    and one visitor repeating one download could do that alone."""
+
+    LIMITS = ((600, 60 * 1024 * 1024), (86400, 150 * 1024 * 1024))  # seconds, bytes
+
+    def __init__(self, max_keys: int = 20000):
+        self._sent: OrderedDict[str, list[list[float]]] = OrderedDict()
+        self._max_keys = max_keys
+
+    @staticmethod
+    def group(ip: str) -> str:
+        try:
+            address = ipaddress.ip_address(ip)
+        except ValueError:
+            return ip
+        # One home may hold a /56 of the newer addresses, so that counts as one visitor.
+        return str(ipaddress.ip_network(f"{address}/56", strict=False)) if address.version == 6 else ip
+
+    def wait(self, ip: str) -> int:
+        """Seconds until this address may download again, or 0."""
+        now = time.monotonic()
+        spans = self._sent.get(self.group(ip), ())
+        return max((int(start + length - now) + 1 for (length, limit), (start, sent) in zip(self.LIMITS, spans)
+                    if sent >= limit and start + length > now), default=0)
+
+    def add(self, ip: str, size: int) -> None:
+        now, key = time.monotonic(), self.group(ip)
+        spans = self._sent.setdefault(key, [[now, 0] for _ in self.LIMITS])
+        self._sent.move_to_end(key)
+        for span, (length, _) in zip(spans, self.LIMITS):
+            if span[0] + length <= now:
+                span[:] = now, 0
+            span[1] += size
+        while len(self._sent) > self._max_keys:
+            self._sent.popitem(last=False)
+
+    def clear(self) -> None:
+        self._sent.clear()
+
+
+traffic = Traffic()
+
+
+def forget_counts() -> None:
+    for counter in (limiter, accounts, traffic):
+        counter.clear()
 
 # Every matching rule applies: (name, methods or None, path pattern, limit, window seconds).
 RULES = (
@@ -162,11 +220,25 @@ class SecurityMiddleware:
         path, method = scope["path"], scope["method"]
         headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope["headers"]}
 
+        ip = client_ip(headers, scope.get("client"))
         version = parse_qs(scope.get("query_string", b"").decode("latin-1")).get("v", [""])[0]
 
+        cut = False
+
         async def secure_send(message):
+            nonlocal cut
+            if cut:
+                return
             if message["type"] == "http.response.start":
                 raw = list(message.get("headers", []))
+                size = next((int(v) for k, v in raw if k.lower() == b"content-length"), 0) if method != "HEAD" else 0
+                # Asked again here: many downloads started at once all pass the first question.
+                retry = traffic.wait(ip) if hosted() and size > 65536 else 0
+                if retry:
+                    await refuse(429, TOO_MANY, retry)
+                    cut = True
+                    return
+                traffic.add(ip, size)
                 present = {k.lower() for k, _ in raw}
                 extra = dict(HEADERS)
                 if hosted():
@@ -187,8 +259,12 @@ class SecurityMiddleware:
             await secure_send({"type": "http.response.start", "status": status, "headers": raw})
             await secure_send({"type": "http.response.body", "body": body})
 
+        if hosted():
+            retry = traffic.wait(ip)
+            if retry:
+                return await refuse(429, TOO_MANY, retry)
+
         if path.startswith("/api/"):
-            ip = client_ip(headers, scope.get("client"))
             for name, methods, pattern, limit, window in RULES:
                 if (methods is None or method in methods) and pattern.fullmatch(path):
                     retry = limiter.hit((name, ip), limit, window)

@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 import account_store as store
 import billing
 import main
+import security
 import training_plus
 import weekly_report as weekly
 
@@ -45,7 +46,7 @@ class CalendarTests(unittest.TestCase):
         temp = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(patch.object(store, "DB_PATH", Path(temp) / "accounts.sqlite"))
         self.enterContext(patch.dict("os.environ", {"BILLING_PROVIDER": ""}))
-        main.limiter.clear()
+        security.forget_counts()
         training_plus._reports.clear()
         self.client = self.enterContext(TestClient(main.app))
         self.user = store.create_user("player_one", "Example-only-123")
@@ -80,7 +81,7 @@ class OwnerTests(unittest.TestCase):
     def test_only_the_owner_sees_the_numbers_and_never_a_value(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(store, "DB_PATH", Path(temp) / "a.sqlite"), \
                 patch.dict("os.environ", {"RESEND_API_KEY": "very-secret", "OPERATOR_NAME": "Test Owner", "BILLING_PROVIDER": ""}), TestClient(main.app) as client:
-            main.limiter.clear()
+            security.forget_counts()
             self.assertEqual(client.get("/admin").status_code, 200)
             self.assertEqual(client.get("/api/admin/status").status_code, 403)
             user = store.upsert_steam_user("76561199158267709", "Owner", None)

@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 import httpx
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
+
+from security import client_ip, limiter
 
 router = APIRouter(prefix='/api/esports')
 _cache = OrderedDict()
@@ -18,6 +20,8 @@ _calls = deque()
 _flights = {}
 _cooldown = 0
 HOURLY = 500  # The free plan allows 1,000.
+CHOSEN = 350  # Of these, for pages a visitor picks by number. The rest keeps the match list alive for everyone.
+PER_VISITOR = 120
 MESSAGES = {'setup': 'E-spor veri bağlantısı henüz etkinleştirilmedi.', 'auth': 'Veri sağlayıcı bağlantısı doğrulanamadı.', 'plan': 'Bu veri mevcut sağlayıcı planında kullanılamıyor.', 'limit': 'Veri sağlayıcı kotası doldu. Biraz sonra tekrar deneyin.', 'unavailable': 'Veri sağlayıcıya şu anda ulaşılamıyor.'}
 # Our own logos and names for the teams in Pro Config, by PandaScore id.
 CLUBS = {t['squad_id']: t for t in json.loads((Path(__file__).parent / 'static/pro-teams.json').read_text(encoding='utf8'))['teams'] if t.get('squad_id')}
@@ -168,14 +172,14 @@ def grouped(stages):
     return sorted(result, key=lambda event: event['from'] or '', reverse=True)
 
 
-async def _load(key, ttl, shape):
+async def _load(key, ttl, shape, budget):
     global _cooldown
     path, page = key
     now = time.time()
     old = _cache.get(key)
     while _calls and _calls[0] < now - 3600:
         _calls.popleft()
-    status = 'limit' if now < _cooldown or len(_calls) >= HOURLY else None
+    status = 'limit' if now < _cooldown or len(_calls) >= budget else None
     if not status:
         _calls.append(now)
         try:
@@ -206,7 +210,8 @@ def _keep(key, expires, value):
     return value
 
 
-async def provider(path, page=1, ttl=300, shape=None):
+async def provider(path, page=1, ttl=300, shape=None, request=None):
+    """With a request, the visitor chose the page by its number and may start only so many calls."""
     if not os.getenv('PANDASCORE_TOKEN', '').strip():
         return {'status': 'setup', 'message': MESSAGES['setup'], 'data': [], 'source': 'PandaScore'}
     key = (path, page)
@@ -217,7 +222,9 @@ async def provider(path, page=1, ttl=300, shape=None):
     # Visitors who ask for the same thing at the same time share one request.
     flight = _flights.get(key)
     if not flight:
-        flight = _flights[key] = asyncio.ensure_future(_load(key, ttl, shape))
+        if request and limiter.hit(('esports-new', client_ip(request.headers, request.client)), PER_VISITOR, 3600):
+            return {**(old['value'] if old else {'data': [], 'source': 'PandaScore'}), 'status': 'limit', 'message': MESSAGES['limit'], 'stale': bool(old and old['value'].get('updated_at'))}
+        flight = _flights[key] = asyncio.ensure_future(_load(key, ttl, shape, CHOSEN if request else HOURLY))
         flight.add_done_callback(lambda _: _flights.pop(key, None))
     return await asyncio.shield(flight)
 
@@ -246,22 +253,22 @@ async def events():
 
 
 @router.get('/tournament/{item_id}/{section}')
-async def tournament(item_id: int, section: Literal['brackets', 'rosters', 'standings', 'matches'], page: int = Query(1, ge=1, le=20)):
+async def tournament(request: Request, item_id: int, section: Literal['brackets', 'rosters', 'standings', 'matches'], page: int = Query(1, ge=1, le=20)):
     if item_id < 1:
         return missing()
     shape = {'rosters': squads_of, 'standings': standings_of}.get(section, matches_of)
-    return await provider(f'/tournaments/{item_id}/{section}', page, 3600 if section == 'rosters' else 120, shape)
+    return await provider(f'/tournaments/{item_id}/{section}', page, 3600 if section == 'rosters' else 120, shape, request)
 
 
 @router.get('/match/{item_id}')
-async def one_match(item_id: int):
+async def one_match(request: Request, item_id: int):
     if item_id < 1:
         return missing()
-    return await provider(f'/matches/{item_id}', ttl=60, shape=match)
+    return await provider(f'/matches/{item_id}', ttl=60, shape=match, request=request)
 
 
 @router.get('/team/{item_id}')
-async def team(item_id: int):
+async def team(request: Request, item_id: int):
     if item_id < 1:
         return missing()
-    return await provider(f'/teams/{item_id}', ttl=3600, shape=team_of)
+    return await provider(f'/teams/{item_id}', ttl=3600, shape=team_of, request=request)

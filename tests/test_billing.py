@@ -41,7 +41,7 @@ class Base(unittest.TestCase):
         self.client.cookies.set("cs2coach_session", store.create_session(self.user["user_id"]))
 
     def reset(self):
-        security.limiter.clear()
+        security.forget_counts()
         main._session_checks.clear()
         billing._checked.clear()
         main.site_pages.VERSIONS.clear()
