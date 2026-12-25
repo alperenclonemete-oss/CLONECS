@@ -10,6 +10,8 @@ import re
 import httpx
 from fastapi import APIRouter
 
+from security import tls
+
 router = APIRouter()
 _bundled = json.loads((Path(__file__).parent / "static/pro-teams.json").read_text(encoding="utf8"))
 _current = _bundled
@@ -42,7 +44,7 @@ async def refresh():
     global _current
     try:
         # The files are asked for by date: GitHub's listing API refuses servers that share an address.
-        async with httpx.AsyncClient(timeout=8, headers={"User-Agent": "cs2-standings-reader"}) as client:
+        async with httpx.AsyncClient(timeout=8, headers={"User-Agent": "cs2-standings-reader"}, verify=tls()) as client:
             for day in mondays(date.fromisoformat(_current["ranking_date"]), datetime.now(timezone.utc).date()):
                 page = await client.get(f"https://raw.githubusercontent.com/{REPO}/main/live/{day.year}/standings_global_{day:%Y_%m_%d}.md")
                 if page.status_code == 404:

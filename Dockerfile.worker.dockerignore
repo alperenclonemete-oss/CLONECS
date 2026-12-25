@@ -2,6 +2,7 @@
 !requirements.txt
 !requirements-worker.txt
 !account_store.py
+!site_info.py
 !match_tracking.py
 !match_worker.py
 !match_analysis.py

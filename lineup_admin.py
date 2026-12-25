@@ -7,16 +7,18 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Literal
 from account_store import connection, db_cursor, DATABASE_URL, get_user_for_session, persistent_storage_configured, prepare_database, protect_tables, run_all
-from security import trusted_origin
+from lineup_clips import ONE_RANGE, within_allowance
+from security import client_ip, trusted_origin
 
 router = APIRouter()
 ROOT = Path(__file__).parent
 OWNER_STEAM = "76561199158267709"  # User-provided steamcommunity.com/id/CL0NEEE profile.
 MAX_VIDEO = 32 * 1024 * 1024
+PIECE = 2 * 1024 * 1024  # The most one answer keeps in memory.
 
 
 def query(sql, params=(), one=False):
@@ -155,17 +157,19 @@ async def video(identifier: str, request: Request):
         raise HTTPException(404)
     edits = await asyncio.to_thread(query,'SELECT published FROM lineup_edits WHERE published IS NOT NULL')
     path = '/api/lineup-videos/'+identifier
-    if not any(json.loads(r['published']).get('video')==path and not json.loads(r['published']).get('hidden') for r in edits):
+    public = any(json.loads(r['published']).get('video')==path and not json.loads(r['published']).get('hidden') for r in edits)
+    if not public:
         await require_admin(request)
-    rows = await asyncio.to_thread(query,'SELECT mime,body FROM lineup_videos WHERE id=?',(identifier,))
+    rows = await asyncio.to_thread(query,'SELECT mime,length(body) AS size FROM lineup_videos WHERE id=?',(identifier,))
     if not rows:
         raise HTTPException(404)
-    body=bytes(rows[0]['body']); size=len(body); start=0; end=size-1; status=200
+    size=rows[0]['size']; start=0; end=size-1; status=200
     headers={'Accept-Ranges':'bytes','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
-    requested=request.headers.get('range')
+    # With If-Range the piece is only wanted from the very same copy. We name no copies, so the whole video is right.
+    requested=None if 'if-range' in request.headers else request.headers.get('range')
     if requested:
-        match=re.fullmatch(r'bytes=(\d*)-(\d*)',requested)
-        if not match or not any(match.groups()):
+        match=ONE_RANGE.fullmatch(requested)
+        if not match:
             return Response(status_code=416,headers={'Content-Range':f'bytes */{size}'})
         a,b=match.groups()
         if a: start=int(a); end=min(int(b),end) if b else end
@@ -173,4 +177,14 @@ async def video(identifier: str, request: Request):
         if start>end or start>=size:
             return Response(status_code=416,headers={'Content-Range':f'bytes */{size}'})
         status=206;headers['Content-Range']=f'bytes {start}-{end}/{size}'
-    return Response(body[start:end+1],status_code=status,media_type=rows[0]['mime'],headers=headers)
+    if public and not within_allowance(end-start+1, visitor=client_ip(request.headers, request.client)):
+        raise HTTPException(503, 'Videolar şu an açılamıyor.', {'Cache-Control':'no-store'})
+    async def pieces():
+        # Only what was asked for leaves the database, and only while the visitor is still there. Its traffic is limited too.
+        for at in range(start,end+1,PIECE):
+            part = await asyncio.to_thread(query,'SELECT substr(body,?,?) AS part FROM lineup_videos WHERE id=?',(at+1,min(PIECE,end+1-at),identifier))
+            if not part:
+                return
+            yield bytes(part[0]['part'])
+    headers['Content-Length']=str(end-start+1)
+    return StreamingResponse(pieces(),status_code=status,media_type=rows[0]['mime'],headers=headers)

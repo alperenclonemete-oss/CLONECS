@@ -10,6 +10,8 @@ from pathlib import Path
 import httpx
 from fastapi import APIRouter, HTTPException
 
+from security import tls
+
 router = APIRouter()
 PROVIDERS = {
     "warmup": ("WarmupServer", "https://warmupserver.net/servers.php", "https://warmupserver.net/api/servercards/query.php"),
@@ -254,14 +256,14 @@ async def server_directory(retry: str = ""):
         raise HTTPException(400, "Bilinmeyen sağlayıcı")
     async with _lock:
         if not _checked or time.monotonic() - _checked > 90 or not _cache:
-            async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+            async with httpx.AsyncClient(timeout=10, follow_redirects=False, verify=tls()) as client:
                 await asyncio.gather(*(refresh(client, key) for key, info in PROVIDERS.items() if info[2]))
             _checked = time.monotonic()
         elif retry:
             keys = PROVIDERS if retry == "all" else [retry]
             due = [k for k in keys if time.time() - _cache.get(k, {}).get("checkedAt", 0) >= 20]
             if due:
-                async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+                async with httpx.AsyncClient(timeout=10, follow_redirects=False, verify=tls()) as client:
                     await asyncio.gather(*(refresh(client, k) for k in due))
                 if retry == "all":
                     _checked = time.monotonic()

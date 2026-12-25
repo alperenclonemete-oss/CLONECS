@@ -18,7 +18,7 @@ body #trainingTab .ng-heading{margin:0;padding:0 0 4px;border:0}
 .tr .tr-body{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:2px 16px 16px;justify-items:start}
 .tr .tr-body>p{font-size:15px;color:#e3e2df;max-width:62ch}
 .tr .tr-body>.tr-where{color:var(--dim);font-size:14px}
-.tr .tr-body>:is(.tr-servers,.tr-throws,.tr-run,.tr-result){width:100%}
+.tr .tr-body>:is(.tr-throws,.tr-run,.tr-result){width:100%}
 .tr .tr-result{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:#161616;font-weight:700;color:#f7f6f3;font-size:15px}
 .tr .tr-count{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 .tr .tr-count input{width:76px;min-height:44px;padding:8px 10px;text-align:center;font:800 18px var(--vt-type);color:#f7f6f3;background:#252526;border:var(--line);border-radius:12px;appearance:textfield}
@@ -34,8 +34,6 @@ body #trainingTab .ng-heading{margin:0;padding:0 0 4px;border:0}
 .tr .tr-throws .ng-icon{width:22px;height:22px}
 .tr .tr-throws label{flex:none;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 12px;border:var(--line);border-radius:14px;font-size:14px;font-weight:700;color:#e9e8e5;cursor:pointer}
 .tr .tr-throws input{width:18px;height:18px;margin:0;accent-color:#a5dfb5}
-.tr .tr-servers{padding:0}
-.tr .tr-servers article{padding:12px}
 .tr .tr-all{padding:14px;border-radius:14px;background:#1d3228;color:#d3f0dc}
 
 .tr .tr-topics{display:grid;gap:8px}

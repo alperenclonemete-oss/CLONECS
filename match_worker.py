@@ -22,15 +22,24 @@ for _name in ("DATABASE_URL", "STEAM_API_KEY", "STEAM_WORKER_REFRESH_TOKEN", "MA
     if _name in os.environ:
         os.environ[_name] = _value
 from account_store import connection, db_cursor, init_database
-from match_tracking import cipher, sql, init_tracking, enqueue, SHARE
+from match_tracking import DATABASE_URL, cipher, sql, init_tracking, enqueue, SHARE
 
 ROOT = Path(__file__).resolve().parent
 MAX_BYTES = 512 * 1024 * 1024
 
 
+WAITING = 20  # Per player. One with a long history must not fill the queue everybody shares.
+
+
+def only(*names):
+    """The helper programs read files and packages from outside. They get no key they do not need."""
+    needed = ("PATH", "SYSTEMROOT", "HOME", "TEMP", "TMP", "APPDATA", "USERPROFILE", *names)
+    return {name: value for name, value in os.environ.items() if name.upper() in needed}
+
+
 def resolve_demo(code):
     result = subprocess.run([os.getenv("NODE_BINARY", "node"), str(ROOT / "worker" / "resolve-demo.cjs"), code],
-                            capture_output=True, text=True, timeout=100)
+                            capture_output=True, text=True, timeout=100, env=only("STEAM_WORKER_REFRESH_TOKEN"))
     if result.returncode:
         raise ValueError("Steam demo bağlantısı alınamadı; işleyici hesabını veya demo süresini kontrol edin.")
     return json.loads(result.stdout)["url"]
@@ -80,7 +89,10 @@ def poll_tracking():
         cursor = account["cursor_code"]
         try:
             auth = cipher().decrypt(account["auth_cipher"].encode()).decode()
-            for _ in range(10):
+            with connection() as conn, db_cursor(conn) as cur:
+                cur.execute(sql("SELECT COUNT(*) AS n FROM cs2_matches WHERE user_id=? AND status IN ('queued','retry','processing')"), (account["user_id"],))
+                room = WAITING - cur.fetchone()["n"]
+            for _ in range(max(0, min(10, room))):
                 response = httpx.get("https://api.steampowered.com/ICSGOPlayers_730/GetNextMatchSharingCode/v1/",
                     params={"key": os.environ["STEAM_API_KEY"], "steamid": account["steam_id"], "steamidkey": auth, "knowncode": cursor}, timeout=25)
                 if response.status_code == 202:
@@ -92,8 +104,10 @@ def poll_tracking():
                 if not isinstance(code, str) or not SHARE.fullmatch(code) or code == cursor:
                     raise ValueError("Unexpected match history response")
                 with connection() as conn, db_cursor(conn) as cur:
-                    # A disconnected or reconfigured account must not be resurrected.
-                    cur.execute(sql("SELECT cursor_code FROM cs2_tracking WHERE user_id=? AND auth_cipher=?"), (account["user_id"], account["auth_cipher"]))
+                    # A disconnected or reconfigured account must not be resurrected, also not when that happens right now.
+                    if not DATABASE_URL:
+                        cur.execute("BEGIN IMMEDIATE")
+                    cur.execute(sql("SELECT cursor_code FROM cs2_tracking WHERE user_id=? AND auth_cipher=?" + (" FOR UPDATE" if DATABASE_URL else "")), (account["user_id"], account["auth_cipher"]))
                     current = cur.fetchone()
                     if not current or current["cursor_code"] != cursor:
                         break
@@ -113,8 +127,8 @@ def process_one():
         cur.execute(sql("UPDATE cs2_matches SET status='failed',error='İşleme kesildi; yeniden bağlantı gerekebilir.' WHERE status='processing' AND attempts>=5 AND retry_at<=?"), (now,))
         cur.execute(sql("""SELECT m.* FROM cs2_matches m JOIN cs2_tracking t ON m.user_id=t.user_id AND m.steam_id=t.steam_id
             WHERE m.status IN ('queued','retry','processing') AND m.retry_at <= ? AND m.attempts < 5
-            ORDER BY m.created_at LIMIT 1"""), (now,))
-        row = cur.fetchone()
+            ORDER BY (SELECT MAX(x.retry_at) FROM cs2_matches x WHERE x.user_id=m.user_id), m.attempts, m.created_at LIMIT 1"""), (now,))
+        row = cur.fetchone()  # Whoever was served longest ago comes first, so nobody waits behind one player's matches.
         if not row:
             return False
         job = dict(row)
@@ -129,20 +143,23 @@ def process_one():
             path = Path(directory) / "match.dem"
             download_demo(url, path)
             result = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "match_analysis.py"), str(path), job["steam_id"]],
-                                    capture_output=True, text=True, encoding="utf-8", timeout=180)
+                                    capture_output=True, text=True, encoding="utf-8", timeout=180, env=only())
             if result.returncode:
                 raise ValueError("Demo analysis failed")
             payload = json.loads(result.stdout)
             if payload.get("steam_id") != job["steam_id"] or "error" in payload:
                 raise ValueError("Player mismatch")
         state, error, serialized = "complete", "", json.dumps(payload, ensure_ascii=False)
-    except Exception:
-        state = "failed" if job["attempts"] >= 4 else "retry"
+    except Exception as exc:
+        # Valve keeps demos for some weeks only. A new one may be missing at first, so it gets a second look.
+        gone = isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code in (404, 410) and job["attempts"]
+        state = "failed" if gone or job["attempts"] >= 4 else "retry"
         error, serialized = "Demo alınamadı veya çözümlenemedi. Süresi dolmuş ya da oyuncuyu içermeyen bir demo olabilir.", None
     print("Demo job: " + state, flush=True)
     with connection() as conn, db_cursor(conn) as cur:
-        cur.execute(sql("UPDATE cs2_matches SET status=?,error=?,result_json=?,retry_at=? WHERE user_id=? AND share_code=?"),
-                    (state, error, serialized, int(time.time()) + 900, job["user_id"], job["share_code"]))
+        # Connected again meanwhile, the same match is a new job and this answer is not for it.
+        cur.execute(sql("UPDATE cs2_matches SET status=?,error=?,result_json=?,retry_at=? WHERE user_id=? AND share_code=? AND status='processing' AND retry_at=?"),
+                    (state, error, serialized, int(time.time()) + 900, job["user_id"], job["share_code"], now + 900))
     return True
 
 

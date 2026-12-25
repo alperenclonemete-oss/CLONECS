@@ -48,12 +48,12 @@ module.exports = {
     }
   },
   training: {
-    before: open('training', '.tr-servers article'),
+    before: open('training', '.tr-hall img'),
     async film(g) {
       const plan = '.tr-left .tc-panel';
       g.mark(); if (g.phone) await g.scroll('.tr-topics'); await g.cam('.tr-topics', {sec: 1.3}); await g.hold(1.2); await g.point('[data-topic=flash]', {ax: .72, sec: .8}); await g.hold(1.6);
       g.mark(); await g.click('[data-topic=entry]', {after: .4}); if (g.phone) await g.scroll(plan); await g.cam(plan, {sec: 1.2}); await g.hold(2.4);
-      g.mark(); await g.cam(null, {sec: 1}); await g.scroll(g.phone ? '.tr [data-result]' : '.tr-left', {top: g.phone ? 200 : 90, sec: 1}); await g.hold(1.1); await g.click('[data-timer]', {after: 2}); await g.click('.tr [data-result]', {after: .1}); await g.type('14'); await g.hold(.3); await g.click('[data-finish]', {after: 1.1});
+      g.mark(); await g.cam(null, {sec: 1}); await g.scroll(g.phone ? '.tr [data-result]' : '.tr-left', {top: g.phone ? 200 : 90, sec: 1}); await g.hold(1.1); await g.click('[data-timer]', {after: 2}); await g.click('.tr [data-result]', {after: .1}); await g.type('17'); await g.hold(.3); await g.click('[data-finish]', {after: 1.1});
       g.mark(); await g.scroll('[data-open-step=throws]', {top: g.phone ? 240 : 260, sec: .8}); await g.hold(.9); await g.click('[data-open-step=throws]', {after: .5}); await g.scroll('.tr-throws', {top: g.phone ? 150 : 250}); await g.hold(.4); await g.cam('.tr-throws', {sec: 1.1, max: 1.7}); await g.hold(1); await g.click('[data-learned]', {after: .5}); await g.click('.tr-throws li:nth-child(2) [data-learned]', {after: 1.3});
     }
   },

@@ -43,6 +43,12 @@ class AdminTests(unittest.TestCase):
   self.owner();self.item['video']=url;self.save();self.c.post('/api/lineup-admin/publish/example',headers=self.headers)
   self.c.cookies.clear();r=self.c.get(url,headers={'Range':'bytes=4-7'});self.assertEqual(r.status_code,206);self.assertEqual(r.content,b'ftyp')
   self.assertEqual(self.c.get(url,headers={'Range':'bytes=999-'}).status_code,416)
+  self.assertEqual(self.c.get(url).content,body)
+  r=self.c.get(url,headers={'Range':'bytes=4-7','If-Range':'"other"'});self.assertEqual((r.status_code,r.content),(200,body))
+  with patch.object(a,'PIECE',3):
+   self.assertEqual(self.c.get(url).content,body)
+   r=self.c.get(url,headers={'Range':'bytes=4-'});self.assertEqual((r.content,r.headers['content-length']),(body[4:],str(len(body)-4)))
+  with patch.object(a,'within_allowance',return_value=False):self.assertEqual(self.c.get(url).status_code,503)
  def test_invalid_coordinates_and_shutdown(self):
   self.owner();self.item['x']=101;self.assertEqual(self.save().status_code,422)
   self.item['x']=10

@@ -14,6 +14,8 @@ from typing import Any
 
 import httpx
 
+from security import tls
+
 from billing import BadSignature, BillingError, Event, Payment, Refund, Subscription, log, seconds, stamp
 
 TOLERANCE = 300  # Seconds. Repeats are ignored by their id, so this only bounds very old messages.
@@ -61,7 +63,7 @@ class Paddle:
         host = "https://sandbox-api.paddle.com" if self.sandbox else "https://api.paddle.com"
         headers = {"Authorization": f"Bearer {setting('API_KEY')}", "Paddle-Version": "1"}
         try:
-            async with httpx.AsyncClient(timeout=15) as client:
+            async with httpx.AsyncClient(timeout=15, verify=tls()) as client:
                 answer = await client.request(method, host + path, json=body, headers=headers)
             data = answer.json()
         except (httpx.HTTPError, ValueError) as exc:
@@ -142,8 +144,10 @@ class Paddle:
         parts = [part.partition("=") for part in headers.get("paddle-signature", "").split(";")]
         sent = next((value for name, _, value in parts if name == "ts"), "")
         given = [value for name, _, value in parts if name == "h1"]
+        if not re.fullmatch(r"[0-9]{1,12}", sent):
+            raise BadSignature()
         expected = hmac.new(setting("WEBHOOK_SECRET").encode(), sent.encode() + b":" + raw, hashlib.sha256).hexdigest()
-        if not sent.isdecimal() or abs(time.time() - int(sent)) > TOLERANCE or not any(hmac.compare_digest(expected.encode(), value.encode()) for value in given):
+        if abs(time.time() - int(sent)) > TOLERANCE or not any(hmac.compare_digest(expected.encode(), value.encode()) for value in given):
             raise BadSignature()
         message = json.loads(raw)
         return Event(message["event_id"], message["event_type"], self.records(message["event_type"], message["data"], stamp(message["occurred_at"])))
@@ -161,7 +165,7 @@ class Paddle:
                             data.get("subscription_id"), (data.get("custom_data") or {}).get("order_id"))]
         # Refunds given by hand arrive as "created" and then "updated", automatic ones only as "created".
         if kind.startswith("adjustment.") and data.get("action") in ("refund", "chargeback") and data.get("status") == "approved":
-            return [Refund(data["transaction_id"], int(data["totals"]["total"]))]
+            return [Refund(data["transaction_id"], int(data["totals"]["total"]), str(data.get("id") or ""))]
         return []
 
 

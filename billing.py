@@ -66,6 +66,7 @@ class Payment:
 class Refund:
     transaction_id: str
     amount: int
+    refund_id: str = ""
 
 
 @dataclass
@@ -77,10 +78,11 @@ class Event:
 
 @dataclass
 class Change:
-    """Something the player should get a letter about."""
-    kind: str  # plus_on or plus_off
+    """Something the player should get a letter about, or a subscription that must stop taking money."""
+    kind: str  # plus_on, plus_off or stop
     user_id: str
-    until: int | None
+    until: int | None = None
+    subscription_id: str = ""
 
 
 def stamp(text: str | None) -> int | None:
@@ -202,6 +204,65 @@ def _save_subscription(cur: Any, seller: str, new: Subscription, user_id: str) -
     return None
 
 
+def _stop(cur: Any, subscription_id: str, note: str = "") -> list[Change]:
+    """Once per subscription. The note tells the owner what is left to do by hand."""
+    cur.execute(sql("INSERT INTO billing_events(event_id,kind,note,received_at) VALUES(?,'stop',?,?) ON CONFLICT(event_id) DO NOTHING"),
+                ("stop_" + subscription_id, note, int(time.time())))
+    return [Change("stop", "", subscription_id=subscription_id)] if cur.rowcount else []
+
+
+def _alive(cur: Any, user_id: str | None) -> bool:
+    """Is there still an account? Keeps it locked, so two messages about one player are never looked at side by side."""
+    return bool(user_id and _one(cur, "SELECT user_id FROM coach_users WHERE user_id=?" + (" FOR UPDATE" if DATABASE_URL else ""), user_id))
+
+
+def _refund(cur: Any, record: Refund) -> str | None:
+    """Returns the subscription the refunded payment belongs to."""
+    paid = _one(cur, "SELECT user_id, subscription_id FROM billing_payments WHERE transaction_id=?", record.transaction_id)
+    if paid:
+        _alive(cur, paid["user_id"])
+    # One refund may be reported twice. One that comes before its payment waits for it.
+    kind, note = ("refund", "") if paid else (f"early:{record.transaction_id}:{record.amount}", f"Bilinmeyen bir ödeme iade edildi: {record.transaction_id}")
+    cur.execute(sql("INSERT INTO billing_events(event_id,kind,note,received_at) VALUES(?,?,?,?) ON CONFLICT(event_id) DO NOTHING"),
+                ("refund_" + (record.refund_id or secrets.token_hex(8)), kind, note, int(time.time())))
+    if not paid or not cur.rowcount:
+        return None
+    cur.execute(sql("UPDATE billing_payments SET refunded=refunded+? WHERE transaction_id=?"), (record.amount, record.transaction_id))
+    return paid["subscription_id"]
+
+
+def _payment(cur: Any, record: Payment, user_id: str) -> None:
+    cur.execute(sql("INSERT INTO billing_payments(transaction_id,user_id,subscription_id,amount,currency,paid_at) VALUES(?,?,?,?,?,?) ON CONFLICT(transaction_id) DO NOTHING"),
+                (record.transaction_id, user_id, record.subscription_id, record.amount, record.currency, record.paid_at))
+    cur.execute(sql("SELECT event_id, kind FROM billing_events WHERE kind LIKE ?"), (f"early:{record.transaction_id}:%",))
+    for early in [dict(row) for row in cur.fetchall()]:
+        cur.execute(sql("UPDATE billing_payments SET refunded=refunded+? WHERE transaction_id=?"), (int(early["kind"].rsplit(":", 1)[1]), record.transaction_id))
+        cur.execute(sql("UPDATE billing_events SET kind='refund', note='' WHERE event_id=?"), (early["event_id"],))
+
+
+def _paid_back(cur: Any, subscription_id: str | None) -> list[Change]:
+    """Whoever got the whole last payment back has no Plus any more and must not be charged again."""
+    if not subscription_id:
+        return []
+    running = _one(cur, "SELECT status FROM billing_subscriptions WHERE subscription_id=? AND status<>'ended'", subscription_id)
+    last = _one(cur, "SELECT amount, refunded FROM billing_payments WHERE subscription_id=? ORDER BY paid_at DESC LIMIT 1", subscription_id)
+    return _stop(cur, subscription_id) if running and last and 0 < last["amount"] <= last["refunded"] else []
+
+
+def _bought_twice(cur: Any, new: Subscription, user_id: str) -> list[Change]:
+    """Two open checkouts can both be paid. Only one subscription may go on taking money."""
+    cur.execute(sql("""SELECT subscription_id, status FROM billing_subscriptions WHERE user_id=? AND provider<>'gift' AND ends_at IS NULL
+        AND status IN ('active','past_due') AND 'stop_' || subscription_id NOT IN (SELECT event_id FROM billing_events)"""), (user_id,))
+    others = [dict(row) for row in cur.fetchall()]
+    status = next((row["status"] for row in others if row["subscription_id"] == new.subscription_id), None)
+    others = [row for row in others if row["subscription_id"] != new.subscription_id]
+    if not status:
+        return []  # This message was an old one, or the subscription is ending already.
+    if any(row["status"] == "active" for row in others):
+        return _stop(cur, new.subscription_id, f"Bir oyuncu iki kez abone oldu. {new.subscription_id} kapatılıyor, o ödemeyi iade et.")
+    return [change for row in others for change in _stop(cur, row["subscription_id"])] if status == "active" else []
+
+
 def apply(seller: str, event: Event) -> list[Change]:
     """Store one message from the provider, once, however often it is delivered."""
     changes, notes = [], []
@@ -213,19 +274,27 @@ def apply(seller: str, event: Event) -> list[Change]:
         if not cur.rowcount:
             return []
         for record in event.records:
+            if DATABASE_URL and not isinstance(record, Subscription):  # A payment and its refund may arrive together.
+                cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (record.transaction_id,))
             if isinstance(record, Refund):
-                cur.execute(sql("UPDATE billing_payments SET refunded=refunded+? WHERE transaction_id=?"), (record.amount, record.transaction_id))
-                if not cur.rowcount:
-                    notes.append(f"Refund for an unknown payment {record.transaction_id}")
+                changes += _paid_back(cur, _refund(cur, record))
                 continue
             user_id = _owner_of(cur, record)
-            if not user_id:
-                notes.append(f"No order for {record.transaction_id or getattr(record, 'subscription_id', '')}")
-            elif isinstance(record, Subscription):
-                changes.append(_save_subscription(cur, seller, record, user_id))
-            else:
-                cur.execute(sql("INSERT INTO billing_payments(transaction_id,user_id,subscription_id,amount,currency,paid_at) VALUES(?,?,?,?,?,?) ON CONFLICT(transaction_id) DO NOTHING"),
-                            (record.transaction_id, user_id, record.subscription_id, record.amount, record.currency, record.paid_at))
+            alive = _alive(cur, user_id)
+            subscribed = isinstance(record, Subscription)
+            if subscribed and not alive and record.status != "ended" and (user_id or (record.order_id or "").startswith("vt_")):
+                changes += _stop(cur, record.subscription_id, f"Hesabını silen biri ödeme yaptı. {record.subscription_id} kapatılıyor, ödemeyi iade et.")
+            elif not user_id:
+                if not subscribed or record.status != "ended":
+                    notes.append(f"Siparişi bulunamayan ödeme: {record.transaction_id or getattr(record, 'subscription_id', '')}")
+            if user_id and subscribed:
+                change = _save_subscription(cur, seller, record, user_id)
+                ending = _bought_twice(cur, record, user_id) if alive else []
+                second = any(end.subscription_id == record.subscription_id for end in ending)
+                changes += ending if second else [change, *ending]
+            elif user_id:
+                _payment(cur, record, user_id)
+            changes += _paid_back(cur, record.subscription_id)
         if notes:  # Shown on the owner's page: money may have arrived for nobody.
             log.error("Billing event %s: %s", event.event_id, "; ".join(notes))
             cur.execute(sql("UPDATE billing_events SET note=? WHERE event_id=?"), ("; ".join(notes)[:500], event.event_id))
@@ -235,6 +304,47 @@ def apply(seller: str, event: Event) -> list[Change]:
 def store(seller: str, record: Subscription) -> list[Change]:
     """Save a subscription we asked for ourselves instead of being told about it."""
     return apply(seller, Event(f"own_{record.subscription_id}_{secrets.token_hex(6)}", "own.check", [record]))
+
+
+async def _end_now(seller: Any, subscription_id: str) -> None:
+    try:
+        found = await seller.cancel(subscription_id, now=True)
+    except BillingError:
+        found = await seller.fetch(subscription_id)  # Perhaps it had ended already and only the answer was lost.
+    if found.status != "ended":
+        raise BillingError()
+    await asyncio.to_thread(store, seller.name, found)
+
+
+async def stop(subscription_id: str) -> None:
+    """End a subscription at the provider at once. If that fails, the owner's page says so."""
+    for wait in (0, 5, 60):
+        await asyncio.sleep(wait)
+        seller = provider()
+        if not seller:
+            break
+        try:
+            await _end_now(seller, subscription_id)
+        except BillingError:
+            continue
+        await asyncio.to_thread(_stopped, subscription_id, True)
+        return
+    log.error("Subscription %s could not be ended", subscription_id)
+    await asyncio.to_thread(_stopped, subscription_id, False)
+
+
+def _stopped(subscription_id: str, done: bool) -> None:
+    failed = f" {subscription_id} aboneliği kapatılamadı, ödeme sisteminden elle kapat."
+    with connection() as conn, db_cursor(conn) as cur:
+        cur.execute(sql("UPDATE billing_events SET kind=?, note=replace(note,?,'') || ? WHERE event_id=?"),
+                    ("stopped" if done else "stop", failed, "" if done else failed, "stop_" + subscription_id))
+
+
+async def finish_stops() -> None:
+    """After a restart: whatever could not be ended before is tried again."""
+    if provider():
+        for row in await asyncio.to_thread(read, "SELECT event_id FROM billing_events WHERE kind='stop'"):
+            await stop(row["event_id"].removeprefix("stop_"))
 
 
 def gift(user_id: str, days: int) -> int:
@@ -251,6 +361,8 @@ def gift(user_id: str, days: int) -> int:
 
 def valid_until(row: dict[str, Any]) -> int:
     """The moment Plus closes if nothing more happens."""
+    if row.get("stopping"):  # Paid back or bought twice. The provider may still be on its way.
+        return 0
     if row["status"] == "past_due":
         return row["since"] + UNPAID_GRACE
     if row["status"] != "active":
@@ -261,7 +373,8 @@ def valid_until(row: dict[str, Any]) -> int:
 
 
 def subscriptions(user_id: str) -> list[dict[str, Any]]:
-    return read("SELECT * FROM billing_subscriptions WHERE user_id=? ORDER BY created_at DESC", user_id)
+    return read("""SELECT s.*, EXISTS(SELECT 1 FROM billing_events e WHERE e.event_id='stop_' || s.subscription_id) AS stopping
+        FROM billing_subscriptions s WHERE s.user_id=? ORDER BY s.created_at DESC""", user_id)
 
 
 def best(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -272,6 +385,13 @@ def best(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 
 _checked: dict[str, float] = {}
+_tasks: set[asyncio.Task] = set()
+
+
+def in_background(work: Any) -> None:
+    task = asyncio.create_task(work)
+    _tasks.add(task)
+    task.add_done_callback(_tasks.discard)
 
 
 async def current(user_id: str) -> dict[str, Any] | None:
@@ -282,7 +402,9 @@ async def current(user_id: str) -> dict[str, Any] | None:
     if overdue and _checked.get(row["subscription_id"], 0) < time.monotonic():
         _checked[row["subscription_id"]] = time.monotonic() + 3600
         try:
-            await asyncio.to_thread(store, seller.name, await seller.fetch(row["subscription_id"]))
+            for change in await asyncio.to_thread(store, seller.name, await seller.fetch(row["subscription_id"])):
+                if change.kind == "stop":
+                    in_background(stop(change.subscription_id))
             row = best(await asyncio.to_thread(subscriptions, user_id))
         except BillingError:
             pass
@@ -302,4 +424,4 @@ async def end_all(user_id: str) -> None:
         seller = provider()
         if not seller or seller.name != row["provider"]:
             raise BillingError("Açık bir aboneliğin var ve şu an iptal edilemiyor. Bize yaz, birlikte kapatalım.")
-        await asyncio.to_thread(store, seller.name, await seller.cancel(row["subscription_id"], now=True))
+        await _end_now(seller, row["subscription_id"])

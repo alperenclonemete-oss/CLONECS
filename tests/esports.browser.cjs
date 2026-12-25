@@ -15,7 +15,7 @@ async function open(browser,phone){
   return file.startsWith(root+path.sep)&&fs.existsSync(file)?route.fulfill({path:file}):route.fulfill({status:404});
  });
  await p.goto(endpoint);await p.waitForTimeout(500);
- await p.evaluate(()=>setAccountState({authenticated:true,account_id:'q',username:'Test'}));
+ await p.evaluate(()=>{localStorage.setItem('vantap-map:q','added');setAccountState({authenticated:true,account_id:'q',username:'Test'})});
  return p;
 }
 async function run(browser,phone){

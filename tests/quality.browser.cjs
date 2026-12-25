@@ -90,7 +90,20 @@ async function run(browser,mode){
     if(url.startsWith('/api/esports/'))return json(esports(url.slice(13)));
     return json({items:[],authenticated:false});
   });
-  await p.evaluate(()=>setAccountState({authenticated:true,account_id:'q',username:'Test'}));
+  // Our Workshop map: the front page shows its modes, and every member is told about it until they have it.
+  await act('#vantapMap [data-shot=hold]');
+  assert.match(await p.locator('#vantapMap img').getAttribute('src'),/hold\.webp$/);assert.equal(await p.locator('#vantapMap [aria-pressed=true]').count(),1);
+  for(const name of await p.locator('#vantapMap [data-shot]').evaluateAll(n=>n.map(b=>b.dataset.shot)))assert(fs.existsSync(path.join(root,'vantap-map',name+'.webp')),name);
+  const sign=id=>p.evaluate(id=>setAccountState(id?{authenticated:true,account_id:id,username:'Test'}:{authenticated:false}),id),card=p.locator('#mapDialog');
+  const quiet=async()=>{await p.waitForTimeout(1200);assert.equal(await card.isVisible(),false)};
+  await sign('later');await card.waitFor();
+  assert.match(await card.locator('.md-main').getAttribute('href'),/^https:\/\/steamcommunity\.com\/sharedfiles\/filedetails\/\?id=3862249780$/);
+  assert(await card.evaluate(d=>d.scrollWidth<=d.clientWidth&&d.getBoundingClientRect().bottom<=innerHeight));
+  await p.keyboard.press('Escape');await card.waitFor({state:'hidden'});await sign('');await sign('later');await quiet();
+  await p.evaluate(()=>localStorage.setItem('vantap-map:later',String(Date.now()-1)));await sign('');await sign('later');await card.waitFor();
+  const before=await p.evaluate(()=>location.hash);await p.goBack();await card.waitFor({state:'hidden'});assert.equal(await p.evaluate(()=>location.hash),before);
+  await sign('');await quiet();
+  await sign('q');await card.waitFor();await act('#mapDialog [data-added]');await card.waitFor({state:'hidden'});await sign('');await sign('q');await quiet();
   const config=await p.evaluate(()=>mergeProConfigItems([{name:'x',dpi:800,sensitivity:'1,25',edpi:500}],[{name:'x',dpi:600}])[0]);
   assert.equal(config.edpi,1000);assert.equal(config.dpi,800);
   await tab('training');await p.locator('[data-connect]').waitFor();
@@ -186,13 +199,18 @@ async function run(browser,mode){
   assert.deepEqual(await p.locator('[data-topic]').evaluateAll(n=>n.map(b=>[b.dataset.topic,b.getAttribute('aria-pressed')])),[['flash','true'],['adr','false']]);
   assert.match(await text('[data-topic=flash]'),/Sen 2\.4[\s\S]*Lobi 5\.1/);
   await act('[data-minutes="20"]');assert.equal(await text('.tr-clock'),'5:00');assert.equal(await text('[data-timer]'),'Süreyi başlat');
-  await p.locator('.tr-servers article').first().waitFor();
+  // Drills live in our own map: the way through its menu, a picture that exists, and the reminder on demand.
+  assert.match((await p.locator('.tr-way').innerText()).replace(/\s+/g,' '),/^E Antrenman (Rutin|Counter-strafe|Refleks)$/);
+  assert(await p.locator('.tr-hall img').evaluate(async i=>{await i.decode();return i.naturalWidth>900}));
+  await act('[data-get-map]');await card.waitFor();await act('#mapDialog [data-added]');await card.waitFor({state:'hidden'});
+  assert.equal(await text('[data-get-map]'),'Map nasıl açılır?');
   await act('[data-timer]');await p.waitForTimeout(1100);assert.match(await text('.tr-clock'),/4:5\d/);
   await act('[data-timer]');const paused=await text('.tr-clock');
   await p.waitForTimeout(1050);assert.equal(await text('.tr-clock'),paused);
-  await p.fill('[data-result]','999');await p.locator('[data-result]').press('Tab');assert.equal(await p.inputValue('[data-result]'),await p.locator('[data-result]').getAttribute('max'));
   await act('[data-finish]');assert.equal(await p.locator('.tr-plan li[data-done]').count(),1);assert.match(await text('.tr-week .ng-top'),/5 dk/);
   await act('[data-topic=adr]');assert.equal(await p.locator('[data-step=focus-adr][data-open]').count(),1);
+  // The warm-up routine asks for no count, the topic of the day always does.
+  await p.fill('[data-result]','999');await p.locator('[data-result]').press('Tab');assert.equal(await p.inputValue('[data-result]'),await p.locator('[data-result]').getAttribute('max'));
   await act('[data-topic=flash]');await act('[data-open-step=throws]');
   assert.equal(await p.locator('[data-throw]').count(),3);assert(await p.locator('.tr-throws [data-kind=flash]').count()>1);
   await act('[data-learned]');const learned=await p.locator('[data-learned]').first().getAttribute('data-learned');

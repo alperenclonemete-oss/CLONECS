@@ -3,7 +3,8 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 from account_store import get_user_for_session
 from match_notices import notice_state, turn_off, turn_on
-from match_tracking import connect_tracking, disconnect_tracking, tracking_status, cipher
+from security import TOO_MANY, accounts
+from match_tracking import check_codes, connect_tracking, disconnect_tracking, tracking_status, cipher
 
 router = APIRouter(prefix="/api/cs2")
 
@@ -39,8 +40,17 @@ async def connect(body: ConnectBody, request: Request):
         cipher()
     except Exception:
         raise HTTPException(503, "Otomatik maç takibi sunucu kurulumu henüz tamamlanmadı.")
+    auth, code = body.auth_code.strip(), body.share_code.strip()
     try:
-        await asyncio.to_thread(connect_tracking, user["user_id"], user["steam_id"], body.auth_code.strip(), body.share_code.strip())
+        check_codes(auth, code)  # A typing mistake costs nothing.
+    except ValueError as exc:
+        raise HTTPException(400, str(exc))
+    # Each start costs the one worker up to some minutes, whether the match exists or not.
+    retry = accounts.hit(("tracking", user["user_id"]), 10, 3600)
+    if retry:
+        raise HTTPException(429, TOO_MANY, {"Retry-After": str(retry)})
+    try:
+        await asyncio.to_thread(connect_tracking, user["user_id"], user["steam_id"], auth, code)
     except ValueError as exc:
         raise HTTPException(400, str(exc))
     return await asyncio.to_thread(tracking_status, user["user_id"], user["steam_id"])

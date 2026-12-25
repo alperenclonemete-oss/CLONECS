@@ -100,6 +100,13 @@ async function check(browser,mode){
   return route.fulfill({json});
  });
  await p.evaluate(async()=>{setAccountState({authenticated:true,account_id:'q',username:'Harita'});selectMainTab('faceit');await loadProfile('Harita')});
+ // The reminder about our Workshop map fits the screen in every language.
+ const card=p.locator('#mapDialog');await card.waitFor();
+ for(const lang of codes){
+  await change(lang);await inspect(lang,'map reminder');
+  assert.deepEqual(await card.evaluate(d=>[d.scrollWidth>d.clientWidth,[...d.querySelectorAll('a,button')].filter(b=>b.offsetParent&&b.scrollWidth>b.clientWidth+1).length]),[false,0],lang+' map reminder');
+ }
+ await card.locator('[data-added]').click();await card.waitFor({state:'hidden'});
  for(const lang of codes){
   await change(lang);await inspect(lang,'account');
   assert.equal(await p.locator('#profileMenuAccount').textContent(),'Harita');

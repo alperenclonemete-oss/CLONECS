@@ -113,9 +113,6 @@ body .tab-panel .workspace-empty button{background:#f1efe9;color:#161617;font-we
 .tr .tr-chart i{border-radius:3px}
 .tr .tr-note textarea{background:#ffffff0d;border:0;border-radius:10px}
 .tr .tr-all{padding:12px 0;border-radius:0;background:none}
-.tr .tr-servers :is(small,code){display:none}
-.tr .tr-servers article small:first-of-type{display:block}
-.tr .tr-servers :is(article,details){background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 
 .sv .sv-tools button{background:none}
 .sv .sv-modes{gap:2px;padding:3px;border-radius:12px;background:#ffffff0d;flex:0 1 auto}
@@ -127,8 +124,8 @@ body .tab-panel .workspace-empty button{background:#f1efe9;color:#161617;font-we
 .sv .sv-scene{border-radius:7px}
 .sv .sv-crowd i,[dir=rtl] .sv .sv-crowd i{height:3px}
 .sv :is(#svHere,#svPlace),#settingsTab .st #settingsLanguage{background-color:#ffffff12;border-color:transparent;border-radius:10px}
-.sv .sv-actions a,.st a.st-link{background:#f1efe9;color:#161617;border-radius:10px;font-weight:700}
-.sv .sv-actions a:hover,.st a.st-link:hover{background:#fff}
+.sv .sv-actions a,.st .st-link{background:#f1efe9;color:#161617;border-radius:10px;font-weight:700}
+.sv .sv-actions a:hover,.st .st-link:hover{background:#fff}
 .sv button.sv-ping{border-color:transparent}
 .sv .sv-actions button{background:none}
 .sv .sv-actions button[aria-pressed=true]{background:none;color:#f1efe9}
@@ -430,3 +427,57 @@ body #authModal .auth-second:hover{background:#ffffff1f}
 #landingPage .vt-prices a.cl-cta{display:grid;place-items:center;min-height:50px;margin-top:auto;border-radius:6px;background:#ffffff14;color:#f1efe9;font:700 15px/1.3 var(--vt-type);text-decoration:none}
 #landingPage .vt-prices a.cl-cta:hover{background:#ffffff24}
 #landingPage .cl-footer>a:first-child img{width:auto;height:28px}
+
+/* Our own Workshop map: front page, daily drills, reminder */
+.vm{display:grid;gap:22px;padding-block:clamp(40px,5vw,76px) clamp(18px,2vw,30px)}
+.vm-screen{aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#1c1c1d}
+.vm-screen img{display:block;width:100%;height:100%;object-fit:cover}
+.vm-side{display:grid;align-content:center;gap:18px;min-width:0}
+#landingPage .vm h2{margin:0;color:#f1efe9;font:800 clamp(30px,3.1vw,48px)/1.08 var(--vt-type);letter-spacing:-.045em;text-wrap:balance}
+#landingPage .vm p{margin:0;max-width:46ch;color:#a5a4a0;font:550 clamp(16px,1.2vw,18px)/1.6 var(--vt-type);text-wrap:pretty}
+.vm-picks{display:grid}
+#landingPage .vm-picks button{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:14px;align-items:baseline;min-height:46px;padding:11px 0;color:#8b8a86;background:none;border:0;border-top:1px solid #ffffff1a;border-radius:0!important;box-shadow:none;font:550 15px/1.4 var(--vt-type);text-align:start;white-space:normal}
+#landingPage .vm-picks button:first-child{border-top:0}
+.vm-picks b{color:#c9c7c1;font-size:17px;font-weight:700}
+#landingPage .vm-picks button[aria-pressed=true]{color:#c9c7c1;box-shadow:inset 3px 0 #f1efe9;margin-inline-start:-14px;padding-inline-start:14px}
+[dir=rtl] #landingPage .vm-picks button[aria-pressed=true]{box-shadow:inset -3px 0 #f1efe9}
+.vm-picks [aria-pressed=true] b{color:#fff}
+@media(hover:hover){#landingPage .vm-picks button:hover b{color:#fff}}
+#landingPage .vm-picks button:focus-visible{outline:2px solid #f1efe9;outline-offset:2px}
+.vm .vm-main{justify-self:start}
+@media(min-width:1000px){.vm{grid-template-columns:minmax(0,9fr) minmax(0,5fr);column-gap:clamp(30px,4vw,64px);align-items:center}}
+/* The picture sits right above the list, so a tap is seen. */
+@media(max-width:999px){.vm-side{display:contents}.vm-screen{order:1}.vm-picks{order:2}.vm .vm-main{order:3}}
+@media(max-width:700px){.vm .vm-main{justify-self:stretch;text-align:center}}
+
+.tr .tr-hall{display:grid;grid-template-columns:minmax(0,236px) minmax(0,1fr);gap:18px;align-items:center;width:100%;margin:0}
+.tr .tr-hall img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#212122}
+.tr .tr-hall figcaption{display:grid;gap:8px;justify-items:start;font-size:14px;color:var(--dim)}
+.tr .tr-way{display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;font-size:17px;color:#c9c7c1}
+.tr .tr-way kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:6px;background:#f1efe9;color:#161617;font:800 15px/1 var(--vt-type)}
+.tr .tr-way b{font-weight:600}
+.tr .tr-way b:last-child{color:#f7f6f3;font-weight:750}
+.tr .tr-way b:before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px 8px;border:solid #8b8a86;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.tr .tr-hall button{min-height:38px;padding:7px 12px;font-size:14px}
+@container(max-width:560px){.tr .tr-hall{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+#mapDialog{width:min(560px,calc(100vw - 28px));max-height:calc(100dvh - 28px);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #ffffff1f;border-radius:14px;background:#1c1c1d;color:#c9c7c1;font:500 16px/1.55 var(--vt-type)}
+#mapDialog::backdrop{background:#0b0b0cd9}
+#mapDialog>img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+#mapDialog .md-close{position:absolute;top:10px;inset-inline-end:10px;display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:#161617cc;color:#fff}
+#mapDialog .md-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#mapDialog .md-copy{display:grid;gap:14px;padding:22px 26px 24px}
+#mapDialog h2{margin:0;color:#f7f6f3;font:750 26px/1.15 var(--vt-type);letter-spacing:-.03em;outline:0;text-wrap:balance}
+#mapDialog p{margin:0}
+#mapDialog ol{display:grid;gap:0;margin:0;padding:0;list-style:none;counter-reset:md}
+#mapDialog li{counter-increment:md;display:flex;gap:14px;padding:10px 0;border-top:1px solid #ffffff1a;color:#e6e4de}
+#mapDialog li:before{content:counter(md);flex:none;width:1em;color:#8b8a86;font-weight:750;font-variant-numeric:tabular-nums}
+#mapDialog .md-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:2px}
+#mapDialog .md-actions>*{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border:0;border-radius:10px;background:#ffffff14;color:#f1efe9;font:700 16px/1.2 var(--vt-type);text-decoration:none;cursor:pointer}
+#mapDialog .md-actions .md-main{flex:1 1 180px;background:#f1efe9;color:#161617}
+#mapDialog .md-actions .md-later{background:none;color:#a5a4a0}
+@media(hover:hover){#mapDialog .md-actions>:hover{background:#ffffff24}#mapDialog .md-actions .md-main:hover{background:#fff}#mapDialog .md-actions .md-later:hover{background:none;color:#fff}}
+#mapDialog .md-client{justify-self:start;color:#a5a4a0;font-size:14px;text-underline-offset:4px}
+#mapDialog :is(button,a):focus-visible{outline:2px solid #f1efe9;outline-offset:2px}
+@media(hover:none){#mapDialog .md-client{display:none}}
+@media(max-width:480px){#mapDialog .md-copy{padding:18px 18px 20px}#mapDialog h2{font-size:23px}#mapDialog .md-actions .md-main{flex-basis:100%}#mapDialog .md-actions button{flex:1}}

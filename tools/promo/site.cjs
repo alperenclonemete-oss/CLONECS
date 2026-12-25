@@ -29,9 +29,11 @@ const topic = (key, you, lobby, place) => ({key, you, lobby, place, places: [2, 
 const training = {source: 'faceit', matches: 30, compared: 10, maps: [{map: 'inferno', played: 7, won: 2}, {map: 'mirage', played: 9, won: 5}],
   topics: [topic('flash', 2.4, 5.1, 8.1), topic('entry', 34, 51, 6.9), topic('survive', .74, .69, 6.2), topic('utility', 38, 41, 5.6), topic('hs', 49, 46, 4.7), topic('adr', 84.2, 77.6, 3.8)]};
 
+const week = {source: 'faceit', weeks: [], this: {matches: 12, won: 7, adr: 84.2, kd: 1.12, hs: 49}, last: {matches: 10}, changes: {adr: 6.4, kd: .09, hs: -2},
+  maps: [{map: 'inferno', matches: 5, won: 2, adr: 78}, {map: 'mirage', matches: 4, won: 3, adr: 91}, {map: 'dust2', matches: 3, won: 2, adr: 86}], best: {map: 'mirage', adr: 104.6, kills: 27, deaths: 14}};
 const account = {authenticated: true, account_id: 'promo', username: 'vantap', faceit_nickname: 'vantap', steam_id: '1', steam_persona_name: 'vantap'};
 const own = {'/api/account': account, '/api/player': player, '/api/player/p/matches': {items: matches}, '/api/player/p/match-stats': {items: matchStats}, '/api/player/p/stats': {lifetime: {}},
-  '/api/coach-report': {recommendations: [], confidence_note: ''}, '/api/training': training, '/api/steam/profile': steamProfile, '/api/cs2/tracking': steam, '/api/account/favorites': {items: []}};
+  '/api/coach-report': {recommendations: [], confidence_note: ''}, '/api/training': training, '/api/training/week': week, '/api/training/calendar': {calendar: null}, '/api/steam/profile': steamProfile, '/api/cs2/tracking': steam, '/api/account/favorites': {items: []}};
 const seen = new Map();
 
 // The provider keeps a few matches with no date or a date long gone. They would open the film.
@@ -70,8 +72,8 @@ async function serve(context, extra = {}) {
 const prepare = lang => {
   if (localStorage.getItem('promo')) return;
   const days = {};
-  for (let i = 1; i < 6; i++) { const d = new Date(); d.setDate(d.getDate() - i); days[d.toLocaleDateString('sv-SE')] = {done: i === 3 ? {} : {a: 10 + i * 6}, results: {stop: 18, height: 9, self: 6, call: 4}}; }
+  for (let i = 1; i < 6; i++) { const d = new Date(); d.setDate(d.getDate() - i); days[d.toLocaleDateString('sv-SE')] = {done: i === 3 ? {} : {a: 10 + i * 6}, results: {'vt-strafe': 15, 'vt-reflex': 38, 'vt-prefire': 2, 'vt-combat': 6, self: 6, call: 4}}; }
   localStorage.setItem('clone-practice-v3:promo', JSON.stringify({minutes: 45, map: 'inferno', days, throws: {}}));
-  localStorage.setItem('clone-language', lang); localStorage.setItem('promo', '1');
+  localStorage.setItem('vantap-map:promo', 'added'); localStorage.setItem('clone-language', lang); localStorage.setItem('promo', '1');
 };
 module.exports = {serve, prepare, ORIGIN};

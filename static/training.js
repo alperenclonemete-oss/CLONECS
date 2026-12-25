@@ -12,24 +12,26 @@ const topics={
  utility:{name:'Utility hasarı',label:'Maç başına utility hasarı',digits:0},
 };
 const steamLabels={survive:'K/D',flash:'Rakibi kör eden flash'};
-// [id, title, what to do, what to count, out of, where]
+// [id, title, what to do, what to count, out of (0 = open end), where]
 const warmups=[
- ['stop','Counter-strafe','DM’de sağa sola strafe yap, ters tuşla dur ve tek mermi at. Hareket ederken ateş etme.','30 merminin kaçı isabet etti?',30,'dm'],
- ['height','Crosshair placement','DM’de köşeleri dönerken crosshair’i kafa hizasında tut. Rakip çıkınca crosshair’i yalnızca yana oynat.','20 kill’in kaçı headshot?',20,'dm'],
+ ['vt-warm','Isınma rutini','Programı Isınma, süreyi 5 dakika yap ve başlat. Tracking, flick, arena, spray ve counter-strafe sırayla gelir.','',0,'warm'],
+ ['vt-strafe','Counter-strafe','A veya D ile çık, ters tuşla dur ve tek mermi at. Mermi çıkarken kaç hızda olduğun ekranda yazar.','20 denemenin kaçını tutturdun?',20,'strafe'],
+ ['vt-reflex','Refleks','Bot çıkar çıkmaz vur. Geç kalırsan yer değiştirir.','45 botun kaçını vurdun?',45,'reflex'],
 ];
 const drills={
  adr:[
-  ['burst','Burst','Rakibi görünce dur ve 3–5 mermilik burst at. Crosshair’i kafaya geri getir, sonra tekrar sık. Bütün şarjörü boşaltma.','20 düellonun kaçında hasar verdin?',20,'dm'],
-  ['again','Low kalan rakibi bitir','İlk burst’ten sonra cover’a dön, başka bir açıdan peek at ve aynı rakibi bitir.','15 low rakibin kaçını bitirdin?',15,'dm']],
+  ['vt-spray','Spray','Elindeki silahın spray’i duvarda çizili. Crosshair’i yeşil topun üstünde tut, şarjörü sonuna kadar sık.','AK’nin 30 mermisinin kaçı halkada?',30,'spray'],
+  ['vt-transfer','Spray transfer','Yan yana duran üç botu tek spray’de indir. Tetiği erken bırakırsan yeni grup gelir.','10 grubun kaçını bitirdin?',10,'transfer']],
  hs:[
-  ['hsdm','Only HS DM','AK al, aşağıdaki HS DM sunucularından birine gir. Yalnızca kafaya tap at, spray yapma.','20 kill’in kaçını ilk mermide aldın?',20,'hs'],
-  ['corners','Preaim','Boş haritada A ve B site’a gir. Köşeyi dönmeden önce crosshair’i rakibin kafasının çıkacağı yere koy.','20 köşenin kaçında crosshair’i düzeltmen gerekmedi?',20,'map']],
+  ['vt-hs','Only headshot arena','AK al, Sadece headshot’ı aç, turu 60 saniye yap. Kafaya tap at, spray yapma.','60 saniyede kaç headshot aldın?',0,'arena'],
+  ['vt-peek','Köşe tut','Crosshair’i köşede kafa hizasında beklet. Bot çıkınca vur, crosshair’i aşağı yukarı oynatma.','Headshot oranın yüzde kaç?',100,'peek']],
  survive:[
-  ['angle','Tek açıya peek at','DM’de her seferinde tek açıya peek at. Temastan sonra cover’a dön, aynı yerden re-peek atma.','10 düellonun kaçında cover’a sağ döndün?',10,'dm'],
+  ['vt-hold','Site savunma','Botlar site’a ayrı yollardan gelir, her dalgada biri artar. Kill alınca cover’a dön, aynı yerden re-peek atma.','Kaç dalga dayandın?',0,'hold'],
+  ['vt-clutch','Clutch','Üç bota karşı oyna. Tek açıya peek at, vurduktan sonra yer değiştir.','5 clutch’ın kaçını aldın?',5,'clutch'],
   ['deaths','Demoda son ölümlerin','Son maçının demosunu CS2’de aç ve ilk beş ölümünü izle. O an yalnız mıydın, flash var mıydı, bak.','5 ölümün kaçını takım arkadaşın trade’leyebilirdi?',5,'demo']],
  entry:[
-  ['first','Site’a ilk sen gir','Retake sunucusunda entry sen ol. Önce close köşeyi clear’la, sonra ilerle.','10 entry’nin kaçında ilk düelloyu kazandın?',10,'retake'],
-  ['wide','Wide peek','Botlarla açtığın haritada köşeden uzak dur. Tek hamlede wide peek at, dur ve ateş et.','20 peek’in kaçında ilk mermi isabet etti?',20,'map']],
+  ['vt-prefire','Prefire','Köşeyi dönmeden crosshair’i rakibin tuttuğu yere koy, dönerken sık. Rota bitince sıradaki kendiliğinden başlar.','4 rotanın kaçını ölmeden bitirdin?',4,'prefire'],
+  ['vt-combat','Çatışma','Üç yollu salonda botlar seni arar ve ateş eder. Köşeleri tek tek clear’la, koşarken ateş etme.','10 düellonun kaçını aldın?',10,'combat']],
  flash:[
   ['self','Kendi flash’ınla peek at','Aşağıdaki flash’lardan birini at, patlamadan önce arkanı dön ve hemen peek at.','10 denemenin kaçında flash yemeden peek attın?',10,'map'],
   ['call','Flash at, call ver','Retake sunucusunda her peek’ten önce bir flash at. Attığın anda takımına call ver.','10 flash’ın kaçı rakibi kör etti?',10,'retake']],
@@ -37,14 +39,21 @@ const drills={
   ['land','Molotofu yerine düşür','Aşağıdaki molotof ve HE lineup’larını boş haritada tekrarla. Hepsini maçtaki hızında at.','10 bombanın kaçı yerine düştü?',10,'map'],
   ['spend','Bombanı atmadan ölme','Retake sunucusunda her roundda en az bir HE veya molotof kullan.','10 roundun kaçında bombalarını bitirdin?',10,'retake']],
 };
+// Drills in our own Workshop map: the button in its menu (Turkish, English), a picture, and 1 when it opens an official map.
+const halls={
+ warm:['Rutin','Routine','arena'],strafe:['Counter-strafe','Counter-strafe','strafe'],reflex:['Refleks','Reflex','reflex'],
+ spray:['Spray','Spray','spray'],transfer:['Spray transfer','Spray transfer','transfer'],arena:['Arena','Arena','arena'],
+ peek:['Peek','Peek','peek'],combat:['Çatışma','Combat','combat'],
+ prefire:['Prefire','Prefire','prefire',1],clutch:['Clutch','Clutch','clutch',1],hold:['Savunma','Hold','hold',1],
+};
 const places={
- dm:'',hs:'',retake:'Sunuculardan bir Retake sunucusu seç.',
+ retake:'Sunuculardan bir Retake sunucusu seç.',
  map:'CS2’de Oyna → Antrenman bölümünden bugünün haritasını aç.',
  demo:'CS2’de İzle → Maçların bölümünden demoyu indir.',
 };
 const lengths={20:[5,8,7],30:[8,12,10],45:[10,17,10,8]};
 
-let key='',state=blank(),report=null,status='idle',ticket=0,loadedAt=0,open='',timer=null,sound=null,tactics=[],serversFor='';
+let key='',state=blank(),report=null,status='idle',ticket=0,loadedAt=0,open='',timer=null,sound=null,tactics=[];
 function blank(){return {minutes:30,map:'mirage',days:{},throws:{}}}
 const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.toLocaleDateString('sv-SE')};
 const dayNumber=()=>Math.floor(Date.parse(dayKey())/864e5);
@@ -56,7 +65,7 @@ const object=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 function restore(){
  const account=window.activeAccountData||{},next=account.account_id?'clone-practice-v3:'+account.account_id:'';
  if(next===key)return;
- key=next;stopTimer();state=blank();report=null;status='idle';ticket++;open='';serversFor='';past={status:'idle'};dates={status:'idle'};
+ key=next;stopTimer();state=blank();report=null;status='idle';ticket++;open='';past={status:'idle'};dates={status:'idle'};
  const saved=next&&parse(next);
  if(saved){
    state={minutes:lengths[saved.minutes]?saved.minutes:30,map:C.maps[saved.map]?saved.map:'mirage',days:object(saved.days),throws:object(saved.throws)};
@@ -189,7 +198,9 @@ async function saveDates(values){
 }
 const map=()=>C.maps[today().map]?today().map:report?.maps[0]?.map||state.map;
 function plan(){
- const n=dayNumber(),mins=lengths[state.minutes],pick=(list)=>list[n%list.length],focus=topic();
+ const n=dayNumber(),mins=lengths[state.minutes],focus=topic(),here=window.VantapMap.pool.includes(map());
+ // Prefire, clutch and hold need a map that ours can open.
+ const pick=list=>{const fit=list.filter(d=>here||!halls[d[5]]?.[3]);return fit[n%fit.length]};
  const list=[
    {id:'warmup',kind:'Isınma',mins:mins[0],drill:pick(warmups)},
    {id:'focus-'+focus,kind:'Bugünün konusu',mins:mins[1],drill:pick(drills[focus])},
@@ -211,6 +222,14 @@ function throwsToday(){
 }
 
 const num=(v,k)=>v==null?'—':v.toFixed(k==='survive'&&report.source==='steam'?2:topics[k].digits)+(topics[k].unit||(k==='flash'&&report.source==='steam'?'%':''));
+// Where a drill waits inside our own map: E, then the way through its menu. That menu speaks Turkish and English only.
+function hall(where){
+ const [tr,en,shot,official]=halls[where],m=map(),turkish=document.documentElement.lang==='tr',name=turkish?tr:en;
+ const way=official?['Prefire',mapName(m),...(where==='prefire'?[]:[name])]:[turkish?'Antrenman':'Training',name];
+ return `<figure class="tr-hall"><img src="/static/vantap-map/${shot}.webp" alt="" width="1280" height="720" decoding="async">
+  <figcaption><span>vantap map’inde</span><span class="tr-way" dir="ltr" data-no-translate><kbd>E</kbd>${way.map(w=>`<b>${esc(w)}</b>`).join('')}</span>
+  <button type="button" data-get-map>${window.VantapMap.added()?'Map nasıl açılır?':'Map’i ekle'}</button></figcaption></figure>`;
+}
 const spell=n=>'<b data-no-translate>'+n+'</b>';
 function heading(){
  const m=map(),hard=report?.maps[0],row=report?.maps.find(r=>r.map===m);
@@ -230,10 +249,9 @@ function body(step){
  let html='';
  if(step.drill){
    const [id,,text,question,of,where]=step.drill,last=previous(id),value=today().results?.[id];
-   html=`<p>${text}</p>${places[where]?`<p class="tr-where">${places[where]}</p>`:''}
-    ${where==='dm'||where==='hs'?'<div class="tr-servers server-picks" data-mode="'+where+'"></div>':''}
-    <label class="tr-result"><span>${question}</span><span class="tr-count"><input type="number" inputmode="numeric" min="0" max="${of}" data-result="${id}" value="${value??''}" aria-label="${question}"><span data-no-translate>/ ${of}</span></span></label>
-    ${last!==null?`<p class="tr-last"><span>Geçen sefer</span> ${spell(last+' / '+of)}</p>`:''}`;
+   html=`${halls[where]?hall(where):''}<p>${text}</p>${places[where]?`<p class="tr-where">${places[where]}</p>`:''}
+    ${question?`<label class="tr-result"><span>${question}</span><span class="tr-count"><input type="number" inputmode="numeric" min="0" max="${of||999}" data-result="${id}" value="${value??''}" aria-label="${question}">${of?`<span data-no-translate>/ ${of}</span>`:''}</span></label>`:''}
+    ${last!==null?`<p class="tr-last"><span>Geçen sefer</span> ${spell(of?last+' / '+of:last)}</p>`:''}`;
    if(where==='retake')html+='<button type="button" data-go="servers">Sunucu seç</button>';
  }else if(step.id==='throws'){
    const rows=throwsToday();
@@ -302,15 +320,13 @@ function week(){
 }
 function render(){
  if(!host.firstChild)host.innerHTML='<div class="ng tc tr"><div class="tr-head"></div><div class="tc-grid tr-grid"><div class="tr-left"></div><div class="tr-right"></div></div><div class="tr-foot"></div></div>';
- const focus=host.contains(document.activeElement)?mark(document.activeElement):'',picks=$('.tr-servers'),keep=picks;
+ const focus=host.contains(document.activeElement)?mark(document.activeElement):'';
  $('.tr-head').innerHTML=heading();$('.tr-left').innerHTML=steps();$('.tr-right').innerHTML=why();$('.tr-foot').innerHTML=week();
- const box=$('.tr-servers');
- if(box){const mode=box.dataset.mode,wanted=mode+map();if(keep&&serversFor===wanted)box.replaceWith(keep);else{serversFor=wanted;window.practiceServers(box,map(),mode)}}
  paintClock();if(focus)$(focus)?.focus({preventScroll:true});
 }
 // Enough of an element's identity to find it again after the page is drawn anew.
 function mark(n){
- for(const name of ['data-minutes','data-topic','data-open-step','data-map','data-learned','data-result','data-timer','data-finish','data-reload','data-day','data-start','data-length','data-again'])
+ for(const name of ['data-minutes','data-topic','data-open-step','data-map','data-learned','data-result','data-timer','data-finish','data-reload','data-day','data-start','data-length','data-again','data-get-map'])
    if(n.hasAttribute(name))return '['+name+'="'+CSS.escape(n.getAttribute(name))+'"]';
  return n.id?'#'+n.id:n.classList.contains('tc-map')?'.tc-map':'';
 }
@@ -376,6 +392,7 @@ host.addEventListener('click',async e=>{
  else if(d.finish!==undefined)finish();
  else if(d.day){const n=Number(d.day),days=dates.plan?.days||[];saveDates({days:days.includes(n)?days.filter(x=>x!==n):[...days,n].sort()})}
  else if(d.again!==undefined){loadExtras(true);render()}
+ else if(d.getMap!==undefined)window.VantapMap.open();
  else if(d.throw)go('lineups','clone:nades:open',{map:map(),id:d.throw});
  else if(d.round)go('tactics','clone:tactics:map',{map:map(),id:d.round});
  else if(d.go)go('servers','clone:servers:open',{mode:'retake',map:map()});
@@ -398,6 +415,7 @@ document.addEventListener('click',e=>{if(!host.hidden&&!e.target.closest?.('#tra
 host.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.tc-map')?.getAttribute('aria-expanded')==='true'){maps(false);$('.tc-map').focus()}});
 window.addEventListener('clone:account-changed',()=>{restore();loadedAt=0;if(status!=='loading')status='idle';past={status:'idle'};if(!host.hidden){load();loadExtras();render()}});
 window.addEventListener('clone:training:topic',e=>{if(topics[e.detail]&&key)change(day=>{day.topic=e.detail})});
+window.addEventListener('vantap:map',()=>{if(!host.hidden&&host.firstChild)render()});
 window.addEventListener('clone:language',()=>{if(!host.hidden&&host.firstChild)render()});
 window.loadTraining=async()=>{
  restore();load();loadExtras();render();

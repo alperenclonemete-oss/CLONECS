@@ -40,6 +40,13 @@ class Base(unittest.TestCase):
         self.user = store.create_user("player_one", PASSWORD, "player@example.com")
         self.client.cookies.set("cs2coach_session", store.create_session(self.user["user_id"]))
 
+    def wait_for(self, ready):
+        for _ in range(100):
+            if ready():
+                return True
+            time.sleep(0.02)
+        return False
+
     def reset(self):
         security.forget_counts()
         main._session_checks.clear()
@@ -105,6 +112,13 @@ class PracticeTests(Base):
         self.assertEqual(billing_test.PROVIDER.items[subscription].status, "ended")
         self.assertEqual(billing.subscriptions(self.user["user_id"])[0]["status"], "ended")
         self.assertEqual(len(billing.read("SELECT * FROM billing_payments")), 1)
+
+    def test_an_unpaid_order_goes_with_the_account(self):
+        self.post("/checkout", accepted=True, price="€3.99")
+        billing.gift(self.user["user_id"], 5)
+        self.assertEqual(len(self.client.get("/api/account/export").json()["orders"]), 1)
+        self.client.post("/api/account/delete", json={"confirm": True, "password": PASSWORD})
+        self.assertEqual(billing.read("SELECT * FROM billing_orders") + billing.read("SELECT * FROM billing_subscriptions"), [])
 
     def test_visitors_and_closed_shops(self):
         self.client.cookies.clear()
@@ -185,11 +199,160 @@ class PaddleTests(Base):
         self.assertEqual([self.send(paid), self.send(waiting), self.send(refund), self.send(refund)], [200] * 4)
         self.assertEqual(billing.read("SELECT amount, refunded, currency FROM billing_payments"), [{"amount": 14990, "refunded": 14990, "currency": "TRY"}])
         self.send({**paid, "event_id": "evt_stranger", "data": {**paid["data"], "id": "txn_01hv8wptq8987qeep44cyrewxx", "subscription_id": None, "custom_data": None}})
-        self.assertIn("No order", billing.read("SELECT note FROM billing_events WHERE event_id='evt_stranger'")[0]["note"])
+        self.assertIn("Siparişi bulunamayan", billing.read("SELECT note FROM billing_events WHERE event_id='evt_stranger'")[0]["note"])
         other = self.subscription(order_id, event_id="evt_other", items=[{"price": {"id": "pri_else"}}])
         other["data"]["id"] = "sub_01hv8x29kz0t586xy6zn1a62xx"
         self.assertEqual(self.send(other), 200)
         self.assertEqual(len(billing.subscriptions(self.user["user_id"])), 1)
+
+    def paid(self, order_id, at, subscription=SUB, transaction=TXN):
+        return {"event_id": "evt_paid" + transaction, "event_type": "transaction.completed", "occurred_at": rfc(at),
+                "data": {"id": transaction, "subscription_id": subscription, "currency_code": "EUR", "custom_data": {"order_id": order_id},
+                         "details": {"totals": {"grand_total": "399"}}, "items": [{"price": {"id": "pri_plus"}}]}}
+
+    def refund(self, amount, event, **more):
+        return {"event_id": event, "event_type": "adjustment.created", "occurred_at": rfc(time.time()),
+                "data": {"id": "adj_1", "action": "refund", "status": "approved", "transaction_id": TXN, "totals": {"total": str(amount)}, **more}}
+
+    def ending(self, works=True):
+        """Paddle's answers to an end at once. The list keeps what was asked."""
+        asked = []
+
+        async def call(_, method, path, body=None):
+            asked.append((path, body))
+            if not works:
+                raise billing.BillingError()
+            return {**self.subscription(None, "canceled", ends=None)["data"], "id": path.split("/")[2], "updated_at": rfc(time.time() + 1)}
+
+        self.enterContext(patch.object(billing_paddle.PROVIDER.__class__, "call", call))
+        return asked
+
+    def notes(self):
+        return [row["note"] for row in billing.read("SELECT note FROM billing_events WHERE note<>''")]
+
+    def test_a_full_refund_ends_plus(self):
+        order_id, now, asked = self.order(), time.time(), self.ending()
+        self.send(self.subscription(order_id, at=now - 60))
+        self.send(self.paid(order_id, now - 60))
+        self.send(self.refund(100, "evt_part", id="adj_0"))
+        self.assertTrue(self.state()["plus"])
+        self.send(self.refund(299, "evt_rest"))
+        self.send({**self.refund(299, "evt_again"), "event_type": "adjustment.updated"})  # The same refund reported twice.
+        self.assertTrue(self.wait_for(lambda: not self.state()["plus"]))
+        self.assertEqual(asked, [(f"/subscriptions/{SUB}/cancel", {"effective_from": "immediately"})])
+        self.assertEqual(billing.read("SELECT refunded FROM billing_payments"), [{"refunded": 399}])
+        self.assertEqual(self.notes(), [])
+
+    def test_a_refund_that_comes_first(self):
+        order_id, now, asked = self.order(), time.time(), self.ending()
+        self.send(self.refund(399, "evt_early"))
+        self.assertIn("Bilinmeyen", self.notes()[0])
+        self.send(self.paid(order_id, now - 60))
+        self.assertEqual((billing.read("SELECT refunded FROM billing_payments"), self.notes(), asked), ([{"refunded": 399}], [], []))
+        self.send(self.subscription(order_id, at=now - 60))  # Opened after its payment was given back.
+        self.assertTrue(self.wait_for(lambda: billing.subscriptions(self.user["user_id"])[0]["status"] == "ended"))
+
+    def test_a_subscription_that_comes_back(self):
+        first, now = self.order(), time.time()
+        self.send(self.subscription(first, "paused", at=now - 90))
+        second = self.subscription(billing.save_order(self.user["user_id"], "paddle", "€3.99", "tr"), at=now - 60, event_id="evt_second")
+        second["data"]["id"] = "sub_01hv8x29kz0t586xy6zn1a62xx"
+        self.send(second)
+        asked = self.ending()
+        self.send(self.subscription(first, at=now - 30))
+        self.assertTrue(self.wait_for(lambda: asked))
+        self.send({**second, "event_id": "evt_later", "occurred_at": rfc(now)})  # News of the other one ends nothing.
+        time.sleep(0.1)
+        self.assertEqual([path for path, _ in asked], [f"/subscriptions/{SUB}/cancel"])
+
+    def test_nobody_leaves_with_a_running_subscription(self):
+        order_id, asked = self.order(), self.ending()
+        sale, end_all = self.subscription(order_id), billing.end_all
+
+        async def slow(user_id):
+            await end_all(user_id)
+            if not asked:  # Paid in another window between the two steps.
+                asked.append(None)
+                store_sale = billing_paddle.PROVIDER.records("subscription.created", sale["data"], int(time.time() * 1000))
+                billing.apply("paddle", billing.Event("evt_between", "subscription.created", store_sale))
+
+        with patch.object(billing, "end_all", slow):
+            self.assertEqual(self.client.post("/api/account/delete", json={"confirm": True, "password": PASSWORD}).status_code, 200)
+        self.assertEqual(asked[1][0], f"/subscriptions/{SUB}/cancel")
+        self.assertIsNone(store.get_user(self.user["user_id"]))
+
+    def test_an_old_refund_leaves_plus_alone(self):
+        order_id, now, asked = self.order(), time.time(), self.ending()
+        self.send(self.subscription(order_id, at=now - 60))
+        self.send(self.paid(order_id, now - 40 * billing.DAY))
+        self.send(self.paid(order_id, now - 60, transaction="txn_01hv8wptq8987qeep44cyrewxx"))
+        self.send(self.refund(399, "evt_old"))
+        self.assertEqual((asked, self.state()["plus"]), ([], True))
+
+    def test_a_payment_after_the_account_is_gone(self):
+        order_id, asked = self.order(), self.ending()
+        self.client.post("/api/account/delete", json={"confirm": True, "password": PASSWORD})
+        for n in range(2):  # Paddle sends several messages about one sale.
+            self.send(self.subscription(order_id, event_id=f"evt_gone{n}"))
+        self.assertTrue(self.wait_for(lambda: asked))
+        time.sleep(0.1)
+        self.assertEqual(asked, [(f"/subscriptions/{SUB}/cancel", {"effective_from": "immediately"})])
+        self.assertIn("Hesabını silen", self.notes()[0])
+        self.assertEqual(billing.read("SELECT * FROM billing_subscriptions"), [])
+
+    def test_a_second_subscription_is_ended(self):
+        first, asked = self.order(), self.ending()
+        self.send(self.subscription(first))
+        second = self.subscription(billing.save_order(self.user["user_id"], "paddle", "€3.99", "tr"), event_id="evt_second")
+        second["data"]["id"] = "sub_01hv8x29kz0t586xy6zn1a62xx"
+        self.send(second)
+        self.assertTrue(self.wait_for(lambda: len([row for row in billing.subscriptions(self.user["user_id"]) if row["status"] == "ended"]) == 1))
+        self.assertEqual(asked[0][0], "/subscriptions/sub_01hv8x29kz0t586xy6zn1a62xx/cancel")
+        self.assertIn("iki kez", self.notes()[0])
+        self.assertTrue(self.state()["plus"])
+
+    def test_the_owner_hears_when_ending_fails(self):
+        order_id, now = self.order(), time.time()
+        self.ending(works=False)
+        self.send(self.subscription(order_id, at=now - 60))
+        self.send(self.paid(order_id, now - 60))
+        with patch.object(billing.asyncio, "sleep", AsyncMock()):
+            self.send(self.refund(399, "evt_all"))
+            self.assertFalse(self.state()["plus"])  # Closed for the player whatever the provider answers.
+            self.assertTrue(self.wait_for(self.notes))
+        self.assertIn("kapatılamadı", self.notes()[0])
+        asked = self.ending()  # Paddle answers again. After a restart the rest is done.
+        self.client.portal.call(billing.finish_stops)
+        self.assertEqual((len(asked), self.notes(), self.state()["plus"]), (1, [], False))
+        self.client.portal.call(billing.finish_stops)
+        self.assertEqual(len(asked), 1)
+
+    def test_a_lost_answer_does_not_keep_the_account(self):
+        self.send(self.subscription(self.order()))
+
+        async def call(_, method, path, body=None):
+            if method == "POST":
+                raise billing.BillingError()  # Ended there the first time, but we never heard.
+            return {**self.subscription(None, "canceled", ends=None)["data"], "updated_at": rfc(time.time() + 1)}
+
+        with patch.object(billing_paddle.PROVIDER.__class__, "call", call):
+            self.assertEqual(self.client.post("/api/account/delete", json={"confirm": True, "password": PASSWORD}).status_code, 200)
+
+    def test_a_gift_does_not_hide_a_purchase(self):
+        billing.gift(self.user["user_id"], 5)
+        found = billing_paddle.PROVIDER.subscription({**self.subscription(self.order())["data"], "updated_at": rfc(time.time())})
+        with patch.object(billing_paddle.PROVIDER.__class__, "bought", AsyncMock(return_value=found)):
+            self.assertFalse(self.post("/confirm", transaction_id=TXN).json()["subscription"]["gift"])
+
+    def test_prices_are_not_asked_again_and_again(self):
+        with patch.object(billing_paddle.PROVIDER.__class__, "call", AsyncMock(side_effect=billing.BillingError())) as call:
+            self.assertEqual([self.client.get("/api/billing/offer").status_code for _ in range(3)], [502] * 3)
+        self.assertEqual(call.await_count, 1)
+
+    def test_strange_times_in_a_signature(self):
+        for stamp in ("9" * 400, "9" * 5000, "", "١٢٣"):
+            answer = self.client.post("/api/billing/webhook/paddle", content=b"{}", headers={"paddle-signature": f"ts={stamp};h1=0".encode()})
+            self.assertEqual(answer.status_code, 400, stamp[:10])
 
     def test_grace_for_late_renewals_and_refused_cards(self):
         now = int(time.time())

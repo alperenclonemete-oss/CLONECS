@@ -11,31 +11,36 @@ import re
 
 import httpx
 
-from security import accounts
+from security import accounts, tls
 
 log = logging.getLogger("vantap.mail")
 ENDPOINT = "https://api.resend.com/emails"
 DAILY = {"google": 1000, "resend": 95}  # Google allows a script 1,500 a day and our own mail needs room. Resend is free up to 100.
 NEW_ADDRESSES = .6  # The share proofs of new addresses may take. The rest stays for passwords, whoever opens accounts in bulk.
 PER_ADDRESS = 5  # An hour. Nobody's inbox may be flooded through our forms.
+WARNINGS = {"changed", "moved"}  # Counted apart. A thief could ask for five reset letters first and keep these away from the owner.
 
 # subject, first line, button, closing line
 TEXT = {
     "reset": {
         "tr": ("Parolanı yenile", "{name} hesabın için yeni parola istendi. Yeni parolanı aşağıdaki bağlantıdan belirle. Bağlantı 1 saat geçerli.", "Yeni parola belirle", "Bunu sen istemediysen bir şey yapmana gerek yok, parolan değişmedi."),
-        "en": ("Reset your password", "Someone asked for a new password for your account {name}. Choose it with the link below. The link works for 1 hour.", "Choose a new password", "If it wasn’t you, ignore this message. Your password has not changed."),
+        "en": ("Reset your password", "Someone asked for a new password for your {name} account. Choose it with the link below. The link works for 1 hour.", "Choose a new password", "If it wasn’t you, ignore this message. Your password has not changed."),
     },
     "steam": {
         "tr": ("Hesabına Steam ile giriyorsun", "Bu adrese bağlı {name} hesabının parolası yok, çünkü Steam ile açıldı. Giriş yaparken Steam düğmesini kullan.", "vantap’ı aç", "Bunu sen istemediysen bir şey yapmana gerek yok."),
-        "en": ("You sign in with Steam", "The account {name} at this address was opened with Steam and has no password. Use the Steam button to sign in.", "Open vantap", "If it wasn’t you, ignore this message."),
+        "en": ("You sign in with Steam", "The {name} account at this address was opened with Steam and has no password. Use the Steam button to sign in.", "Open vantap", "If it wasn’t you, ignore this message."),
     },
     "verify": {
-        "tr": ("E-posta adresini onayla", "{name} hesabına bu adres eklendi. Adresin sende olduğunu aşağıdaki bağlantıyla onayla. Bağlantı 3 gün geçerli.", "Adresimi onayla", "Bu hesabı sen açmadıysan bu mesajı sil."),
-        "en": ("Confirm your email address", "This address was added to the account {name}. Confirm that it is yours with the link below. The link works for 3 days.", "Confirm my address", "If you didn’t open this account, delete this message."),
+        "tr": ("E-posta adresini onayla", "Bu adres bir vantap hesabına eklendi. Adresin sende olduğunu aşağıdaki bağlantıyla onayla. Bağlantı 3 gün geçerli.", "Adresimi onayla", "Bu hesabı sen açmadıysan bu mesajı sil."),
+        "en": ("Confirm your email address", "This address was added to a vantap account. Confirm that it is yours with the link below. The link works for 3 days.", "Confirm my address", "If you didn’t open this account, delete this message."),
     },
     "changed": {
         "tr": ("Parolan değişti", "{name} hesabının parolası az önce değişti ve bütün cihazlardaki oturumlar kapandı.", "vantap’ı aç", "Bunu sen yapmadıysan giriş ekranındaki “Parolamı unuttum” ile hemen yeni parola al."),
-        "en": ("Your password changed", "The password of your account {name} has just been changed and every device was signed out.", "Open vantap", "If it wasn’t you, choose a new password right away with “Forgot password” on the sign-in screen."),
+        "en": ("Your password changed", "The password of your {name} account has just been changed and every device was signed out.", "Open vantap", "If it wasn’t you, choose a new password right away with “Forgot password” on the sign-in screen."),
+    },
+    "moved": {
+        "tr": ("Hesabındaki e-posta adresi değişti", "{name} hesabının e-posta adresi az önce değiştirildi veya kaldırıldı. Bundan sonra hesapla ilgili mailler bu adrese gelmeyecek.", "vantap’ı aç", "Bunu sen yapmadıysan bu maili hemen yanıtla, hesabını geri almana yardım edelim."),
+        "en": ("The email address of your account changed", "The email address of your {name} account has just been changed or removed. Letters about the account no longer come here.", "Open vantap", "If it wasn’t you, reply to this message right away and we will help you get your account back."),
     },
     "test": {
         "tr": ("Mail gönderimi çalışıyor", "Bu, {name} için gönderilen deneme mesajı. Oyunculara giden mailler de bu adresten çıkacak.", "vantap’ı aç", "Bir şey yapmana gerek yok."),
@@ -85,7 +90,7 @@ async def send(to: str | None, kind: str, lang: str, link: str, **values: str) -
     way = sender()
     if not to or not way:
         return False
-    rules = [(("mail-to", to), PER_ADDRESS, 3600), (("mail-day",), DAILY[way], 86400)]
+    rules = [(("mail-warning" if kind in WARNINGS else "mail-to", to), PER_ADDRESS, 3600), (("mail-day",), DAILY[way], 86400)]
     if kind == "verify":
         rules.append((("mail-new",), int(DAILY[way] * NEW_ADDRESSES), 86400))
     if accounts.hit_all(*rules):
@@ -106,7 +111,7 @@ async def by_google(to: str, subject: str, text: str, body: str) -> str:
     message = {"to": to, "subject": subject, "text": text, "html": body}
     if key := os.getenv("GOOGLE_MAIL_KEY", "").strip():  # Then the script's address alone is not enough to send in our name.
         message["key"] = key
-    async with httpx.AsyncClient(timeout=30, follow_redirects=True) as client:  # Google gives the script's answer at a second address.
+    async with httpx.AsyncClient(timeout=30, follow_redirects=True, verify=tls()) as client:  # Google gives the script's answer at a second address.
         answer = await client.post(google_address(), json=message)
     try:
         done = answer.json()
@@ -120,6 +125,6 @@ async def by_resend(to: str, subject: str, text: str, body: str) -> str:
     reply = os.getenv("CONTACT_EMAIL", "").strip()
     if reply:
         message["reply_to"] = reply
-    async with httpx.AsyncClient(timeout=10) as client:
+    async with httpx.AsyncClient(timeout=10, verify=tls()) as client:
         answer = await client.post(ENDPOINT, json=message, headers={"Authorization": f"Bearer {os.environ['RESEND_API_KEY'].strip()}"})
     return f"HTTP {answer.status_code}" if answer.status_code >= 300 else ""

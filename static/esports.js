@@ -140,7 +140,7 @@ function bracket(rows,event){
  return `<div class="es-levels">${shownLevels.flat().map(m=>row(m,small(m)+date(m),hidden&&list(m.from).length)).join('')}</div>${event&&levels.length>2?`<button type="button" class="secondary es-more" data-event="${event}">Bracket’in tamamı</button>`:''}`;
 }
 function standings(rows){
- return !hidden&&rows.length&&rows.every(r=>r.team&&Number.isInteger(r.wins))?`<ol class="es-table">${rows.map(r=>`<li>${logo(r.team)}${teamName(r.team)}<b data-no-translate>${r.wins} – ${r.losses}</b></li>`).join('')}</ol>`:'';
+ return !hidden&&rows.length&&rows.every(r=>r.team&&Number.isInteger(r.wins)&&Number.isInteger(r.losses))?`<ol class="es-table">${rows.map(r=>`<li>${logo(r.team)}${teamName(r.team)}<b data-no-translate>${r.wins} – ${r.losses}</b></li>`).join('')}</ol>`:'';
 }
 
 /* ---- one event, on the first screen and on its own page ---- */

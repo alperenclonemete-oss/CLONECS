@@ -49,7 +49,8 @@ class LinkTests(unittest.TestCase):
         to, kind, lang, link = self.letters.await_args.args
         self.assertEqual((to, kind, lang, link.split("=")[0]), ("player@example.com", "reset", "tr", "https://vantap.example/#reset"))
         token = self.token()
-        self.assertEqual(self.post("reset", token=token, password="password1").status_code, 400)
+        for easy in ("password1", "player_one"):
+            self.assertEqual(self.post("reset", token=token, password=easy).status_code, 400)
         done = self.post("reset", token=token, password=NEW)
         self.assertEqual((done.status_code, done.json()["email_verified"]), (200, True))
         self.assertIsNone(store.get_user_for_session(old))
@@ -70,12 +71,66 @@ class LinkTests(unittest.TestCase):
         with patch("account_store.time.time", return_value=__import__("time").time() + 3601):
             self.assertRaises(ValueError, store.reset_password, token, NEW)
         first, second, third = (store.create_link(self.user["user_id"], "reset") for _ in range(3))
-        self.assertRaises(ValueError, store.verify_email, second)  # A link works only for what it was sent for.
+        self.assertRaises(ValueError, store.verify_email, second, self.user["user_id"])  # A link works only for what it was sent for.
         store.reset_password(first, NEW)  # A stranger asking for more letters does not end the first one.
         self.assertRaises(ValueError, store.reset_password, third, NEW)  # Using one ends the others.
         second = store.create_link(self.user["user_id"], "reset")
         store.save_email(self.user["user_id"], "new@example.com", False)
         self.assertRaises(ValueError, store.reset_password, second, NEW)
+        # A letter written while the address was being changed went to the old one.
+        late = store.create_link(self.user["user_id"], "reset", "player@example.com")
+        self.assertRaises(ValueError, store.reset_password, late, NEW)
+        # An invented link costs no password calculation.
+        with patch.object(store, "hash_password", side_effect=AssertionError):
+            self.assertEqual(self.post("reset", token="invented", password=NEW).status_code, 400)
+
+    def test_only_the_account_itself_confirms_its_address(self):
+        link = store.create_link(self.user["user_id"], "verify", "player@example.com")
+        self.assertEqual(self.post("verify", token=link).status_code, 401)
+        other = store.create_user("other_one", PASSWORD, "other@example.com")
+        self.client.cookies.set("cs2coach_session", store.create_session(other["user_id"]))
+        self.assertEqual(self.post("verify", token=link).json()["detail"], store.OTHER_ACCOUNT)
+        self.assertIsNone(store.get_user(self.user["user_id"])["email_verified_at"])
+        self.client.cookies.set("cs2coach_session", store.create_session(self.user["user_id"]))
+        self.assertEqual(self.post("verify", token=link).status_code, 200)  # Still there for its owner.
+
+    def test_a_letter_that_was_not_sent_is_not_promised(self):
+        self.client.cookies.set("cs2coach_session", store.create_session(self.user["user_id"]))
+        self.assertEqual([self.post("verify/send").status_code for _ in range(5)], [200] * 5)
+        security.limiter.clear()
+        self.assertEqual(self.post("verify/send").status_code, 503)  # Five a day for one account.
+        security.forget_counts()
+        self.letters.return_value = False
+        self.assertEqual(self.post("verify/send").status_code, 503)
+
+    def test_two_accounts_ask_for_one_steam(self):
+        other = store.create_user("other_one", PASSWORD)["user_id"]
+        store.link_steam_account(self.user["user_id"], STEAM_ID, "a", None)
+        self.assertRaisesRegex(ValueError, store.STEAM_TAKEN, store.link_steam_account, other, STEAM_ID, "b", None)
+        with patch.object(store, "_link_steam_account", side_effect=Exception("duplicate key value violates unique constraint")):
+            self.assertRaisesRegex(ValueError, store.STEAM_TAKEN, store.link_steam_account, other, STEAM_ID, "b", None)
+
+    def test_steam_cannot_hold_an_address_it_never_proved(self):
+        steam = store.upsert_steam_user(STEAM_ID, "Player", None)["user_id"]
+        store.save_email(steam, "wanted@example.com", True)
+        self.assertRaises(ValueError, store.create_user, "PLAYER_ONE", PASSWORD, "wanted@example.com")
+        self.assertEqual(store.get_user(steam)["email"], "wanted@example.com")  # A refused sign-up changes nothing.
+        store.create_user("real_owner", PASSWORD, "wanted@example.com")
+        self.assertIsNone(store.get_user(steam)["email"])
+        self.assertEqual([row["granted"] for row in store.export_user(steam)["consents"] if row["kind"] == "mail"], [1, 0])
+        self.assertRaisesRegex(ValueError, store.OLD_LINK, store.verify_email, store.create_link(steam, "verify", "wanted@example.com"), steam)
+        store.save_email(steam, "mine@example.com", False)
+        store.verify_email(store.create_link(steam, "verify", "mine@example.com"), steam)
+        self.assertRaises(ValueError, store.save_email, self.user["user_id"], "mine@example.com", False)
+
+    def test_the_old_address_hears_about_a_new_one(self):
+        user_id = self.user["user_id"]
+        store.verify_email(store.create_link(user_id, "verify", "player@example.com"), user_id)
+        self.client.cookies.set("cs2coach_session", store.create_session(user_id))
+        self.post("email", email="new@example.com", password=PASSWORD)
+        self.assertEqual([call.args[:2] for call in self.letters.await_args_list], [("player@example.com", "moved"), ("new@example.com", "verify")])
+        self.post("forgot", name="new@example.com")
+        self.assertEqual(self.letters.await_args.kwargs["name"], "vantap")  # Not proven, so no name of anybody's choice.
 
     def test_steam_of_whoever_typed_the_address_first_is_let_go(self):
         store.link_steam_account(self.user["user_id"], STEAM_ID, "stranger", None)
@@ -102,14 +157,14 @@ class LinkTests(unittest.TestCase):
             self.assertNotIn('id="forgotForm"', self.client.get("/").text)
         self.assertIn('id="forgotForm"', self.client.get("/").text)
 
-    def steam(self):
-        state = self.client.get("/api/auth/steam?intent=reset", follow_redirects=False).cookies["steam_oauth_state"]
+    def steam(self, state=None, meanwhile=None):
+        state = state or self.client.get("/api/auth/steam?intent=reset", follow_redirects=False).cookies["steam_oauth_state"]
         identity = "https://steamcommunity.com/openid/id/" + STEAM_ID
         params = {"state": state, "openid.mode": "id_res", "openid.signed": "op_endpoint,claimed_id,identity,return_to,response_nonce", "openid.claimed_id": identity,
                   "openid.identity": identity, "openid.op_endpoint": main.STEAM_OPENID_URL, "openid.return_to": f"https://vantap.example/api/auth/steam/callback?state={state}"}
         steam = AsyncMock()
         steam.__aenter__.return_value.post.return_value = MagicMock(status_code=200, text="is_valid:true\n")
-        with patch("main.httpx.AsyncClient", return_value=steam), patch("main.steam_player_summary", AsyncMock(return_value=None)):
+        with patch("main.httpx.AsyncClient", return_value=steam), patch("main.steam_player_summary", AsyncMock(return_value=None, side_effect=meanwhile)):
             return self.client.get("/api/auth/steam/callback", params=params, follow_redirects=False).headers["location"]
 
     def test_steam_renews_the_password_of_its_own_account(self):
@@ -119,6 +174,56 @@ class LinkTests(unittest.TestCase):
         token = self.steam().split("#reset=")[1]
         self.assertEqual(self.post("reset", token=token, password=NEW).status_code, 200)
         self.assertTrue(store.authenticate_user("player_one", NEW))
+
+    def test_linking_steam_needs_the_password(self):
+        start = lambda **body: self.client.post("/api/auth/steam/link", json=body)
+        self.assertEqual(start(password=PASSWORD).status_code, 401)
+        mine = store.create_session(self.user["user_id"])
+        self.client.cookies.set("cs2coach_session", mine)
+        self.assertEqual(self.client.get("/api/auth/steam?intent=link", follow_redirects=False).status_code, 422)  # The old way in.
+        self.assertEqual([start().status_code, start(password="wrong").status_code], [400, 400])
+
+        def begin():
+            answer = start(password=PASSWORD)
+            self.assertTrue(answer.json()["url"].startswith(main.STEAM_OPENID_URL + "?"))
+            return answer.cookies["steam_oauth_state"]
+
+        # The password is changed while Steam is being asked: the link must not come through.
+        ended = self.steam(begin(), meanwhile=lambda _: store.change_password(self.user["user_id"], PASSWORD, NEW) and None)
+        self.assertIn("reason=expired", ended)
+        self.assertIsNone(store.get_user(self.user["user_id"])["steam_id"])
+        store.change_password(self.user["user_id"], NEW, PASSWORD)
+        self.client.cookies.set("cs2coach_session", store.create_session(self.user["user_id"]))
+        state = begin()
+        self.assertIn("steam_login=linked", self.steam(state))
+        self.assertEqual(store.get_user(self.user["user_id"])["steam_id"], STEAM_ID)
+        self.assertIn("steam_login=error", self.steam(state))  # Once.
+
+    def test_a_steam_link_ends_with_its_session(self):
+        user_id, session = self.user["user_id"], store.create_session(self.user["user_id"])
+        store.create_steam_login_state("begun", user_id, session)
+        store.delete_session(session)
+        self.assertIsNone(store.consume_steam_login_state("begun"))
+        self.assertRaises(store.LinkEnded, store.create_steam_login_state, "late", user_id, session)
+        # Steam was disconnected while a stranger was coming back from it.
+        self.assertRaises(store.LinkEnded, store.create_link, user_id, "reset", None, STEAM_ID)
+
+    def test_an_old_window_does_not_bring_back_the_address(self):
+        user_id = self.user["user_id"]
+        store.save_email(user_id, "new@example.com", False, "player@example.com")
+        self.assertRaisesRegex(ValueError, store.EMAIL_MOVED, store.save_email, user_id, "player@example.com", True, "player@example.com")
+        self.assertEqual(store.get_user(user_id)["email"], "new@example.com")
+
+    def test_removing_steam_ends_what_it_opened(self):
+        user_id = self.user["user_id"]
+        store.link_steam_account(user_id, STEAM_ID, "stranger", None)
+        stranger, letter = store.create_session(user_id), self.steam().split("#reset=")[1]
+        self.client.cookies.set("cs2coach_session", store.create_session(user_id))
+        removed = self.post("steam/disconnect", password=PASSWORD)
+        self.assertEqual(removed.status_code, 200)
+        self.assertTrue(store.get_user_for_session(removed.cookies["cs2coach_session"]))  # This browser goes on.
+        self.assertIsNone(store.get_user_for_session(stranger))
+        self.assertEqual(self.post("reset", token=letter, password=NEW).status_code, 400)
 
     def test_steam_only_accounts_are_signed_in(self):
         steam = store.upsert_steam_user(STEAM_ID, "Player", None)

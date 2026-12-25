@@ -12,7 +12,7 @@ os.environ['MATCH_TRACKING_KEY'] = Fernet.generate_key().decode()
 import account_store as store
 from account_store import init_database, connection, db_cursor, create_user, create_session, link_steam_account
 from match_tracking import init_tracking, connect_tracking, tracking_status, disconnect_tracking, cipher, summarize_matches
-from match_worker import poll_tracking, process_one, validate_demo_url
+from match_worker import enqueue, poll_tracking, process_one, validate_demo_url
 from match_analysis import analyze
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -86,6 +86,52 @@ class TrackingTests(unittest.TestCase):
         with patch('match_worker.resolve_demo',side_effect=RuntimeError('secret must not leak')):self.assertTrue(process_one())
         item=tracking_status(self.a,'76561199158267709')['matches'][0]
         self.assertEqual(item['status'],'retry');self.assertNotIn('secret',item['error'])
+
+    def test_one_player_does_not_hold_up_the_others(self):
+        import httpx
+        codes=[CODE[:-1]+c for c in 'ABCDEFGH']
+        connect_tracking(self.a,'76561199158267709',AUTH,CODE)
+        with connection() as conn, db_cursor(conn) as cur:
+            for code in codes:enqueue(cur,self.a,'76561199158267709',code)
+        connect_tracking(self.b,'76561198265366770',AUTH,NEXT)
+        with connection() as conn, db_cursor(conn) as cur:cur.execute('UPDATE cs2_matches SET created_at=created_at+100 WHERE user_id=?',(self.b,))
+        seen=[]
+        with patch('match_worker.resolve_demo',side_effect=lambda code:seen.append(code) or 1/0):
+            for _ in range(2):process_one()
+        self.assertIn(NEXT,seen)
+        # A demo that Valve no longer keeps is not asked for again.
+        gone=httpx.HTTPStatusError('',request=httpx.Request('GET','https://example.com'),response=httpx.Response(404))
+        failed=lambda:[m['status'] for m in tracking_status(self.a,'76561199158267709')['matches']].count('failed')
+        with patch('match_worker.resolve_demo',return_value='x'),patch('match_worker.download_demo',side_effect=gone):
+            process_one();self.assertEqual(failed(),0)  # It may only be late.
+            with connection() as conn, db_cursor(conn) as cur:cur.execute("UPDATE cs2_matches SET retry_at=0,attempts=1 WHERE user_id=?",(self.a,))
+            process_one();self.assertEqual(failed(),1)
+        # Connecting again leaves one waiting match, and the history stops when enough are waiting.
+        connect_tracking(self.a,'76561199158267709',AUTH,CODE)
+        self.assertEqual(len(tracking_status(self.a,'76561199158267709')['matches']),1)
+        with patch('match_worker.WAITING',1),patch('match_worker.httpx.get',side_effect=AssertionError),patch.dict(os.environ,{'STEAM_API_KEY':'test'}):poll_tracking()
+        self.assertEqual(tracking_status(self.a,'76561199158267709')['tracking']['status'],'active')
+
+    def test_an_answer_for_an_earlier_job_is_dropped(self):
+        connect_tracking(self.a,'76561199158267709',AUTH,CODE)
+        def again(code):
+            connect_tracking(self.a,'76561199158267709',AUTH,CODE)
+            raise ValueError
+        with patch('match_worker.resolve_demo',side_effect=again):process_one()
+        self.assertEqual(tracking_status(self.a,'76561199158267709')['matches'][0]['status'],'queued')
+
+    def test_typing_mistakes_do_not_use_up_the_tries(self):
+        from security import forget_counts
+        forget_counts();client=TestClient(self.app);client.cookies.set('cs2coach_session',create_session(self.a))
+        send=lambda code:client.post('/api/cs2/tracking',json={'auth_code':AUTH,'share_code':code}).status_code
+        self.assertEqual([send('bad') for _ in range(12)]+[send(CODE) for _ in range(11)],[400]*12+[200]*10+[429])
+        forget_counts()
+
+    def test_helper_programs_get_no_other_keys(self):
+        from match_worker import only
+        with patch.dict(os.environ,{'DATABASE_URL':'x','STEAM_API_KEY':'x','STEAM_WORKER_REFRESH_TOKEN':'x'}):
+            self.assertFalse({'DATABASE_URL','STEAM_API_KEY','MATCH_TRACKING_KEY','STEAM_WORKER_REFRESH_TOKEN'}&set(only()))
+            self.assertIn('STEAM_WORKER_REFRESH_TOKEN',only('STEAM_WORKER_REFRESH_TOKEN'))
 
     def test_reject_non_valve_downloads(self):
         for url in ['http://127.0.0.1/x.dem.bz2','https://replay1.valve.net.evil.com/x.dem.bz2','https://replay1.valve.net:3000/x.dem.bz2']:

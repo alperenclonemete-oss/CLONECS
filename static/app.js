@@ -15,7 +15,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 async function api(path, options={}) {
   const r = await fetch(path, {headers:{'Content-Type':'application/json'}, ...options});
   const data = await r.json().catch(()=>({detail:'Sunucudan okunabilir yanıt alınamadı.'}));
-  if(!r.ok) throw new Error(data.detail || `İstek başarısız (${r.status})`);
+  if(!r.ok) throw Object.assign(new Error(data.detail || `İstek başarısız (${r.status})`),{status:r.status});
   return data;
 }
 function fmtDate(ts){const n=PerformanceModel.timestamp(ts);return n?new Date(n).toLocaleDateString('tr-TR'):'Tarih yok';}
@@ -322,7 +322,9 @@ async function syncAccountFavorites(force=false){
   let items=Array.isArray(remote.items)?remote.items:[];
   for(const item of legacy){
     if(items.some(saved=>configKey(saved.name)===configKey(item.name)&&configKey(saved.team)===configKey(item.team)))continue;
-    const result=await api('/api/account/favorites',{method:'PUT',body:JSON.stringify({...item,saved:true})});
+    let result;
+    try{result=await api('/api/account/favorites',{method:'PUT',body:JSON.stringify({...item,saved:true})})}
+    catch(error){if(error.status===409)break;throw error} // The list is full. What is saved is still shown.
     if(activeAccountData.account_id!==owner)return;
     items=Array.isArray(result.items)?result.items:items;
   }
@@ -664,6 +666,7 @@ async function setAccountState(data,openSavedProfile=false){
     favoriteConfigs=[];favoriteOwner='';renderFavoriteConfigs();
     $('steamDisconnectForm').reset();$('steamDisconnectForm').hidden=true;
     $('steamDisconnectToggle').setAttribute('aria-expanded','false');
+    showSteamConnect(false);
     closeSecurityForms();securityMessage('');
     for(const panel of document.querySelectorAll('.tab-panel'))panel.hidden=true;
     document.getElementById('steamPerformanceLab')?.remove();
@@ -694,6 +697,7 @@ async function setAccountState(data,openSavedProfile=false){
   $('steamNotConnected').hidden=Boolean(data.steam_id);
   $('steamRefresh').hidden=!data.steam_id;
   $('steamConnectSetting').hidden=Boolean(data.steam_id);
+  if(data.steam_id)showSteamConnect(false);
   $('steamDisconnectToggle').hidden=!data.steam_id;
   $('faceitDisconnect').hidden=!data.faceit_nickname;
   $('faceitEdit').hidden=!data.faceit_nickname;
@@ -743,9 +747,10 @@ async function restoreAccount(){
   try{
     const data=await api('/api/account');
     const params=new URLSearchParams(location.search),steamResult=params.get('steam_login'),reason=params.get('reason');
+    const proof=data.authenticated&&steamResult==='success'&&await spendWaitingLink();
     if(data.authenticated&&(steamResult==='success')&&goOn())return;
-    await setAccountState(data,true);
-    await followLink(data);
+    if(proof)await showProof(proof);
+    else{await setAccountState(data,true);await followLink(data)}
     if(steamResult==='success'||steamResult==='linked'){
       if(steamResult==='linked'){await selectMainTab('settings');accountMessage('Steam hesabı bağlandı.','success');}
       history.replaceState({},'',location.pathname+location.hash);
@@ -767,8 +772,9 @@ async function restoreAccount(){
     const data=await api(path,{method:'POST',body:JSON.stringify(body)});
     accountMessage(path.endsWith('/register')?'Yeni hesap oluşturuldu.':'Giriş başarılı.','success');
     form.reset();
+    const proof=await spendWaitingLink();
     if(goOn())return;
-    await setAccountState(data,true);
+    if(proof)await showProof(proof);else await setAccountState(data,true);
   }catch(e){accountMessage(e.message,'error');}
   finally{button.disabled=false;}
 }
@@ -787,14 +793,25 @@ async function followLink(data){
   history.replaceState({},'',location.pathname);
   if(kind==='login'){if(!data.authenticated)openAuthModal('login');return}
   if(kind==='reset'){resetToken=token||'';openAuthModal('reset');return}
-  try{
-    await api('/api/account/verify',{method:'POST',body:JSON.stringify({token})});
-    if(data.authenticated){await setAccountState(await api('/api/account'));await selectMainTab('settings');securityMessage('E-posta adresin onaylandı.','success')}
-    else{openAuthModal('login');accountMessage('E-posta adresin onaylandı.','success')}
-  }catch(error){
-    if(data.authenticated){await selectMainTab('settings');securityMessage(error.message,'error')}
-    else{openAuthModal('login');accountMessage(error.message,'error')}
-  }
+  if(data.authenticated)return showProof(await spendLink(token));
+  // Only the account itself may confirm its address, so the link waits for the sign-in, also through Steam.
+  waitingLink=token;
+  try{sessionStorage.setItem('vantap-verify',token)}catch{}
+  openAuthModal('login');accountMessage('Adresini onaylamak için hesabına giriş yap.');
+}
+let waitingLink='';
+async function spendLink(token){
+  try{await api('/api/account/verify',{method:'POST',body:JSON.stringify({token})});return ['E-posta adresin onaylandı.','success']}
+  catch(error){return [error.message,'error']}
+}
+// Right after the sign-in and before anything is drawn, because opening a section may take long.
+async function spendWaitingLink(){
+  let token=waitingLink;waitingLink='';
+  try{token=token||sessionStorage.getItem('vantap-verify');sessionStorage.removeItem('vantap-verify')}catch{}
+  return token?spendLink(token):null;
+}
+async function showProof(message){
+  await setAccountState(await api('/api/account'));await selectMainTab('settings');securityMessage(...message);
 }
 function steamMetric(label,value,suffix=''){
   const shown=value===null||value===undefined?'—':String(value)+suffix;
@@ -876,7 +893,7 @@ $('resetForm').addEventListener('submit',async event=>{
     const data=await api('/api/account/reset',{method:'POST',body:JSON.stringify({token:resetToken,password:fields.password.value,lang:siteLanguage()})});
     form.reset();resetToken='';
     await setAccountState(data,true);await selectMainTab('settings');
-    securityMessage('Yeni parolan kaydedildi. Diğer cihazlardaki oturumlar kapatıldı.','success');
+    securityMessage(data.steam_removed?'Yeni parolan kaydedildi. Adresin ilk kez onaylandığı için Steam bağlantısı kaldırıldı, buradan yeniden bağlayabilirsin.':'Yeni parolan kaydedildi. Diğer cihazlardaki oturumlar kapatıldı.','success');
   }catch(error){accountMessage(error.message,'error')}
   finally{button.disabled=false}
 });
@@ -921,6 +938,22 @@ $('faceitDisconnect').addEventListener('click',async event=>{
   }catch(error){accountMessage(error.message,'error')}
   finally{button.disabled=false}
 });
+// A connected Steam account opens this one from then on, so it needs the password.
+function showSteamConnect(open){
+  const form=$('steamConnectForm');
+  form.reset();form.hidden=!open;
+  $('steamConnectSetting').setAttribute('aria-expanded',String(open));
+  if(open)form.elements.password.focus();
+}
+$('steamConnectSetting').addEventListener('click',()=>showSteamConnect($('steamConnectForm').hidden));
+$('steamConnectForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,button=form.querySelector('button');
+  button.disabled=true;
+  try{location.href=(await api('/api/auth/steam/link',{method:'POST',body:JSON.stringify({password:form.elements.password.value})})).url}
+  catch(error){accountMessage(error.message,'error');button.disabled=false}
+});
+window.addEventListener('pageshow',()=>{$('steamConnectForm').querySelector('button').disabled=false});
 $('steamDisconnectToggle').addEventListener('click',event=>{
   const form=$('steamDisconnectForm');
   form.hidden=!form.hidden;

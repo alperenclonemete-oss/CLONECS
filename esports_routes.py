@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import httpx
 from fastapi import APIRouter, Query, Request
 
-from security import client_ip, limiter
+from security import client_ip, limiter, tls
 
 router = APIRouter(prefix='/api/esports')
 _cache = OrderedDict()
@@ -183,7 +183,7 @@ async def _load(key, ttl, shape, budget):
     if not status:
         _calls.append(now)
         try:
-            async with httpx.AsyncClient(timeout=12, follow_redirects=False) as client:
+            async with httpx.AsyncClient(timeout=12, follow_redirects=False, verify=tls()) as client:
                 response = await client.get('https://api.pandascore.co' + path, params={'page': page, 'per_page': 50}, headers={'Authorization': 'Bearer ' + os.getenv('PANDASCORE_TOKEN', '').strip(), 'Accept': 'application/json'})
             if response.status_code == 200:
                 data = response.json()
@@ -234,8 +234,8 @@ def missing():
 
 
 @router.get('/matches/{state}')
-async def matches(state: Literal['running', 'upcoming', 'past'], page: int = Query(1, ge=1, le=20)):
-    return await provider('/csgo/matches/' + state, page, 60 if state == 'running' else 300, matches_of)
+async def matches(state: Literal['running', 'upcoming', 'past']):
+    return await provider('/csgo/matches/' + state, 1, 60 if state == 'running' else 300, matches_of)
 
 
 @router.get('/events')

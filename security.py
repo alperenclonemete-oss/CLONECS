@@ -9,9 +9,11 @@ import re
 import threading
 import time
 from collections import OrderedDict, deque
+from functools import lru_cache
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+import httpx
 from fastapi import HTTPException
 
 # httpx logs complete URLs at INFO. Steam URLs contain the API key.
@@ -99,8 +101,10 @@ accounts = RateLimiter()  # Counts by account and by inbox. Apart, so a flood of
 
 class Traffic:
     """How much each address has downloaded. The host stops the whole site when the month's traffic is used up,
-    and one visitor repeating one download could do that alone."""
+    and one visitor repeating one download could do that alone. Past the limit big files stop. Pages and sign-in stop
+    only at twice the limit, because a mobile network may put many players behind one address."""
 
+    HEADERS = 800  # Bytes around every answer, also around an empty one.
     LIMITS = ((600, 60 * 1024 * 1024), (86400, 150 * 1024 * 1024))  # seconds, bytes
 
     def __init__(self, max_keys: int = 20000):
@@ -116,12 +120,12 @@ class Traffic:
         # One home may hold a /56 of the newer addresses, so that counts as one visitor.
         return str(ipaddress.ip_network(f"{address}/56", strict=False)) if address.version == 6 else ip
 
-    def wait(self, ip: str) -> int:
-        """Seconds until this address may download again, or 0."""
+    def wait(self, ip: str, times: int = 1) -> int:
+        """Seconds until this address is below so many times the limit again, or 0."""
         now = time.monotonic()
         spans = self._sent.get(self.group(ip), ())
         return max((int(start + length - now) + 1 for (length, limit), (start, sent) in zip(self.LIMITS, spans)
-                    if sent >= limit and start + length > now), default=0)
+                    if sent >= limit * times and start + length > now), default=0)
 
     def add(self, ip: str, size: int) -> None:
         now, key = time.monotonic(), self.group(ip)
@@ -130,7 +134,7 @@ class Traffic:
         for span, (length, _) in zip(spans, self.LIMITS):
             if span[0] + length <= now:
                 span[:] = now, 0
-            span[1] += size
+            span[1] += size + self.HEADERS
         while len(self._sent) > self._max_keys:
             self._sent.popitem(last=False)
 
@@ -159,15 +163,24 @@ RULES = (
     ("billing", {"POST"}, re.compile(r"/api/billing/(?:cancel|resume|portal|confirm)"), 60, 900),
     ("delete", {"POST"}, re.compile(r"/api/account/delete"), 10, 900),
     ("disconnect", {"POST"}, re.compile(r"/api/account/steam/disconnect"), 10, 900),
-    ("steam", None, re.compile(r"/api/auth/steam(?:/callback)?"), 40, 600),
+    ("steam", None, re.compile(r"/api/auth/steam(?:/callback|/link)?"), 40, 600),
+    ("steam-profile", None, re.compile(r"/api/steam/profile"), 30, 600),
     ("faceit-link", {"POST"}, re.compile(r"/api/account/faceit"), 20, 600),
     ("tracking", {"POST"}, re.compile(r"/api/cs2/tracking"), 10, 600),
     ("notices", {"POST", "DELETE"}, re.compile(r"/api/cs2/notices"), 20, 600),
     ("faceit", None, re.compile(r"/api/(?:player|match)(?:/.*)?"), 120, 60),
     ("training", None, re.compile(r"/api/training(?:/.*)?"), 40, 60),
     ("esports", None, re.compile(r"/api/esports/.*"), 60, 60),
+    ("faceit-hour", None, re.compile(r"/api/(?:player|match)(?:/.*)?"), 1200, 3600),
     ("api", None, re.compile(r"/api/.*"), 300, 60),
+    ("page", None, re.compile(r"(?!/api/).*"), 240, 60),  # Some pages ask the database who is there.
 )
+
+
+@lru_cache
+def tls():
+    """One set of certificates for all calls to other services. Reading it again for each call stops every page meanwhile."""
+    return httpx.create_ssl_context()
 
 
 def client_ip(headers: dict[str, str], client) -> str:
@@ -178,8 +191,8 @@ def client_ip(headers: dict[str, str], client) -> str:
         ip = ipaddress.ip_address(value)
     except ValueError:
         return value[:64] or "unknown"
-    if ip.version == 6:  # One household or server usually controls a whole /64.
-        return str(ipaddress.ip_network(f"{ip}/64", strict=False).network_address)
+    if ip.version == 6:  # One home or server may hold a whole /56, so that counts as one visitor.
+        return str(ipaddress.ip_network(f"{ip}/56", strict=False).network_address)
     return str(ip)
 
 
@@ -233,7 +246,8 @@ class SecurityMiddleware:
                 raw = list(message.get("headers", []))
                 size = next((int(v) for k, v in raw if k.lower() == b"content-length"), 0) if method != "HEAD" else 0
                 # Asked again here: many downloads started at once all pass the first question.
-                retry = traffic.wait(ip) if hosted() and size > 65536 else 0
+                # Without its scripts and styles a page is empty, so they stop as late as the page does.
+                retry = traffic.wait(ip, 2 if path.endswith((".js", ".css")) else 1) if hosted() and size > 65536 else 0
                 if retry:
                     await refuse(429, TOO_MANY, retry)
                     cut = True
@@ -260,11 +274,20 @@ class SecurityMiddleware:
             await secure_send({"type": "http.response.body", "body": body})
 
         if hosted():
-            retry = traffic.wait(ip)
-            if retry:
-                return await refuse(429, TOO_MANY, retry)
+            retry = traffic.wait(ip, times=2)
+            if retry:  # As short as possible, or the refusals themselves would use up the traffic.
+                await send({"type": "http.response.start", "status": 429, "headers": [(b"retry-after", str(retry).encode()), (b"content-length", b"0")]})
+                return await send({"type": "http.response.body", "body": b""})
 
-        if path.startswith("/api/"):
+        # The routes ignore a line break at the end of an address, the rules below would not see it.
+        if any(c < " " or c == "\x7f" for c in path):
+            return await refuse(404, "Not Found")
+
+        # Before counting. Otherwise another website could use up a visitor's sign-in tries for them.
+        if method not in SAFE_METHODS and not trusted_origin(headers):
+            return await refuse(403, "Geçersiz istek kaynağı.")
+
+        if not path.startswith(("/static/", "/clips/", "/tour/")):  # Files have their own limits.
             for name, methods, pattern, limit, window in RULES:
                 if (methods is None or method in methods) and pattern.fullmatch(path):
                     retry = limiter.hit((name, ip), limit, window)
@@ -272,8 +295,6 @@ class SecurityMiddleware:
                         return await refuse(429, TOO_MANY, retry)
 
         if method not in SAFE_METHODS:
-            if not trusted_origin(headers):
-                return await refuse(403, "Geçersiz istek kaynağı.")
             if path != UPLOAD_PATH:
                 limit, body, more = body_limit(path), bytearray(), True
                 declared = headers.get("content-length", "")

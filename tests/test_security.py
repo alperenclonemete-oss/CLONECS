@@ -200,7 +200,7 @@ class SecurityTests(unittest.TestCase):
         user = store.upsert_steam_user(STEAM_ID, "player", None)
         with patch("account_store.time.time", return_value=__import__("time").time() - 1000):
             old = store.create_session(user["user_id"])
-        steps = (("steam/disconnect", {"username": "taken", "password": PASSWORD}), ("delete", {"confirm": True}))
+        steps = (("email", {"email": "thief@example.com"}), ("steam/disconnect", {"username": "taken", "password": PASSWORD}), ("delete", {"confirm": True}))
         for path, body in steps:
             self.client.cookies.set("cs2coach_session", old)
             self.assertEqual(self.client.post("/api/account/" + path, json=body).status_code, 403)
@@ -211,12 +211,18 @@ class SecurityTests(unittest.TestCase):
         with patch.object(security.Traffic, "LIMITS", ((600, 3000), (86400, 5000))), patch.dict("os.environ", {"RENDER": "true"}):
             get = lambda ip: self.client.get("/api/health", headers={"cf-connecting-ip": ip}).status_code
             security.traffic.add("9.1.1.1", 3000)
+            file = lambda path: self.client.get(path, headers={"cf-connecting-ip": "9.1.1.1"}).status_code
+            self.assertEqual([file("/static/clone-logo.png"), get("9.1.1.1")], [429, 200])  # Others behind the same address can still sign in.
+            self.assertEqual(file("/static/app.js"), 200)  # They need the whole page for that.
             self.assertEqual([get("9.1.1.1"), get("9.1.1.2")], [429, 200])
-            security.traffic.add("2001:db8:1:2::1", 3000)
+            security.traffic.add("2001:db8:1:2::1", 6000)
             self.assertEqual([get("2001:db8:1:9::1"), get("2001:db8:1:100::1")], [429, 200])
+            # Answers without a body count as well.
+            codes = [self.client.head("/api/health", headers={"cf-connecting-ip": "9.7.7.7"}).status_code for _ in range(9)]
+            self.assertEqual(codes[-1], 429)
             # Many downloads at once: each is counted before its first byte, so the later ones are cut.
             security.forget_counts()
-            big = lambda: self.client.get("/static/app.js", headers={"cf-connecting-ip": "9.5.5.5"})
+            big = lambda: self.client.get("/static/clone-logo.png", headers={"cf-connecting-ip": "9.5.5.5"})
             with patch.object(security.traffic, "wait", side_effect=[0, 5]):
                 late = big()
             self.assertEqual((late.status_code, len(late.content) < 200), (429, True))
@@ -263,11 +269,53 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(self.login("player_one", PASSWORD).status_code, 200)
         self.assertNotIn(("login-name", "player_one"), security.accounts._hits)
 
+    def test_another_website_cannot_use_up_the_tries(self):
+        store.create_user("player_one", PASSWORD)
+        for _ in range(31):
+            self.assertEqual(self.login("player_one", "wrong", origin="https://evil.example").status_code, 403)
+        self.assertEqual(self.login("player_one", PASSWORD).status_code, 200)
+
+    def test_pages_and_odd_addresses_have_limits(self):
+        self.assertEqual(self.client.get("/api/esports/team/5%0A").status_code, 404)
+        codes = [self.client.head("/").status_code for _ in range(241)]
+        self.assertEqual((set(codes[:240]), codes[240]), ({200} if codes[0] == 200 else {405}, 429))
+        self.assertEqual(self.client.get("/static/app.js").status_code, 200)
+
+    def test_saved_players_have_an_end(self):
+        user = store.create_user("collector", PASSWORD)["user_id"]
+        self.assertTrue(all(store.set_favorite(user, f"player{i}", "Team", True) for i in range(200)))
+        self.client.cookies.set("cs2coach_session", store.create_session(user))
+        self.assertEqual(self.client.put("/api/account/favorites", json={"name": "one more", "team": "Team", "saved": True}).status_code, 409)
+        self.assertEqual(self.client.put("/api/account/favorites", json={"name": "player7", "team": "Team", "saved": True}).status_code, 200)
+        self.assertEqual(self.client.put("/api/account/favorites", json={"name": "player0", "team": "Team", "saved": False}).status_code, 200)
+        self.assertEqual(len(self.client.get("/api/account/favorites").json()["items"]), 199)
+
+    def test_pro_configs_are_sent_whole(self):
+        answer = self.client.get("/api/pro-configs")
+        self.assertEqual(answer.headers["content-type"], "application/json")
+        self.assertEqual(answer.json(), main._pro_configs())
+
+    def test_a_sign_in_does_not_outlive_a_new_password(self):
+        user = store.create_user("player_one", PASSWORD)["user_id"]
+        checked = store._check_login("player_one", PASSWORD)
+        store.change_password(user, PASSWORD, "Another-one-456")
+        with patch.object(store, "_check_login", return_value=checked):  # The password was right a moment ago.
+            self.assertIsNone(store.sign_in("player_one", PASSWORD))
+        steam = store.upsert_steam_user(STEAM_ID, "player", None)["user_id"]
+        self.assertRaises(ValueError, lambda: store.create_session(steam, steam_id="another"))
+        self.assertTrue(store.create_session(steam, steam_id=STEAM_ID))
+
+    def test_easy_passwords(self):
+        easy = ("11223344", "1q2w3e4r", "abcd1234", "123456789a", "fenerbahçe1907", "beşiktaş1903", "şifre123", "P@ssw0rd", "1907Fenerbahce!", "15081995", "abcabcabc", "ÖĞRETMEN")
+        self.assertEqual([p for p in easy if not main.weak_password(p, "ogretmen")], [])
+        fine = (PASSWORD, "Another-one-456", "mor-kedi-92-balkon", "uzunbirparolasectim", "x7Kp2mQz", "905321234567")
+        self.assertEqual([p for p in fine if main.weak_password(p, "player")], [])
+
     def test_forwarded_header_cannot_reset_limits(self):
         client = ("10.0.0.1", 1)
         with patch.dict("os.environ", {"RENDER": "true"}):
             self.assertEqual(security.client_ip({"x-forwarded-for": "1.1.1.1", "cf-connecting-ip": "9.9.9.9"}, client), "9.9.9.9")
-            self.assertEqual(security.client_ip({"cf-connecting-ip": "2001:db8:1:2:3::4"}, client), "2001:db8:1:2::")
+            self.assertEqual(security.client_ip({"cf-connecting-ip": "2001:db8:1:2:3::4"}, client), "2001:db8:1::")
         with patch.dict("os.environ", {"RENDER": ""}):
             self.assertEqual(security.client_ip({"cf-connecting-ip": "9.9.9.9"}, client), "10.0.0.1")
 

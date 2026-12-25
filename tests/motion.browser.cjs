@@ -170,7 +170,7 @@ async function open(browser, mode) {
     await p.emulateMedia({reducedMotion:'no-preference'});
     await p.waitForTimeout(220);
     assert.equal(await p.locator('.pin-spacer').count(),0);
-    await p.evaluate(()=>setAccountState({authenticated:true,account_id:'local-test',username:'Test'}));
+    await p.evaluate(()=>{localStorage.setItem('vantap-map:local-test','added');setAccountState({authenticated:true,account_id:'local-test',username:'Test'})});
     assert.equal(await hasLenis(),0);
     assert.equal(await p.evaluate(()=>ScrollTrigger.getAll().length),0);
     assert(await p.locator('#radarSurface').isVisible(),'An account without a profile starts on the lineups');

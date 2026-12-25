@@ -14,8 +14,8 @@ from account_store import get_user, get_user_for_session
 from site_pages import page as site_page
 
 router = APIRouter()
-_prices: dict[tuple[str, str | None], tuple[float, dict]] = {}
-_letters: set[asyncio.Task] = set()
+_prices: dict[tuple[str, str | None], tuple[float, dict | None]] = {}  # None after a failure, for a short time.
+_asking: dict[tuple[str, str | None], asyncio.Future] = {}
 
 
 async def signed_in(request: Request) -> dict:
@@ -48,23 +48,31 @@ def asking(error: billing.BillingError) -> HTTPException:
 async def price_for(request: Request, seller) -> dict:
     country = request.headers.get("cf-ipcountry", "").upper()
     country = country if re.fullmatch(r"[A-Z]{2}", country) and country not in ("XX", "T1") else None
-    kept = _prices.get((seller.name, country))
-    if kept and kept[0] > time.monotonic():
-        return kept[1]
+    key = (seller.name, country)
+    kept = _prices.get(key)
+    if not kept or kept[0] <= time.monotonic():
+        # Visitors who ask at the same time share one question.
+        if key not in _asking:
+            _asking[key] = asyncio.ensure_future(_ask_price(key, seller))
+            _asking[key].add_done_callback(lambda _: _asking.pop(key, None))
+        await asyncio.shield(_asking[key])
+        kept = _prices[key]
+    if not kept[1]:
+        raise billing.BillingError()
+    return kept[1]
+
+
+async def _ask_price(key: tuple[str, str | None], seller) -> None:
     try:
-        price = await seller.price(country)
-    except (KeyError, IndexError, TypeError) as exc:
-        raise billing.BillingError() from exc
-    _prices[(seller.name, country)] = (time.monotonic() + 3600, price)
-    return price
+        _prices[key] = (time.monotonic() + 3600, await seller.price(key[1]))
+    except (billing.BillingError, KeyError, IndexError, TypeError):
+        _prices[key] = (time.monotonic() + 30, None)
 
 
 async def announce(changes: list[billing.Change]) -> None:
     """Letters go out on their own, so a slow mail service never delays an answer."""
     for change in changes:
-        task = asyncio.create_task(_letter(change))
-        _letters.add(task)
-        task.add_done_callback(_letters.discard)
+        billing.in_background(billing.stop(change.subscription_id) if change.kind == "stop" else _letter(change))
 
 
 async def _letter(change: billing.Change) -> None:
@@ -160,7 +168,8 @@ async def confirm(payload: dict, request: Request):
     orders = await asyncio.to_thread(billing.read, "SELECT order_id FROM billing_orders WHERE transaction_id=? AND user_id=?", transaction_id, user["user_id"])
     if not orders:
         raise HTTPException(404, "Sipariş bulunamadı.")
-    if not await billing.current(user["user_id"]):
+    row = await billing.current(user["user_id"])
+    if not row or row["provider"] == "gift":
         try:
             found = await seller.bought(transaction_id)
         except billing.BillingError as error:

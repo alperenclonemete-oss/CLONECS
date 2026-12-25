@@ -20,9 +20,12 @@ DAY = 86400
 _sent: deque[tuple[float, int, bool, str]] = deque()
 
 
+ONE_RANGE = re.compile(r"bytes=(?!-$)([0-9]{0,15})-([0-9]{0,15})")
+
+
 def requested_bytes(header: str, size: int) -> int:
     """What this request will send. Browsers first ask for a few bytes, then for the rest."""
-    match = re.fullmatch(r"bytes=(\d*)-(\d*)", header or "")
+    match = ONE_RANGE.fullmatch(header or "")
     if not match or not any(match.groups()):
         return size
     first, last = match.groups()
@@ -51,10 +54,17 @@ def send(folder: Path, name: str, request: Request, film: bool = False) -> FileR
     retry = limiter.hit(("films" if film else "clips", visitor), 120, 600)
     if retry:
         raise HTTPException(429, TOO_MANY, {"Retry-After": str(retry)})
-    if not within_allowance(requested_bytes(request.headers.get("range", ""), path.stat().st_size), film, visitor):
-        raise HTTPException(503, "Videolar şu an açılamıyor.", {"Cache-Control": "no-store"})
+    part = request.headers.get("range", "")
+    if part and not ONE_RANGE.fullmatch(part):  # Browsers ask for one piece. Anything else would be counted wrongly.
+        raise HTTPException(416, headers={"Content-Range": f"bytes */{path.stat().st_size}"})
     # The address carries a version, so a browser never has to fetch the same clip twice.
-    return FileResponse(path, media_type="video/mp4", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+    answer = FileResponse(path, media_type="video/mp4", stat_result=path.stat(), headers={"Cache-Control": "public, max-age=31536000, immutable"})
+    # If-Range names the copy the browser has. When it is another one, the whole file is sent whatever piece was asked for.
+    if request.headers.get("if-range") not in (None, answer.headers["etag"], answer.headers["last-modified"]):
+        part = ""
+    if not within_allowance(requested_bytes(part, path.stat().st_size), film, visitor):
+        raise HTTPException(503, "Videolar şu an açılamıyor.", {"Cache-Control": "no-store"})
+    return answer
 
 
 @router.get("/clips/{name}.mp4")

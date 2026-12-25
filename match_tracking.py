@@ -39,9 +39,13 @@ def init_tracking():
     prepare_database(tracking_tables)
 
 
-def connect_tracking(user_id, steam_id, auth, code):
+def check_codes(auth, code):
     if not AUTH.fullmatch(auth) or not SHARE.fullmatch(code):
         raise ValueError("Steam erişim kodu veya maç paylaşım kodu biçimi geçersiz.")
+
+
+def connect_tracking(user_id, steam_id, auth, code):
+    check_codes(auth, code)
     encrypted = cipher().encrypt(auth.encode()).decode()
     with connection() as conn, db_cursor(conn) as cur:
         if not DATABASE_URL:
@@ -55,6 +59,8 @@ def connect_tracking(user_id, steam_id, auth, code):
             VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET steam_id=excluded.steam_id,
             auth_cipher=excluded.auth_cipher,cursor_code=excluded.cursor_code,status=excluded.status,checked_at=0,error=''"""),
             (user_id, steam_id, encrypted, code, "pending"))
+        # One worker serves everybody. Codes tried before must not pile up in front of other players.
+        cur.execute(sql("DELETE FROM cs2_matches WHERE user_id=? AND status != 'complete'"), (user_id,))
         enqueue(cur, user_id, steam_id, code)
 
 
